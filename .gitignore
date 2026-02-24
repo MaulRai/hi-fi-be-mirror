@@ -1,0 +1,32 @@
+# --- Python Virtual Environment ---
+# Ini folder yang kamu buat tadi (be-env atau venv)
+be-env/
+venv/
+env/
+ENV/
+
+# --- Python Cache ---
+# File kompilasi Python yang otomatis muncul saat dijalankan
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Environment Variables (Sangat Penting!) ---
+# Jangan sampai password database atau API key bocor
+.env
+.flaskenv
+
+# --- IDE Config ---
+# Settingan lokal editor kamu
+.vscode/
+.idea/
+
+# --- Databases ---
+# Jika nanti kamu pakai SQLite lokal
+*.sqlite3
+*.db
+
+# --- OS Specific ---
+# File sampah dari Windows
+Thumbs.db
+desktop.ini
