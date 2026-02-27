@@ -1,5 +1,8 @@
 fastapi
+httpx
 ruff
+pytest
+pytest-cov
 mypy
 bandit
 types-requests
