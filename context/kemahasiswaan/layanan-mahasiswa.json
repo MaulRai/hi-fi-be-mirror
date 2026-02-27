@@ -1,0 +1,125 @@
+{
+  "tautan": "https://cs.ui.ac.id/mahasiswa/",
+  "kemahasiswaan": {
+    "layanan_mahasiswa": {
+      "judul_seksi": "Layanan untuk Mahasiswa",
+      "daftar_layanan": [
+        {
+          "nama": "SIAK NG",
+          "deskripsi": "Sistem Informasi Akademik NextGeneration",
+          "tautan": "https://academic.ui.ac.id/main/Authentication/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/siak-ng-thumbnail.jpg"
+        },
+        {
+          "nama": "SCeLE Depok",
+          "deskripsi": "E-learning portal untuk kampus Depok",
+          "tautan": "https://scele.cs.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/scele-depok-thumbnail.jpg"
+        },
+        {
+          "nama": "SCeLE Salemba",
+          "deskripsi": "E-learning portal untuk kampus Salemba",
+          "tautan": "https://scele.cs.ui.ac.id/mti/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/scele-mti-thumbnail.jpg"
+        },
+        {
+          "nama": "Email UI",
+          "deskripsi": "Sistem Webmail Universitas Indonesia",
+          "tautan": "https://webmail.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/webmail-thumbnail.jpg"
+        },
+        {
+          "nama": "SIP Sidang",
+          "deskripsi": "Sistem Informasi Penjadwalan Sidang",
+          "tautan": "https://sidang.cs.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/scele-depok-thumbnail.jpg"
+        },
+        {
+          "nama": "UI Lib",
+          "deskripsi": "Sistem Perpustakaan Pusat Universitas Indonesia",
+          "tautan": "https://lib.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/perpus-ui-thumbnail.jpg"
+        },
+        {
+          "nama": "LONTAR",
+          "deskripsi": "Sistem Informasi Perpustakaan Fasilkom UI",
+          "tautan": "https://lontar.cs.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/scele-depok-thumbnail.jpg"
+        },
+        {
+          "nama": "SI Surat",
+          "deskripsi": "Sistem Informasi Surat Kemahasiswaan",
+          "tautan": "https://surat.cs.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/scele-depok-thumbnail.jpg"
+        },
+        {
+          "nama": "SI Asisten",
+          "deskripsi": "Sistem Informasi Asisten Fasilkom Universitas Indonesia",
+          "tautan": "https://siasisten.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/scele-depok-thumbnail.jpg"
+        },
+        {
+          "nama": "SI Ruang",
+          "deskripsi": "Sistem Informasi Peminjaman Ruang",
+          "tautan": "https://ruang.cs.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/ruang-thumbnail.jpg"
+        },
+        {
+          "nama": "EDOM",
+          "deskripsi": "Sistem Evaluasi Dosen Oleh Mahasiswa",
+          "tautan": "http://edom.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/edom-thumbnail.jpg"
+        },
+        {
+          "nama": "Office 365 UI",
+          "deskripsi": "Portal Aplikasi Office 365 Universitas Indonesia",
+          "tautan": "http://office365.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/office365-thumbnail.jpg"
+        },
+        {
+          "nama": "Google Apps UI",
+          "deskripsi": "Aplikasi Google UI dengan penyimpanan unlimited",
+          "tautan": "https://gmail.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/google-thumbnail.jpg"
+        },
+        {
+          "nama": "Minecraft Education",
+          "deskripsi": "Minecraft Education version dengan email UI",
+          "tautan": "https://meeppe.westus.cloudapp.azure.com/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/minecraft-thumbnail.jpg"
+        },
+        {
+          "nama": "Figma",
+          "deskripsi": "Figma Student Plan dengan email UI",
+          "tautan": "https://www.figma.com/education/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/09/figma-thumbnail.jpg"
+        }
+      ],
+      "denah_dan_virtual_tour": [
+        {
+          "nama": "Denah Gedung Lama & Baru Depok",
+          "deskripsi": "Cari Ruangan di Gedung Lama dan Gedung Baru dengan Gambar 360°",
+          "tautan": "https://tour.cs.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/denah-gedung-lama.jpg"
+        },
+        {
+          "nama": "Virtual Tour 360°",
+          "deskripsi": "Cari Ruangan di Gedung Lama dan Gedung Baru dengan Gambar 360°",
+          "tautan": "https://tour.cs.ui.ac.id/",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/denah-gedung-baru-lt-dasar.jpg"
+        }
+      ],
+      "peta_transportasi": [
+        {
+          "nama": "Peta Transportasi Kampus (1)",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/peta-transportasi-1.jpg"
+        },
+        {
+          "nama": "Peta Transportasi Kampus (2)",
+          "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/peta-ruke-bikun-1.jpg"
+        }
+      ]
+    }
+  }
+}
+
