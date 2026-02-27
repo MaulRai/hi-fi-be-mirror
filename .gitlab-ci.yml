@@ -1,0 +1,32 @@
+variables:
+  APP_NAME: "hi-fi-be"
+  PYTHON_IMAGE: "python:3.11-slim"
+
+stages:
+  - check
+
+.python-base:
+  image: $PYTHON_IMAGE
+  before_script:
+    - pip install --no-cache-dir -r requirements.txt
+
+check:lint-format:
+  extends: .python-base
+  stage: check
+  script:
+    - ruff check .
+    - ruff format --check .
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH
+
+check:python:
+  extends: .python-base
+  stage: check
+  script:
+    - mypy . --ignore-missing-imports
+    - bandit -r . -x ./tests
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH
+
