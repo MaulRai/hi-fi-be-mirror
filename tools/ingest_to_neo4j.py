@@ -311,7 +311,8 @@ if __name__ == "__main__":
         ON EACH [n.text_content]
         """
     ]
-    # Catatan: dimensi 384 adalah default untuk model all-MiniLM-L6-v2
+
+    # Note: dimensi 384 adalah default untuk model all-MiniLM-L6-v2
     for q in index_queries:
         graph.query(q)
         

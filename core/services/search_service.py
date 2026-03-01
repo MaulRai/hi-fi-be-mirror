@@ -54,14 +54,11 @@ class SearchService:
         phrase_tokens = phrase_norm.split()
         window_size = len(phrase_tokens)
 
-        # Exact token-boundary phrase match.
         if window_size > 0 and len(query_tokens) >= window_size:
             for idx in range(len(query_tokens) - window_size + 1):
                 if query_tokens[idx : idx + window_size] == phrase_tokens:
                     return True
 
-        # Light typo tolerance only for single-token terms to avoid false positives
-        # on broader multi-word phrases such as "sistem informasi".
         if window_size > 1:
             return False
 
