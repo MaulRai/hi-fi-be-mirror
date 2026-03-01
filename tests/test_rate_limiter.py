@@ -2,13 +2,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-# Import middleware yang (mungkin) belum dibuat untuk melihatnya FAILED (Fase RED)
 from app.middleware.rate_limiter import RateLimitMiddleware
 
-# Setup dummy FastAPI app
 app = FastAPI()
 
-# Tambahkan middleware ke app dummy
 app.add_middleware(RateLimitMiddleware)
 
 @app.get("/test")
@@ -23,11 +20,11 @@ def test_rate_limit_exceeded():
     - 5 request pertama diizinkan (200 OK)
     - Request ke-6 ditolak dengan 429 Too Many Requests
     """
-    # 1. Lakukan 5 request pertama (harus berhasil)
+    # 1. Lima request pertama berhasil
     for i in range(5):
         response = client.get("/test")
-        assert response.status_code == 200, f"Request ke-{i+1} dalam batas limit harus 200 OK"
+        assert response.status_code == 200, f"Request ke-{i+1} dalam batas limit berupa 200 OK"
 
-    # 2. Lakukan request ke-6 (harus ditolak)
+    # Request ke-6 ditolak
     response = client.get("/test")
-    assert response.status_code == 429, "Request ke-6 harus ditolak dengan 429 Too Many Requests"
+    assert response.status_code == 429, "Request ke-6 ditolak, 429 Too Many Requests"
