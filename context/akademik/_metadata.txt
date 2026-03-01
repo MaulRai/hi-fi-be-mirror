@@ -1,0 +1,33 @@
+==================================================
+📁 Analyzing File: context\akademik\beasiswa.json
+==================================================
+Hierarki Struktur:
+├── beasiswa : <list>
+  └── [List containing 4 items]
+      Sample item structure (Index 0):
+      ├── nama : <str> = "Beasiswa Olimpiade"
+      ├── deskripsi : <str> = "Fakultas Ilmu Komput..."
+      ├── tautan : <str> = "https://cs.ui.ac.id/..."
+
+==================================================
+📁 Analyzing File: context\akademik\kunjungan-kampus.json
+==================================================
+Hierarki Struktur:
+├── kunjungan_kampus : <dict>
+  ├── judul : <str> = "Special Campus Tour"
+  ├── deskripsi : <str> = "Kunjungan kampus dir..."
+  ├── keterangan_kunjungan : <list>
+    └── [List containing 2 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Kunjungan ini diperu..."
+  ├── jadwal_kunjungan : <str> = "Kunjungan kampus dib..."
+  ├── kontak_dan_lokasi : <dict>
+    ├── divisi : <str> = "Divisi Hubungan Masy..."
+    ├── alamat : <str> = "Fakultas Ilmu Komput..."
+    ├── telepon : <str> = "+62 21 786 3419"
+    ├── email : <str> = "humasfasilkom@cs.ui...."
+  ├── frequently_asked_questions : <list>
+    └── [List containing 3 items]
+        Sample item structure (Index 0):
+        ├── pertanyaan : <str> = "Berapa lama durasi k..."
+        ├── jawaban : <str> = "Sesi kunjungan kampu..."

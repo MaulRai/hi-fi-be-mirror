@@ -1,0 +1,233 @@
+==================================================
+📁 Analyzing File: context\akademik\sarjana\ik-kki.json
+==================================================
+Hierarki Struktur:
+├── ik_kki : <dict>
+  ├── program_studi : <dict>
+    ├── nama : <str> = "Sarjana Ilmu Kompute..."
+    ├── nama_inggris : <str> = "International Underg..."
+    ├── fakultas : <str> = "Fakultas Ilmu Komput..."
+    ├── universitas : <str> = "Universitas Indonesi..."
+    ├── bahasa_pengantar : <str> = "Bahasa Inggris"
+    ├── jenis_program : <str> = "Double Degree (Gelar..."
+    ├── total_durasi : <str> = "4 Tahun (8 Semester)"
+    ├── batas_studi_maksimal : <str> = "12 Semester"
+    ├── deskripsi : <str> = "Since 2002, the Facu..."
+  ├── mitra_universitas_dan_gelar : <list>
+    └── [List containing 5 items]
+        Sample item structure (Index 0):
+        ├── universitas : <str> = "The University of Qu..."
+        ├── negara : <str> = "Australia"
+        ├── skema_transfer : <str> = "2.5 tahun di UI + 1...."
+        ├── gelar_partner : <str> = "Bachelor of Informat..."
+  ├── keunggulan_program : <list>
+    └── [List containing 5 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Pendidikan berkualit..."
+  ├── bidang_minat : <list>
+    └── [List containing 11 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Artificial Intellige..."
+  ├── persyaratan_masuk : <dict>
+    ├── akademik : <str> = "Lulusan SMA/sederaja..."
+    ├── bahasa_inggris : <dict>
+      ├── toefl_institutional_pbt : <str> = "Min. 500"
+      ├── toefl_ibt : <str> = "Min. 61"
+      ├── toefl_cbt : <str> = "Min. 173"
+      ├── ielts : <str> = "Min. 5.5"
+    ├── ujian_masuk : <str> = "Lulus Ujian Masuk UI..."
+    ├── link_pendaftaran : <str> = "https://admission.ui..."
+  ├── catatan_kurikulum : <str> = "Kurikulum ini berlak..."
+  ├── kurikulum_semester : <list>
+    └── [List containing 6 items]
+        Sample item structure (Index 0):
+        ├── semester : <str> = "Semester 1"
+        ├── mata_kuliah : <list>
+          └── [List containing 5 items]
+              Sample item structure (Index 0):
+              ├── <str> = "Calculus 1"
+  ├── faq : <list>
+    └── [List containing 3 items]
+        Sample item structure (Index 0):
+        ├── pertanyaan : <str> = "Apa perbedaan progra..."
+        ├── jawaban : <str> = "Kelas Internasional ..."
+  ├── alumni : <list>
+    └── [List containing 2 items]
+        Sample item structure (Index 0):
+        ├── <str> = "The graduates of the..."
+
+==================================================
+📁 Analyzing File: context\akademik\sarjana\ik.json
+==================================================
+Hierarki Struktur:
+├── ik : <dict>
+  ├── program_studi : <dict>
+    ├── nama : <str> = "Sarjana Ilmu Kompute..."
+    ├── singkatan : <str> = "S1 IK"
+    ├── fakultas : <str> = "Fakultas Ilmu Komput..."
+    ├── universitas : <str> = "Universitas Indonesi..."
+    ├── gelar_lulusan : <str> = "Sarjana Komputer (S...."
+    ├── akreditasi : <str> = "Unggul (BAN-PT)"
+    ├── total_sks : <int> = 144
+    ├── lama_studi : <str> = "8 Semester (Maksimal..."
+    ├── deskripsi : <str> = "Program studi ilmu k..."
+  ├── visi_misi : <dict>
+    ├── visi : <str> = "Menjadi program stud..."
+    ├── misi : <list>
+      └── [List containing 3 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Pendidikan: Menyiapk..."
+  ├── profil_lulusan : <dict>
+    ├── definisi : <str> = "Sarjana Ilmu Kompute..."
+    ├── karakteristik : <list>
+      └── [List containing 5 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Discipline-oriented ..."
+  ├── capaian_pembelajaran : <list>
+    └── [List containing 6 items]
+        Sample item structure (Index 0):
+        ├── kode : <str> = "CPL IK1"
+        ├── deskripsi : <str> = "Komunikasi efektif p..."
+  ├── kurikulum_semester : <list>
+    └── [List containing 8 items]
+        Sample item structure (Index 0):
+        ├── semester : <str> = "Semester 1"
+        ├── mata_kuliah : <list>
+          └── [List containing 6 items]
+              Sample item structure (Index 0):
+              ├── <str> = "MPK Agama"
+  ├── peminatan_dan_lab : <dict>
+    ├── keterangan : <str> = "Mata kuliah pilihan ..."
+    ├── daftar_lab : <list>
+      └── [List containing 7 items]
+          Sample item structure (Index 0):
+          ├── nama_lab : <str> = "Machine Learning and..."
+          ├── mata_kuliah : <list>
+            └── [List containing 8 items]
+                Sample item structure (Index 0):
+                ├── <str> = "Deep Learning"
+  ├── faq : <list>
+    └── [List containing 9 items]
+        Sample item structure (Index 0):
+        ├── pertanyaan : <str> = "Apakah perbedaan ant..."
+        ├── jawaban : <str> = "Ilmu Komputer dan Te..."
+
+==================================================
+📁 Analyzing File: context\akademik\sarjana\ka.json
+==================================================
+Hierarki Struktur:
+├── ka : <dict>
+  ├── program_studi : <dict>
+    ├── nama : <str> = "Sarjana Kecerdasan A..."
+    ├── deskripsi : <list>
+      └── [List containing 4 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Program Studi Sarjan..."
+    ├── fakultas : <str> = "Fakultas Ilmu Komput..."
+    ├── universitas : <str> = "Universitas Indonesi..."
+    ├── gelar_lulusan : <str> = "Sarjana Komputer (S...."
+    ├── durasi : <str> = "4 Tahun (8 Semester)"
+    ├── persyaratan masuk : <str> = "Lulusan SMA/sederaja..."
+  ├── visi_misi : <dict>
+    ├── visi : <str> = "Menjadi program stud..."
+    ├── misi : <list>
+      └── [List containing 4 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Menyelenggarakan pen..."
+  ├── prospek_karir : <list>
+    └── [List containing 12 items]
+        Sample item structure (Index 0):
+        ├── <str> = "AI Scientist"
+  ├── kurikulum : <dict>
+    ├── keunggulan : <list>
+      └── [List containing 5 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Fokus mendalam pada ..."
+    ├── mata_kuliah_wajib : <list>
+      └── [List containing 5 items]
+          Sample item structure (Index 0):
+          ├── kelompok : <str> = "Mathematical Foundat..."
+          ├── daftar : <list>
+            └── [List containing 5 items]
+                Sample item structure (Index 0):
+                ├── nama : <str> = "Logic and Discrete S..."
+                ├── sks : <int> = 4
+    ├── mata_kuliah_pilihan : <list>
+      └── [List containing 15 items]
+          Sample item structure (Index 0):
+          ├── <str> = "AI Databases"
+  ├── penerimaan_mahasiswa : <dict>
+    ├── persyaratan_umum : <str> = "Lulusan SMA/sederaja..."
+    ├── jalur_masuk : <dict>
+      ├── jalur_tes : <list>
+        └── [List containing 2 items]
+            Sample item structure (Index 0):
+            ├── nama : <str> = "SNBT"
+            ├── keterangan : <str> = "Seleksi Nasional Ber..."
+      ├── jalur_tanpa_tes : <list>
+        └── [List containing 3 items]
+            Sample item structure (Index 0):
+            ├── nama : <str> = "SNBP"
+            ├── keterangan : <str> = "Seleksi Nasional Ber..."
+    ├── prestasi_diakui_sjp : <list>
+      └── [List containing 5 items]
+          Sample item structure (Index 0):
+          ├── <str> = "International Olympi..."
+    ├── link_informasi : <dict>
+      ├── nasional : <str> = "https://snpmb.id/"
+      ├── ui_mandiri : <str> = "https://enrollment.u..."
+  ├── alumni : <list>
+    └── [List containing 2 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Para alumni lulusan ..."
+
+==================================================
+📁 Analyzing File: context\akademik\sarjana\si.json
+==================================================
+Hierarki Struktur:
+├── si : <dict>
+  ├── program_studi : <dict>
+    ├── nama : <str> = "Sarjana Sistem Infor..."
+    ├── singkatan : <str> = "S1 SI"
+    ├── fakultas : <str> = "Fakultas Ilmu Komput..."
+    ├── universitas : <str> = "Universitas Indonesi..."
+    ├── gelar_lulusan : <str> = "Sarjana Komputer (S...."
+    ├── total_sks : <int> = 144
+    ├── lama_studi : <str> = "8 Semester (Maksimal..."
+    ├── deskripsi : <list>
+      └── [List containing 4 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Program Studi Sarjan..."
+  ├── profil_lulusan : <dict>
+    ├── definisi : <str> = "Sarjana yang profesi..."
+    ├── ranah_kompetensi : <list>
+      └── [List containing 3 items]
+          Sample item structure (Index 0):
+          ├── ranah : <str> = "Karakter (Dispositio..."
+          ├── deskripsi : <str> = "Berpikir kritis, kom..."
+  ├── capaian_pembelajaran : <list>
+    └── [List containing 6 items]
+        Sample item structure (Index 0):
+        ├── kode : <str> = "SI1"
+        ├── deskripsi : <str> = "Mampu menerapkan pen..."
+  ├── peminatan : <list>
+    └── [List containing 2 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Tata Kelola SI/TI"
+  ├── link_peminatan : <list>
+    └── [List containing 2 items]
+        Sample item structure (Index 0):
+        ├── <str> = "https://cs.ui.ac.id/..."
+  ├── kurikulum_semester : <list>
+    └── [List containing 8 items]
+        Sample item structure (Index 0):
+        ├── semester : <str> = "Semester 1"
+        ├── mata_kuliah : <list>
+          └── [List containing 7 items]
+              Sample item structure (Index 0):
+              ├── <str> = "MPK Agama"
+  ├── faq : <list>
+    └── [List containing 8 items]
+        Sample item structure (Index 0):
+        ├── pertanyaan : <str> = "Apakah perbedaan ant..."
+        ├── jawaban : <str> = "Ilmu Komputer dan Te..."

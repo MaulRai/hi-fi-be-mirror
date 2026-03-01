@@ -1,0 +1,315 @@
+==================================================
+📁 Analyzing File: context\akademik\pascasarjana\dik.json
+==================================================
+Hierarki Struktur:
+├── program_studi : <dict>
+  ├── nama : <str> = "Doktor Ilmu Komputer"
+  ├── deskripsi_umum : <str> = "Program studi Doktor..."
+  ├── kompetensi_utama : <list>
+    └── [List containing 5 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Mampu menciptakan or..."
+  ├── status_akreditasi : <str> = "Program Doktor Ilmu ..."
+  ├── visi_dan_misi : <dict>
+    ├── visi : <str> = ""
+    ├── misi : <list>
+      └── [List containing 3 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Menghasilkan pakar d..."
+  ├── lama_studi : <dict>
+    ├── deskripsi : <str> = "Program studi Doktor..."
+    ├── student_journey : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── keterangan : <str> = "Student Journey (kur..."
+          ├── tautan : <str> = "https://cs.ui.ac.id/..."
+  ├── kriteria_penerimaan : <list>
+    └── [List containing 6 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Memperoleh persetuju..."
+  ├── persyaratan_pendaftaran : <list>
+    └── [List containing 3 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Memiliki ijazah Magi..."
+  ├── persyaratan_administrasi : <dict>
+    ├── dokumen : <list>
+      └── [List containing 9 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Ijazah magister dan ..."
+    ├── catatan : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Berkas tambahan haru..."
+    ├── tautan_penting : <list>
+      └── [List containing 3 items]
+          Sample item structure (Index 0):
+          ├── keterangan : <str> = "Rincian Berkas Tamba..."
+          ├── tautan : <str> = "https://cs.ui.ac.id/..."
+  ├── tanggal_penting : <dict>
+    ├── deskripsi : <str> = "Berikut adalah infor..."
+    ├── jadwal : <dict>
+      ├── kegiatan : <str> = "SIMAK Gasal Gelomban..."
+      ├── pendaftaran : <str> = "23 Februari – 2 Apri..."
+      ├── ujian : <str> = "12 April 2026"
+      ├── pengumuman : <str> = "Paling Lambat 01 Mei..."
+      ├── ujian_komputasi : <str> = "TBA"
+      ├── ujian_wawancara : <str> = "TBA"
+    ├── jadwal2 : <dict>
+      ├── kegiatan : <str> = "SIMAK Gasal Gelomban..."
+      ├── pendaftaran : <str> = "4 – 30 Mei 2026"
+      ├── ujian : <str> = "7 Juni 2026"
+      ├── pengumuman : <str> = "Palin Lambat 1 Juli ..."
+      ├── ujian_komputasi : <str> = "TBA"
+      ├── ujian_wawancara : <str> = "1 s.d. 10 Juli 2026"
+    ├── jadwal3 : <dict>
+      ├── kegiatan : <str> = "SIMAK Genap"
+      ├── pendaftaran : <str> = "28 September – 23  O..."
+      ├── ujian : <str> = "01 November 2026"
+      ├── pengumuman : <str> = "Paling Lambat 04 Des..."
+      ├── ujian_komputasi : <str> = "TBA"
+      ├── ujian_wawancara : <str> = "TBA"
+    ├── keterangan_ujian_dan_wawancara : <list>
+      └── [List containing 5 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Materi ujian Dasar B..."
+  ├── kurikulum : <dict>
+    ├── deskripsi : <str> = "Kurikulum Program St..."
+  ├── semsester1 : <dict>
+    ├── daftar_mata_kuliah : <list>
+      └── [List containing 3 items]
+          Sample item structure (Index 0):
+          ├── kode : <str> = "CSGE900980"
+          ├── nama_mata_kuliah : <str> = "Metodologi Penelitia..."
+          ├── sks : <str> = "6"
+  ├── semester2 : <dict>
+    ├── daftar_mata_kuliah : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── kode : <str> = "Lihat daftar"
+          ├── nama_mata_kuliah : <str> = "Mata Kuliah Pilihan ..."
+          ├── sks : <str> = "8"
+  ├── semester3 : <dict>
+    ├── daftar_mata_kuliah : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── kode : <str> = "CSCM900981"
+          ├── nama_mata_kuliah : <str> = "Proposal disertasi"
+          ├── sks : <str> = "8"
+  ├── semester4 : <dict>
+    ├── daftar_mata_kuliah : <list>
+      └── [List containing 1 items]
+          Sample item structure (Index 0):
+          ├── kode : <str> = "CSCM900982"
+          ├── nama_mata_kuliah : <str> = " Seminar Hasil Diser..."
+          ├── sks : <str> = "18"
+  ├── semester5 : <dict>
+    ├── daftar_mata_kuliah : <list>
+      └── [List containing 1 items]
+          Sample item structure (Index 0):
+          ├── kode : <str> = "CSCM900983"
+          ├── nama_mata_kuliah : <str> = "Seminar Hasil Disert..."
+          ├── sks : <str> = "20"
+  ├── semester6 : <dict>
+    ├── daftar_mata_kuliah : <list>
+      └── [List containing 1 items]
+          Sample item structure (Index 0):
+          ├── kode : <str> = "CSCM900984"
+          ├── nama_mata_kuliah : <str> = "Sidang Promosi"
+          ├── sks : <str> = "4"
+  ├── mata_kuliah_peminatan : <dict>
+    ├── deskripsi : <str> = "Mata kuliah Peminata..."
+    ├── peminatan : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── nama : <str> = "Ilmu Komputer"
+          ├── tautan : <str> = "https://cs.ui.ac.id/..."
+  ├── calon_dosen_pembimbing : <dict>
+    ├── deskripsi : <str> = "Pembimbing atau prom..."
+    ├── tautan_daftar_dosen : <str> = "https://cs.ui.ac.id/..."
+  ├── fasilitas_riset : <dict>
+    ├── deskripsi : <str> = "Informasi mengenai l..."
+    ├── tautan_utama : <str> = "https://cs.ui.ac.id/..."
+    ├── daftar_laboratorium : <list>
+      └── [List containing 9 items]
+          Sample item structure (Index 0):
+          ├── nama : <str> = "Intelligent Robots &..."
+          ├── tautan : <str> = "https://iros.cs.ui.a..."
+    ├── pusat_penelitian : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── nama : <str> = "UI AI Center for Exc..."
+          ├── tautan : <str> = "https://tokopedia-ai..."
+  ├── frequently_asked_questions : <list>
+    └── [List containing 5 items]
+        Sample item structure (Index 0):
+        ├── pertanyaan : <str> = "Apakah yang perlu di..."
+        ├── jawaban : <str> = "- Lakukanlah studi d..."
+
+==================================================
+📁 Analyzing File: context\akademik\pascasarjana\mik.json
+==================================================
+Hierarki Struktur:
+├── mik : <dict>
+  ├── program_studi : <dict>
+    ├── nama : <str> = "Magister Ilmu Komput..."
+    ├── deskripsi_umum : <str> = "Program studi Magist..."
+    ├── status_akreditasi : <str> = "Status akreditasi pr..."
+    ├── visi_dan_misi : <dict>
+      ├── visi : <str> = "Menjadi program stud..."
+      ├── misi : <list>
+        └── [List containing 3 items]
+            Sample item structure (Index 0):
+            ├── <str> = "Menghasilkan dan mem..."
+    ├── lama_studi : <dict>
+      ├── deskripsi : <str> = "Program studi MIK UI..."
+      ├── student_journey : <list>
+        └── [List containing 2 items]
+            Sample item structure (Index 0):
+            ├── keterangan : <str> = "Student Journey (Kur..."
+            ├── tautan : <str> = "https://cs.ui.ac.id/..."
+    ├── persyaratan_pendaftaran : <dict>
+      ├── persyaratan : <list>
+        └── [List containing 4 items]
+            Sample item structure (Index 0):
+            ├── <str> = "Lulusan Sarjana (S-1..."
+      ├── dokumen : <list>
+        └── [List containing 8 items]
+            Sample item structure (Index 0):
+            ├── <str> = "Surat rekomendasi da..."
+      ├── tautan_formulir_rekomendasi : <str> = "https://cs.ui.ac.id/..."
+    ├── ujian_penempatan : <dict>
+      ├── deskripsi : <str> = "Setelah diterima di ..."
+      ├── keterangan : <str> = "Placement Test"
+    ├── tanggal_penting : <dict>
+      ├── keterangan : <str> = "Berikut adalah infor..."
+      ├── jadwal : <dict>
+        ├── gelombang : <str> = "SIMAK Gasal Gelomban..."
+        ├── pendaftaran : <str> = "23 Februari – 2 Apri..."
+        ├── ujian : <str> = "12 April 2026"
+        ├── pengumuman : <str> = "Paling Lambat 1 Mei ..."
+    ├── kurikulum : <dict>
+      ├── deskripsi : <str> = "Kurikulum Program St..."
+      ├── tugas_akhir : <str> = "Penyusunan (proposal..."
+      ├── distribusi_mata_kuliah : <list>
+        └── [List containing 2 items]
+            Sample item structure (Index 0):
+            ├── nama_distribusi : <str> = "Distribusi Mata Kuli..."
+            ├── daftar_semester : <list>
+              └── [List containing 4 items]
+                  Sample item structure (Index 0):
+                  ├── semester : <str> = "Semester 1"
+                  ├── daftar_mata_kuliah : <list>
+                    └── [List containing 3 items]
+                        Sample item structure (Index 0):
+                        ├── kode : <str> = "CSGE801091"
+                        ├── nama_mata_kuliah : <str> = "Metodologi Penelitia..."
+                        ├── sks : <str> = "6"
+    ├── peminatan_kurikulum_2020 : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── nama_peminatan : <str> = "Ilmu Komputer"
+          ├── tautan : <str> = "https://cs.ui.ac.id/..."
+    ├── specialization_tracks_kurikulum_2024 : <list>
+      └── [List containing 4 items]
+          Sample item structure (Index 0):
+          ├── nama_track : <str> = "Artificial Intellige..."
+          ├── tautan : <str> = "https://cs.ui.ac.id/..."
+    ├── calon_dosen_pembimbing : <dict>
+      ├── deskripsi : <str> = "Dosen pembimbing pad..."
+      ├── tautan_daftar_dosen : <list>
+        └── [List containing 2 items]
+            Sample item structure (Index 0):
+            ├── <str> = "https://cs.ui.ac.id/..."
+    ├── fasilitas_riset : <dict>
+      ├── deskripsi : <str> = "Informasi mengenai l..."
+      ├── tautan_utama : <str> = "https://cs.ui.ac.id/..."
+      ├── daftar_laboratorium : <list>
+        └── [List containing 9 items]
+            Sample item structure (Index 0):
+            ├── nama : <str> = "Intelligent Robots &..."
+            ├── tautan : <str> = "https://iros.cs.ui.a..."
+      ├── pusat_penelitian : <list>
+        └── [List containing 2 items]
+            Sample item structure (Index 0):
+            ├── nama : <str> = "UI AI Center for Exc..."
+            ├── tautan : <str> = "https://tokopedia-ai..."
+    ├── frequently_asked_questions : <list>
+      └── [List containing 12 items]
+          Sample item structure (Index 0):
+          ├── pertanyaan : <str> = "Apa saja program Pas..."
+          ├── jawaban : <str> = "Ada tiga program stu..."
+
+==================================================
+📁 Analyzing File: context\akademik\pascasarjana\mti.json
+==================================================
+Hierarki Struktur:
+├── mti : <dict>
+  ├── program_studi : <dict>
+    ├── nama : <str> = "Magister Teknologi I..."
+    ├── deskripsi_umum : <str> = "Dalam dekade terakhi..."
+    ├── karakteristik_program : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Penekanan pada kemam..."
+    ├── kompetensi_sasaran : <list>
+      └── [List containing 3 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Intisari pengetahuan..."
+    ├── laboratorium_terkait : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Lab E-Government & E..."
+    ├── lama_studi : <str> = "Kurikulum MTI diranc..."
+    ├── persyaratan_akademik : <list>
+      └── [List containing 5 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Nilai IPK minimal 3,..."
+    ├── jadwal_pendaftaran : <dict>
+      ├── deskripsi : <str> = "Berikut adalah infor..."
+      ├── jadwal : <list>
+        └── [List containing 3 items]
+            Sample item structure (Index 0):
+            ├── kegiatan : <str> = "SIMAK Gasal Gelomban..."
+            ├── pendaftaran : <str> = "23 Februari – 2 Apri..."
+            ├── ujian : <str> = "12 April 2026 "
+            ├── pengumuman : <str> = "Paling Lambat 01 Mei..."
+    ├── kurikulum : <dict>
+      ├── deskripsi : <str> = "Kurikulum dirancang ..."
+      ├── elemen_utama : <list>
+        └── [List containing 2 items]
+            Sample item structure (Index 0):
+            ├── <str> = "Intisari Teknologi I..."
+      ├── daftar_semester : <list>
+        └── [List containing 4 items]
+            Sample item structure (Index 0):
+            ├── semester : <str> = "Semester 1"
+            ├── daftar_mata_kuliah : <list>
+              └── [List containing 4 items]
+                  Sample item structure (Index 0):
+                  ├── nama_mata_kuliah : <str> = "Infrastruktur TI"
+                  ├── sks : <str> = "3"
+      ├── keterangan_tugas_akhir : <str> = "Penyusunan (proposal..."
+      ├── tautan_buku_panduan : <str> = "https://cs.ui.ac.id/..."
+    ├── kekhususan : <dict>
+      ├── tujuan : <str> = "Program Magister Tek..."
+      ├── peminatan : <list>
+        └── [List containing 5 items]
+            Sample item structure (Index 0):
+            ├── nama_peminatan : <str> = "Enterprise Software ..."
+            ├── tautan : <str> = "https://cs.ui.ac.id/..."
+    ├── program_gelar_ganda_double_degree : <dict>
+      ├── deskripsi : <str> = "MTI Fasilkom UI beke..."
+      ├── mitra_universitas : <list>
+        └── [List containing 1 items]
+            Sample item structure (Index 0):
+            ├── nama : <str> = "The University of Me..."
+            ├── tautan : <str> = "https://www.unimelb...."
+      ├── mekanisme_pendaftaran : <list>
+        └── [List containing 2 items]
+            Sample item structure (Index 0):
+            ├── <str> = "Calon mahasiswa mela..."
+    ├── frequently_asked_questions : <list>
+      └── [List containing 12 items]
+          Sample item structure (Index 0):
+          ├── pertanyaan : <str> = "Apa saja program Pas..."
+          ├── jawaban : <str> = "Ada tiga program stu..."
