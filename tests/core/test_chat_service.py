@@ -1,7 +1,7 @@
 import pytest
-from unittest.mock import patch, MagicMock
-
+from unittest.mock import patch, MagicMock, AsyncMock
 from core.services.chat_service import ChatService
+from core.schemas.chat import ChatRequest
 
 
 def test_chat_service_initialization():
@@ -14,3 +14,34 @@ def test_chat_service_initialization():
         assert service.system_instruction is not None
         assert service.generation_config["temperature"] == 0.2
         assert service.generation_config["max_output_tokens"] == 1024
+
+@pytest.mark.asyncio
+async def test_returns_response_without_context():
+
+    # search kosong
+    mock_search_result = MagicMock()
+    mock_search_result.results = []
+
+    mock_search_service = MagicMock()
+    mock_search_service.advanced_search.return_value = mock_search_result
+
+    # gemini sukses
+    mock_chat_session = MagicMock()
+    mock_chat_session.send_message_async = AsyncMock(
+        return_value=MagicMock(text="Jawaban sederhana")
+    )
+
+    mock_model = MagicMock()
+    mock_model.start_chat.return_value = mock_chat_session
+
+    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service), \
+         patch("core.services.chat_service.genai.GenerativeModel", return_value=mock_model):
+
+        service = ChatService()
+
+        request = ChatRequest(message="Test", history=[])
+
+        response = await service.get_chat_response(request)
+
+        assert response.response == "Jawaban sederhana"
+        assert response.sources == []
