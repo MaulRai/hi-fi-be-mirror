@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock, AsyncMock
 from core.services.chat_service import ChatService
-from core.schemas.chat import ChatRequest
+from core.schemas.chat import ChatRequest, ChatMessage
 
 
 def test_chat_service_initialization():
@@ -105,8 +105,8 @@ async def test_history_is_processed_correctly():
         request = ChatRequest(
             message="Lanjut",
             history=[
-                MagicMock(role="assistant", content="Jawaban lama"),
-                MagicMock(role="user", content="Pertanyaan baru")
+                ChatMessage(role="assistant", content="Jawaban lama"),
+                ChatMessage(role="user", content="Pertanyaan baru"),
             ]
         )
 
