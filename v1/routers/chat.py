@@ -14,7 +14,7 @@ def get_chat_service() -> ChatService:
         _chat_service = ChatService()
     return _chat_service
 
- 
+
 @router.post("", response_model=ChatResponse)
 async def chat_endpoint(
     payload: ChatRequest,
