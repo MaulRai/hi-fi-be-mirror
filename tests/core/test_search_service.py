@@ -1,6 +1,8 @@
 from unittest.mock import MagicMock
+import json
 
 from core.schemas.search import AdvancedSearchResponse
+from core.schemas.search import RelatedPage
 from core.services.neo4j_service import RetrievedNode
 from core.services import search_service as search_module
 
@@ -42,6 +44,230 @@ def _patch_intent_files(monkeypatch):
 
 
 class TestSearchService:
+    def test_load_json_context_non_dict_and_exceptions(self, monkeypatch):
+        class DummyPath:
+            def __truediv__(self, _):
+                return self
+
+            def open(self, *args, **kwargs):
+                raise FileNotFoundError()
+
+        monkeypatch.setattr(search_module, "Path", type("P", (), {"__module__": "x", "resolve": lambda self: None}))
+
+        # FileNotFoundError branch
+        monkeypatch.setattr(
+            search_module,
+            "Path",
+            type(
+                "FakePath",
+                (),
+                {
+                    "__init__": lambda self, *a, **k: None,
+                    "resolve": lambda self: type("R", (), {"parents": [None, None, DummyPath()]})(),
+                },
+            ),
+        )
+        assert search_module.SearchService._load_json_context("missing.json") == {}
+
+        # json.JSONDecodeError branch
+        class DecodeErrPath:
+            def __truediv__(self, _):
+                return self
+
+            def open(self, *args, **kwargs):
+                class Ctx:
+                    def __enter__(self_inner):
+                        return self_inner
+
+                    def __exit__(self_inner, exc_type, exc_val, exc_tb):
+                        return False
+
+                    def read(self_inner):
+                        return "{"
+
+                return Ctx()
+
+        monkeypatch.setattr(
+            search_module,
+            "Path",
+            type(
+                "FakePath2",
+                (),
+                {
+                    "__init__": lambda self, *a, **k: None,
+                    "resolve": lambda self: type("R", (), {"parents": [None, None, DecodeErrPath()]})(),
+                },
+            ),
+        )
+        original_json_load = search_module.json.load
+        monkeypatch.setattr(search_module.json, "load", lambda *_: (_ for _ in ()).throw(json.JSONDecodeError("x", "x", 0)))
+        assert search_module.SearchService._load_json_context("bad.json") == {}
+        monkeypatch.setattr(search_module.json, "load", original_json_load)
+
+        # non-dict JSON branch
+        class OkPath:
+            def __truediv__(self, _):
+                return self
+
+            def open(self, *args, **kwargs):
+                class Ctx:
+                    def __enter__(self_inner):
+                        return self_inner
+
+                    def __exit__(self_inner, exc_type, exc_val, exc_tb):
+                        return False
+
+                return Ctx()
+
+        monkeypatch.setattr(
+            search_module,
+            "Path",
+            type(
+                "FakePath3",
+                (),
+                {
+                    "__init__": lambda self, *a, **k: None,
+                    "resolve": lambda self: type("R", (), {"parents": [None, None, OkPath()]})(),
+                },
+            ),
+        )
+        monkeypatch.setattr(search_module.json, "load", lambda *_: [1, 2, 3])
+        assert search_module.SearchService._load_json_context("list.json") == {}
+
+    def test_contains_phrase_or_typo_branches(self):
+        svc = search_module.SearchService
+
+        assert svc._contains_phrase_or_typo("", "") is False
+        assert svc._contains_phrase_or_typo("sarjana ilmu komputer", "ilmu komputer") is True
+        assert svc._contains_phrase_or_typo("informasi laboratorium", "si") is False
+        assert svc._contains_phrase_or_typo("magiste ilmu komputer", "magister") is True
+
+    def test_get_aliases_for_major_list_and_str(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._common_aliases = {
+            "ilmu komputer": ["ik", "ilkom"],
+            "sistem informasi": "si",
+        }
+
+        assert service._get_aliases_for_major("ilmu komputer") == ["ilmu komputer", "ik", "ilkom"]
+        assert service._get_aliases_for_major("sistem informasi") == ["sistem informasi", "si"]
+        assert service._get_aliases_for_major("unknown") == ["unknown"]
+
+    def test_match_reserved_general_and_empty_query(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._reserved_data = RESERVED_FIXTURE
+        service._common_aliases = COMMON_FIXTURE
+
+        empty = service._match_reserved("   ")
+        assert empty == []
+
+        general = service._match_reserved("info beasiswa")
+        assert len(general) == 1
+        assert general[0].tautan == "https://cs.ui.ac.id/beasiswa/"
+        assert general[0].matched_by == "reserved"
+
+    def test_match_reserved_jenjang_only_and_non_dict_branch(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._reserved_data = RESERVED_FIXTURE
+        service._common_aliases = COMMON_FIXTURE
+
+        # jenjang-only should include all available majors in that jenjang
+        results = service._match_reserved("sarjana")
+        tautans = [r.tautan for r in results]
+        assert "https://cs.ui.ac.id/sarjana-ilmu-komputer/" in tautans
+        assert "https://cs.ui.ac.id/sarjana-sistem-informasi/" in tautans
+        assert "https://cs.ui.ac.id/sarjana-teknologi-informasi/" in tautans
+
+        # non-dict jurusan branch
+        service._reserved_data = {"jurusan": "invalid"}
+        assert service._match_reserved_jurusan("sarjana") == []
+
+    def test_combine_reserved_and_hybrid_dedup_and_topk(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+
+        reserved = [
+            RelatedPage(
+                title="Reserved A",
+                tautan="https://a",
+                score=2.0,
+                labels=["ReservedIntent"],
+                snippet="a",
+                matched_by="reserved",
+            ),
+            RelatedPage(
+                title="Reserved Dup",
+                tautan="https://a",
+                score=1.9,
+                labels=["ReservedIntent"],
+                snippet="dup",
+                matched_by="reserved",
+            ),
+        ]
+        hybrid = [
+            RelatedPage(
+                title="Hybrid Dup",
+                tautan="https://a",
+                score=0.9,
+                labels=["Berita"],
+                snippet="dup",
+                matched_by="vector",
+            ),
+            RelatedPage(
+                title="Hybrid B",
+                tautan="https://b",
+                score=0.8,
+                labels=["Berita"],
+                snippet="b",
+                matched_by="vector",
+            ),
+        ]
+
+        result = service._combine_reserved_and_hybrid(reserved=reserved, hybrid=hybrid, top_k=2)
+        assert len(result) == 2
+        assert result[0].tautan == "https://a"
+        assert result[1].tautan == "https://b"
+
+    def test_contains_phrase_or_typo_short_window_false(self):
+        svc = search_module.SearchService
+        assert svc._contains_phrase_or_typo("ik", "ilmu komputer") is False
+
+    def test_match_reserved_jurusan_skips_duplicate_major_and_empty_url(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._common_aliases = {"ilmu komputer": ["ik"]}
+        service._reserved_data = {
+            "jurusan": {
+                "sarjana": {
+                    "ilmu komputer": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+                },
+                "magister": {
+                    "ilmu komputer": "",
+                },
+                "doktor": {
+                    "ilmu komputer": "https://cs.ui.ac.id/doktor-ilmu-komputer/",
+                },
+            }
+        }
+
+        results = service._match_reserved_jurusan("ilmu komputer")
+        tautans = [r.tautan for r in results]
+        assert tautans == [
+            "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+            "https://cs.ui.ac.id/doktor-ilmu-komputer/",
+        ]
+
+    def test_match_reserved_general_skips_non_string_entries(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._reserved_data = {
+            "jurusan": {},
+            "beasiswa": "https://cs.ui.ac.id/beasiswa/",
+            123: "https://invalid-key-type",
+            "invalid_url_type": {"x": "y"},
+        }
+
+        results = service._match_reserved_general("beasiswa")
+        assert len(results) == 1
+        assert results[0].tautan == "https://cs.ui.ac.id/beasiswa/"
+
     def test_normalize_snippet(self):
         short = search_module.SearchService._normalize_snippet("  halo   dunia  ")
         assert short == "halo dunia"

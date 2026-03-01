@@ -66,3 +66,16 @@ class TestNeo4jConnection:
 
         assert first is second
         assert neo4j_module.Neo4jConnection.call_count == 1
+
+    def test_close_calls_driver_close(self, monkeypatch):
+        fake_driver = MagicMock()
+
+        monkeypatch.setenv("NEO4J_URI", "bolt://localhost:7687")
+        monkeypatch.setenv("NEO4J_USERNAME", "neo4j")
+        monkeypatch.setenv("NEO4J_PASSWORD", "secret")
+        monkeypatch.setattr(neo4j_module.GraphDatabase, "driver", MagicMock(return_value=fake_driver))
+
+        conn = neo4j_module.Neo4jConnection()
+        conn.close()
+
+        fake_driver.close.assert_called_once()
