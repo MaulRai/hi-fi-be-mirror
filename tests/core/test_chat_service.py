@@ -143,3 +143,20 @@ async def test_duplicate_sources_are_removed():
         response = await service.get_chat_response(request)
 
         assert len(response.sources) == 1
+
+@pytest.mark.asyncio
+async def test_returns_fallback_when_exception_occurs():
+
+    mock_search_service = MagicMock()
+    mock_search_service.advanced_search.side_effect = Exception("DB Down")
+
+    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service):
+
+        service = ChatService()
+
+        request = ChatRequest(message="Test", history=[])
+
+        response = await service.get_chat_response(request)
+
+        assert "kendala teknis" in response.response
+        assert response.sources == []
