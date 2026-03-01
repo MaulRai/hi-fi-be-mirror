@@ -9,7 +9,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 
 from core.database.neo4j_connection import get_neo4j_connection
 from core.services.neo4j_service import Neo4jService, RetrievedNode
-from core.schemas.search import RelatedPage, AdvancedSearchResponse
+from core.schemas.search import RelatedPage, AdvancedSearchResponse, RegularSearchResponse
 
 
 class SearchService:
@@ -283,6 +283,26 @@ class SearchService:
         else:
             limited = merged[:top_k]
         return AdvancedSearchResponse(query=query, total=len(limited), results=limited)
+
+    def regular_search(self, query: str, top_k: int = 5, include_without_tautan: bool = False) -> RegularSearchResponse:
+        reserved_results = self._match_reserved(query)
+
+        keyword_results = self.neo4j_service.keyword_search(query_text=query, limit=top_k * 4)
+        merged = self._merge_candidates(
+            candidates=keyword_results,
+            include_without_tautan=include_without_tautan,
+        )
+
+        if reserved_results:
+            limited = self._combine_reserved_and_hybrid(
+                reserved=reserved_results,
+                hybrid=merged,
+                top_k=top_k,
+            )
+        else:
+            limited = merged[:top_k]
+
+        return RegularSearchResponse(query=query, total=len(limited), results=limited)
 
 
 _search_service: SearchService | None = None
