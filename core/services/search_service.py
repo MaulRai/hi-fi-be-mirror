@@ -16,11 +16,16 @@ class SearchService:
     _JENJANG_ORDER = ["sarjana", "magister", "doktor"]
 
     def __init__(self) -> None:
-        model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-        self.embeddings = HuggingFaceEmbeddings(model_name=model_name)
+        self._embedding_model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+        self._embeddings: HuggingFaceEmbeddings | None = None
         self.neo4j_service = Neo4jService(get_neo4j_connection())
         self._reserved_data = self._load_json_context("reserved.json")
         self._common_aliases = self._load_json_context("common.json")
+
+    def _get_embeddings(self) -> HuggingFaceEmbeddings:
+        if self._embeddings is None:
+            self._embeddings = HuggingFaceEmbeddings(model_name=self._embedding_model_name)
+        return self._embeddings
 
     @staticmethod
     def _load_json_context(filename: str) -> dict:
@@ -261,7 +266,7 @@ class SearchService:
     def advanced_search(self, query: str, top_k: int = 5, include_without_tautan: bool = False) -> AdvancedSearchResponse:
         reserved_results = self._match_reserved(query)
 
-        query_embedding = self.embeddings.embed_query(query)
+        query_embedding = self._get_embeddings().embed_query(query)
 
         vector_results = self.neo4j_service.vector_search(
             embedding=query_embedding,
