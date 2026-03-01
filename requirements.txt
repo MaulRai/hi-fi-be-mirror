@@ -14,3 +14,11 @@ google-generativeai
 python-dotenv
 pytest
 pytest-asyncio
+httpx
+ruff
+pytest
+pytest-cov
+mypy
+bandit
+types-requests
+pre-commit

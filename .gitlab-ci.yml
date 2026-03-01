@@ -1,0 +1,143 @@
+variables:
+  APP_NAME: "hi-fi-be"
+  DOCKER_HUB_REPO: "hi-fi-be"
+  PYTHON_IMAGE: "python:3.11-slim"
+  DOCKER_IMAGE: "docker:24.0.5"
+  DIND_SERVICE: "docker:24.0.5-dind"
+  CONTAINER_STAGING_IMAGE: $DOCKER_HUB_USER/$DOCKER_HUB_REPO:staging
+  CONTAINER_PROD_IMAGE: $DOCKER_HUB_USER/$DOCKER_HUB_REPO:latest
+  CONTAINER_TAG_IMAGE: $DOCKER_HUB_USER/$DOCKER_HUB_REPO:$CI_COMMIT_TAG
+  KOYEB_APP: "hi-fi-be"
+  KOYEB_STAGING_SERVICE: "hi-fi-be-staging"
+  KOYEB_PROD_SERVICE: "hi-fi-be-prod"
+
+stages:
+  - check
+  - test
+  - scan
+  - build
+  - deploy
+
+.python-base:
+  image: $PYTHON_IMAGE
+  before_script:
+    - pip install --no-cache-dir -r requirements.txt
+
+check:lint-format:
+  extends: .python-base
+  stage: check
+  script:
+    - ruff check .
+    - ruff format --check .
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH
+
+check:python:
+  extends: .python-base
+  stage: check
+  script:
+    - mypy . --ignore-missing-imports
+    - bandit -r . -x ./tests
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH
+
+test:unit:
+  extends: .python-base
+  stage: test
+  script:
+    - pytest --cov=. --cov-report=xml:coverage.xml --cov-report=term --junitxml=junit.xml tests/
+  coverage: '/TOTAL.*\s+(\d+)\%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage.xml
+    reports:
+      junit: junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH
+
+scan:sonarqube:
+  stage: scan
+  image:
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    policy: pull-push
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+  script:
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "staging"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+build:staging:
+  stage: build
+  image: $DOCKER_IMAGE
+  services:
+    - name: $DIND_SERVICE
+  script:
+    - echo "$DOCKER_HUB_TOKEN" | docker login -u "$DOCKER_HUB_USER" --password-stdin
+    - docker build -t $CONTAINER_STAGING_IMAGE .
+    - docker push $CONTAINER_STAGING_IMAGE
+  rules:
+    - if: $CI_COMMIT_BRANCH == "staging"
+
+build:production:
+  stage: build
+  image: $DOCKER_IMAGE
+  services:
+    - name: $DIND_SERVICE
+  script:
+    - echo "$DOCKER_HUB_TOKEN" | docker login -u "$DOCKER_HUB_USER" --password-stdin
+    - docker build -t $CONTAINER_PROD_IMAGE .
+    - if [ ! -z "$CI_COMMIT_TAG" ]; then docker tag $CONTAINER_PROD_IMAGE $CONTAINER_TAG_IMAGE; fi
+    - docker push $CONTAINER_PROD_IMAGE
+    - if [ ! -z "$CI_COMMIT_TAG" ]; then docker push $CONTAINER_TAG_IMAGE; fi
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_TAG
+
+.deploy-koyeb:
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl
+    - curl -fsSL https://raw.githubusercontent.com/koyeb/koyeb-cli/master/install.sh | sh
+
+deploy:staging:
+  extends: .deploy-koyeb
+  stage: deploy
+  script:
+    - export PATH=$PATH:/root/.koyeb/bin
+    - koyeb service redeploy $KOYEB_APP/$KOYEB_STAGING_SERVICE --token $KOYEB_API_TOKEN
+  environment:
+    name: staging
+  rules:
+    - if: $CI_COMMIT_BRANCH == "staging"
+
+deploy:production:
+  extends: .deploy-koyeb
+  stage: deploy
+  script:
+    - export PATH=$PATH:/root/.koyeb/bin
+    - koyeb service redeploy $KOYEB_APP/$KOYEB_PROD_SERVICE --token $KOYEB_API_TOKEN
+  environment:
+    name: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
+    - if: $CI_COMMIT_TAG
+      when: manual
