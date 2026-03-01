@@ -30,3 +30,5 @@ __pycache__/
 # File sampah dari Windows
 Thumbs.db
 desktop.ini
+
+.coverage
