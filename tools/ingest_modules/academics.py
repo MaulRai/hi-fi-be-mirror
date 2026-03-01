@@ -1,4 +1,4 @@
-from .common import safe_join, pick_tautan
+from .common import pick_tautan, safe_join
 
 
 def ingest_program_studi(json_data, graph, embeddings, key_utama="ik"):
@@ -24,13 +24,16 @@ def ingest_program_studi(json_data, graph, embeddings, key_utama="ik"):
         p.text_content = $text_content,
         p.embedding = $embedding
     """
-    graph.query(cypher_prodi, params={
-        "nama": nama_prodi,
-        "fakultas": fakultas,
-        "tautan": tautan,
-        "text_content": text_content_prodi,
-        "embedding": prodi_vector,
-    })
+    graph.query(
+        cypher_prodi,
+        params={
+            "nama": nama_prodi,
+            "fakultas": fakultas,
+            "tautan": tautan,
+            "text_content": text_content_prodi,
+            "embedding": prodi_vector,
+        },
+    )
 
     faqs = data.get("faq", [])
     for faq in faqs:
@@ -47,13 +50,16 @@ def ingest_program_studi(json_data, graph, embeddings, key_utama="ik"):
             f.embedding = $embedding
         MERGE (p)-[:MEMILIKI_FAQ]->(f)
         """
-        graph.query(cypher_faq, params={
-            "nama_prodi": nama_prodi,
-            "pertanyaan": pertanyaan,
-            "jawaban": jawaban,
-            "text_content": text_content_faq,
-            "embedding": faq_vector,
-        })
+        graph.query(
+            cypher_faq,
+            params={
+                "nama_prodi": nama_prodi,
+                "pertanyaan": pertanyaan,
+                "jawaban": jawaban,
+                "text_content": text_content_faq,
+                "embedding": faq_vector,
+            },
+        )
     print(f"  -> {len(faqs)} FAQ untuk {nama_prodi} berhasil direlasikan!")
 
 
@@ -63,7 +69,9 @@ def ingest_beasiswa(json_data, graph, embeddings):
         nama = item.get("nama", "")
         deskripsi = item.get("deskripsi", "")
         tautan = item.get("tautan", "")
-        text_content = safe_join([f"Nama: {nama}", f"Deskripsi: {deskripsi}", f"Tautan: {tautan}"])
+        text_content = safe_join(
+            [f"Nama: {nama}", f"Deskripsi: {deskripsi}", f"Tautan: {tautan}"]
+        )
         print(f"  -> Generating embedding untuk Beasiswa: {nama[:40]}...")
         vector = embeddings.embed_query(text_content)
 
@@ -74,13 +82,16 @@ def ingest_beasiswa(json_data, graph, embeddings):
             b.text_content = $text_content,
             b.embedding = $embedding
         """
-        graph.query(cypher, params={
-            "nama": nama,
-            "deskripsi": deskripsi,
-            "tautan": tautan,
-            "text_content": text_content,
-            "embedding": vector,
-        })
+        graph.query(
+            cypher,
+            params={
+                "nama": nama,
+                "deskripsi": deskripsi,
+                "tautan": tautan,
+                "text_content": text_content,
+                "embedding": vector,
+            },
+        )
 
 
 def ingest_kunjungan_kampus(json_data, graph, embeddings):
@@ -97,17 +108,19 @@ def ingest_kunjungan_kampus(json_data, graph, embeddings):
     telepon = kontak.get("telepon", "")
     email = kontak.get("email", "")
 
-    text_content = safe_join([
-        f"Judul: {judul}",
-        f"Deskripsi: {deskripsi}",
-        f"Jadwal: {jadwal}",
-        f"Keterangan: {safe_join(keterangan_list)}",
-        f"Divisi: {divisi}",
-        f"Alamat: {alamat}",
-        f"Telepon: {telepon}",
-        f"Email: {email}",
-        f"Tautan: {tautan}",
-    ])
+    text_content = safe_join(
+        [
+            f"Judul: {judul}",
+            f"Deskripsi: {deskripsi}",
+            f"Jadwal: {jadwal}",
+            f"Keterangan: {safe_join(keterangan_list)}",
+            f"Divisi: {divisi}",
+            f"Alamat: {alamat}",
+            f"Telepon: {telepon}",
+            f"Email: {email}",
+            f"Tautan: {tautan}",
+        ]
+    )
 
     print(f"  -> Generating embedding untuk Kunjungan Kampus: {judul[:40]}...")
     vector = embeddings.embed_query(text_content)
@@ -125,19 +138,22 @@ def ingest_kunjungan_kampus(json_data, graph, embeddings):
         k.text_content = $text_content,
         k.embedding = $embedding
     """
-    graph.query(cypher, params={
-        "judul": judul,
-        "deskripsi": deskripsi,
-        "jadwal": jadwal,
-        "keterangan": safe_join(keterangan_list),
-        "divisi": divisi,
-        "alamat": alamat,
-        "telepon": telepon,
-        "email": email,
-        "tautan": tautan,
-        "text_content": text_content,
-        "embedding": vector,
-    })
+    graph.query(
+        cypher,
+        params={
+            "judul": judul,
+            "deskripsi": deskripsi,
+            "jadwal": jadwal,
+            "keterangan": safe_join(keterangan_list),
+            "divisi": divisi,
+            "alamat": alamat,
+            "telepon": telepon,
+            "email": email,
+            "tautan": tautan,
+            "text_content": text_content,
+            "embedding": vector,
+        },
+    )
 
     for faq in data.get("frequently_asked_questions", []):
         pertanyaan = faq.get("pertanyaan", "")
@@ -152,13 +168,16 @@ def ingest_kunjungan_kampus(json_data, graph, embeddings):
             f.embedding = $embedding
         MERGE (k)-[:MEMILIKI_FAQ]->(f)
         """
-        graph.query(cypher_faq, params={
-            "judul": judul,
-            "pertanyaan": pertanyaan,
-            "jawaban": jawaban,
-            "text_content": text_content_faq,
-            "embedding": faq_vector,
-        })
+        graph.query(
+            cypher_faq,
+            params={
+                "judul": judul,
+                "pertanyaan": pertanyaan,
+                "jawaban": jawaban,
+                "text_content": text_content_faq,
+                "embedding": faq_vector,
+            },
+        )
 
 
 def ingest_sarjana(json_data, graph, embeddings, key):
@@ -174,7 +193,11 @@ def ingest_sarjana(json_data, graph, embeddings, key):
     gelar = prodi.get("gelar_lulusan", "")
     akreditasi = prodi.get("akreditasi", "") or prodi.get("akreditasi_program", "")
     total_sks = prodi.get("total_sks", "")
-    durasi = prodi.get("lama_studi", "") or prodi.get("durasi", "") or prodi.get("total_durasi", "")
+    durasi = (
+        prodi.get("lama_studi", "")
+        or prodi.get("durasi", "")
+        or prodi.get("total_durasi", "")
+    )
     batas_studi = prodi.get("batas_studi_maksimal", "")
     bahasa_pengantar = prodi.get("bahasa_pengantar", "")
     jenis_program = prodi.get("jenis_program", "")
@@ -182,21 +205,23 @@ def ingest_sarjana(json_data, graph, embeddings, key):
     if isinstance(deskripsi, list):
         deskripsi = safe_join(deskripsi)
 
-    text_content = safe_join([
-        f"Program Studi: {nama}",
-        f"Nama Inggris: {nama_inggris}",
-        f"Fakultas: {fakultas}",
-        f"Universitas: {universitas}",
-        f"Gelar: {gelar}",
-        f"Akreditasi: {akreditasi}",
-        f"Total SKS: {total_sks}",
-        f"Durasi: {durasi}",
-        f"Batas Studi: {batas_studi}",
-        f"Bahasa: {bahasa_pengantar}",
-        f"Jenis Program: {jenis_program}",
-        f"Deskripsi: {deskripsi}",
-        f"Tautan: {tautan}",
-    ])
+    text_content = safe_join(
+        [
+            f"Program Studi: {nama}",
+            f"Nama Inggris: {nama_inggris}",
+            f"Fakultas: {fakultas}",
+            f"Universitas: {universitas}",
+            f"Gelar: {gelar}",
+            f"Akreditasi: {akreditasi}",
+            f"Total SKS: {total_sks}",
+            f"Durasi: {durasi}",
+            f"Batas Studi: {batas_studi}",
+            f"Bahasa: {bahasa_pengantar}",
+            f"Jenis Program: {jenis_program}",
+            f"Deskripsi: {deskripsi}",
+            f"Tautan: {tautan}",
+        ]
+    )
 
     print(f"  -> Generating embedding untuk Sarjana: {nama[:40]}...")
     prodi_vector = embeddings.embed_query(text_content)
@@ -218,22 +243,25 @@ def ingest_sarjana(json_data, graph, embeddings, key):
         p.embedding = $embedding,
         p.jenjang = 'Sarjana'
     """
-    graph.query(cypher_prodi, params={
-        "nama": nama,
-        "nama_inggris": nama_inggris,
-        "fakultas": fakultas,
-        "universitas": universitas,
-        "gelar": gelar,
-        "akreditasi": akreditasi,
-        "total_sks": total_sks,
-        "durasi": durasi,
-        "batas_studi": batas_studi,
-        "bahasa_pengantar": bahasa_pengantar,
-        "jenis_program": jenis_program,
-        "tautan": tautan,
-        "text_content": text_content,
-        "embedding": prodi_vector,
-    })
+    graph.query(
+        cypher_prodi,
+        params={
+            "nama": nama,
+            "nama_inggris": nama_inggris,
+            "fakultas": fakultas,
+            "universitas": universitas,
+            "gelar": gelar,
+            "akreditasi": akreditasi,
+            "total_sks": total_sks,
+            "durasi": durasi,
+            "batas_studi": batas_studi,
+            "bahasa_pengantar": bahasa_pengantar,
+            "jenis_program": jenis_program,
+            "tautan": tautan,
+            "text_content": text_content,
+            "embedding": prodi_vector,
+        },
+    )
 
     visi = data.get("visi_misi", {}).get("visi", "")
     misi_list = data.get("visi_misi", {}).get("misi", [])
@@ -274,13 +302,20 @@ def ingest_sarjana(json_data, graph, embeddings, key):
     for sem in data.get("kurikulum_semester", []):
         semester = sem.get("semester", "")
         for mk in sem.get("mata_kuliah", []):
-            mk_nama = mk if isinstance(mk, str) else mk.get("nama_mata_kuliah") or mk.get("nama") or mk.get("") or mk
+            mk_nama = (
+                mk
+                if isinstance(mk, str)
+                else mk.get("nama_mata_kuliah") or mk.get("nama") or mk.get("") or mk
+            )
             cypher_mk = """
             MATCH (p:ProgramStudi {nama: $nama})
             MERGE (m:MataKuliah {nama: $mk_nama})
             MERGE (p)-[:MENAWARKAN_MK {semester: $semester}]->(m)
             """
-            graph.query(cypher_mk, params={"nama": nama, "mk_nama": mk_nama, "semester": semester})
+            graph.query(
+                cypher_mk,
+                params={"nama": nama, "mk_nama": mk_nama, "semester": semester},
+            )
 
     bidang_minat = data.get("bidang_minat", [])
     peminatan = data.get("peminatan", [])
@@ -341,7 +376,10 @@ def ingest_sarjana(json_data, graph, embeddings, key):
             SET m.sks = $sks
             MERGE (p)-[:MENAWARKAN_MK {kelompok: $group, tipe: 'wajib'}]->(m)
             """
-            graph.query(cypher_mk_w, params={"nama": nama, "mk_nama": mk_nama, "sks": sks, "group": group})
+            graph.query(
+                cypher_mk_w,
+                params={"nama": nama, "mk_nama": mk_nama, "sks": sks, "group": group},
+            )
     for mkp in kur.get("mata_kuliah_pilihan", []):
         mk_nama = mkp.get("nama", "") if isinstance(mkp, dict) else mkp
         cypher_mk_p = """
@@ -380,13 +418,16 @@ def ingest_sarjana(json_data, graph, embeddings, key):
             u.gelar_partner = $gelar_partner
         MERGE (p)-[:BERMITRA_DENGAN]->(u)
         """
-        graph.query(cypher_mitra, params={
-            "nama": nama,
-            "uni": uni,
-            "negara": negara,
-            "skema": skema,
-            "gelar_partner": gelar_partner,
-        })
+        graph.query(
+            cypher_mitra,
+            params={
+                "nama": nama,
+                "uni": uni,
+                "negara": negara,
+                "skema": skema,
+                "gelar_partner": gelar_partner,
+            },
+        )
 
     persyaratan = data.get("persyaratan_masuk", {})
     for key_req, val in persyaratan.items():
@@ -397,14 +438,23 @@ def ingest_sarjana(json_data, graph, embeddings, key):
                 MERGE (r:Persyaratan {program: $nama, jenis: $jenis, detail: $detail})
                 MERGE (p)-[:MENSYARATKAN]->(r)
                 """
-                graph.query(cypher_req, params={"nama": nama, "jenis": key_req, "detail": f"{subkey}: {subval}"})
+                graph.query(
+                    cypher_req,
+                    params={
+                        "nama": nama,
+                        "jenis": key_req,
+                        "detail": f"{subkey}: {subval}",
+                    },
+                )
         else:
             cypher_req = """
             MATCH (p:ProgramStudi {nama: $nama})
             MERGE (r:Persyaratan {program: $nama, jenis: $jenis, detail: $detail})
             MERGE (p)-[:MENSYARATKAN]->(r)
             """
-            graph.query(cypher_req, params={"nama": nama, "jenis": key_req, "detail": str(val)})
+            graph.query(
+                cypher_req, params={"nama": nama, "jenis": key_req, "detail": str(val)}
+            )
 
     for faq in data.get("faq", []):
         pertanyaan = faq.get("pertanyaan", "")
@@ -419,13 +469,16 @@ def ingest_sarjana(json_data, graph, embeddings, key):
             f.embedding = $embedding
         MERGE (p)-[:MEMILIKI_FAQ]->(f)
         """
-        graph.query(cypher_faq, params={
-            "nama_prodi": nama,
-            "pertanyaan": pertanyaan,
-            "jawaban": jawaban,
-            "text_content": text_content_faq,
-            "embedding": faq_vector,
-        })
+        graph.query(
+            cypher_faq,
+            params={
+                "nama_prodi": nama,
+                "pertanyaan": pertanyaan,
+                "jawaban": jawaban,
+                "text_content": text_content_faq,
+                "embedding": faq_vector,
+            },
+        )
 
     for alum in data.get("alumni", []):
         cypher_alum = """
@@ -457,15 +510,17 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
     elif isinstance(lama_studi, str):
         lama_studi_desc = lama_studi
 
-    text_content_prodi = safe_join([
-        f"Program Studi: {nama}",
-        f"Status: {status_akreditasi}",
-        f"Deskripsi: {deskripsi}",
-        f"Visi: {visi}",
-        f"Misi: {misi}",
-        f"Lama Studi: {lama_studi_desc}",
-        f"Tautan: {tautan}",
-    ])
+    text_content_prodi = safe_join(
+        [
+            f"Program Studi: {nama}",
+            f"Status: {status_akreditasi}",
+            f"Deskripsi: {deskripsi}",
+            f"Visi: {visi}",
+            f"Misi: {misi}",
+            f"Lama Studi: {lama_studi_desc}",
+            f"Tautan: {tautan}",
+        ]
+    )
 
     print(f"  -> Generating embedding untuk Pascasarjana: {nama[:40]}...")
     prodi_vector = embeddings.embed_query(text_content_prodi)
@@ -478,13 +533,16 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
         p.embedding = $embedding,
         p.jenjang = 'Pascasarjana'
     """
-    graph.query(cypher_prodi, params={
-        "nama": nama,
-        "status_akreditasi": status_akreditasi,
-        "tautan": tautan,
-        "text_content": text_content_prodi,
-        "embedding": prodi_vector,
-    })
+    graph.query(
+        cypher_prodi,
+        params={
+            "nama": nama,
+            "status_akreditasi": status_akreditasi,
+            "tautan": tautan,
+            "text_content": text_content_prodi,
+            "embedding": prodi_vector,
+        },
+    )
 
     faqs = data.get("frequently_asked_questions", [])
     for faq in faqs:
@@ -500,13 +558,16 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
             f.embedding = $embedding
         MERGE (p)-[:MEMILIKI_FAQ]->(f)
         """
-        graph.query(cypher_faq, params={
-            "nama_prodi": nama,
-            "pertanyaan": pertanyaan,
-            "jawaban": jawaban,
-            "text_content": text_content_faq,
-            "embedding": faq_vector,
-        })
+        graph.query(
+            cypher_faq,
+            params={
+                "nama_prodi": nama,
+                "pertanyaan": pertanyaan,
+                "jawaban": jawaban,
+                "text_content": text_content_faq,
+                "embedding": faq_vector,
+            },
+        )
 
     fasilitas = prodi.get("fasilitas_riset", {})
     for lab in fasilitas.get("daftar_laboratorium", []):
@@ -518,11 +579,14 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
         SET l.tautan = $lab_tautan
         MERGE (p)-[:MEMILIKI_LAB]->(l)
         """
-        graph.query(cypher_lab, params={
-            "nama_prodi": nama,
-            "lab_nama": lab_nama,
-            "lab_tautan": lab_tautan,
-        })
+        graph.query(
+            cypher_lab,
+            params={
+                "nama_prodi": nama,
+                "lab_nama": lab_nama,
+                "lab_tautan": lab_tautan,
+            },
+        )
 
     for pusat in fasilitas.get("pusat_penelitian", []):
         pusat_nama = pusat.get("nama", "")
@@ -533,15 +597,29 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
         SET c.tautan = $pusat_tautan
         MERGE (p)-[:MEMILIKI_PUSAT_PENELITIAN]->(c)
         """
-        graph.query(cypher_pusat, params={
-            "nama_prodi": nama,
-            "pusat_nama": pusat_nama,
-            "pusat_tautan": pusat_tautan,
-        })
+        graph.query(
+            cypher_pusat,
+            params={
+                "nama_prodi": nama,
+                "pusat_nama": pusat_nama,
+                "pusat_tautan": pusat_tautan,
+            },
+        )
 
-    for semester_key in ["semester1", "semester2", "semester3", "semester4", "semester5", "semester6"]:
+    for semester_key in [
+        "semester1",
+        "semester2",
+        "semester3",
+        "semester4",
+        "semester5",
+        "semester6",
+    ]:
         semester_data = prodi.get(semester_key, {})
-        mk_list = semester_data.get("daftar_mata_kuliah", []) if isinstance(semester_data, dict) else []
+        mk_list = (
+            semester_data.get("daftar_mata_kuliah", [])
+            if isinstance(semester_data, dict)
+            else []
+        )
         for mk in mk_list:
             kode = mk.get("kode", "")
             nama_mk = mk.get("nama_mata_kuliah", "")
@@ -552,13 +630,16 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
             SET m.sks = $sks
             MERGE (p)-[:MENAWARKAN_MK {semester: $semester}]->(m)
             """
-            graph.query(cypher_mk, params={
-                "nama_prodi": nama,
-                "kode": kode,
-                "nama_mk": nama_mk,
-                "sks": sks,
-                "semester": semester_key,
-            })
+            graph.query(
+                cypher_mk,
+                params={
+                    "nama_prodi": nama,
+                    "kode": kode,
+                    "nama_mk": nama_mk,
+                    "sks": sks,
+                    "semester": semester_key,
+                },
+            )
 
     peminatan_sources = []
     if "peminatan" in prodi:
@@ -568,14 +649,25 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
     if "specialization_tracks_kurikulum_2024" in prodi:
         peminatan_sources.append(prodi.get("specialization_tracks_kurikulum_2024", []))
     if "mata_kuliah_peminatan" in prodi:
-        peminatan_sources.append(prodi.get("mata_kuliah_peminatan", {}).get("peminatan", []))
+        peminatan_sources.append(
+            prodi.get("mata_kuliah_peminatan", {}).get("peminatan", [])
+        )
     if "kekhususan" in prodi:
         peminatan_sources.append(prodi.get("kekhususan", {}).get("peminatan", []))
 
     for source in peminatan_sources:
         for pm in source:
-            nama_pm = pm.get("nama") or pm.get("nama_peminatan") or pm.get("nama_track") or pm.get("nama_distribusi")
-            tautan_pm = pm.get("tautan") or pm.get("tautan_daftar_dosen") or pm.get("tautan_formulir_rekomendasi")
+            nama_pm = (
+                pm.get("nama")
+                or pm.get("nama_peminatan")
+                or pm.get("nama_track")
+                or pm.get("nama_distribusi")
+            )
+            tautan_pm = (
+                pm.get("tautan")
+                or pm.get("tautan_daftar_dosen")
+                or pm.get("tautan_formulir_rekomendasi")
+            )
             if not nama_pm:
                 continue
             cypher_pm = """
@@ -584,16 +676,25 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
             SET pm.tautan = $tautan_pm
             MERGE (p)-[:MENAWARKAN_PEMINATAN]->(pm)
             """
-            graph.query(cypher_pm, params={
-                "nama_prodi": nama,
-                "nama_pm": nama_pm,
-                "tautan_pm": tautan_pm,
-            })
+            graph.query(
+                cypher_pm,
+                params={
+                    "nama_prodi": nama,
+                    "nama_pm": nama_pm,
+                    "tautan_pm": tautan_pm,
+                },
+            )
 
     tanggal_penting = prodi.get("tanggal_penting", prodi.get("jadwal_pendaftaran", {}))
     if isinstance(tanggal_penting, dict):
         jadwal_candidates = []
-        for key_candidate in ["jadwal", "jadwal2", "jadwal3", "jadwal", "daftar_semester"]:
+        for key_candidate in [
+            "jadwal",
+            "jadwal2",
+            "jadwal3",
+            "jadwal",
+            "daftar_semester",
+        ]:
             val = tanggal_penting.get(key_candidate)
             if val:
                 if isinstance(val, list):
@@ -621,20 +722,27 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
             j.ujian_wawancara = $ujian_wawancara
         MERGE (p)-[:MEMILIKI_JADWAL]->(j)
         """
-        graph.query(cypher_jadwal, params={
-            "nama_prodi": nama,
-            "kegiatan": kegiatan,
-            "pendaftaran": pendaftaran,
-            "ujian": ujian,
-            "pengumuman": pengumuman,
-            "ujian_komputasi": ujian_komputasi,
-            "ujian_wawancara": ujian_wawancara,
-        })
+        graph.query(
+            cypher_jadwal,
+            params={
+                "nama_prodi": nama,
+                "kegiatan": kegiatan,
+                "pendaftaran": pendaftaran,
+                "ujian": ujian,
+                "pengumuman": pengumuman,
+                "ujian_komputasi": ujian_komputasi,
+                "ujian_wawancara": ujian_wawancara,
+            },
+        )
 
     persyaratan_lists = []
     if isinstance(prodi.get("persyaratan_pendaftaran"), dict):
-        persyaratan_lists.append(prodi.get("persyaratan_pendaftaran", {}).get("persyaratan", []))
-        persyaratan_lists.append(prodi.get("persyaratan_pendaftaran", {}).get("dokumen", []))
+        persyaratan_lists.append(
+            prodi.get("persyaratan_pendaftaran", {}).get("persyaratan", [])
+        )
+        persyaratan_lists.append(
+            prodi.get("persyaratan_pendaftaran", {}).get("dokumen", [])
+        )
     elif isinstance(prodi.get("persyaratan_pendaftaran"), list):
         persyaratan_lists.append(prodi.get("persyaratan_pendaftaran", []))
     if "persyaratan_akademik" in prodi:
@@ -642,12 +750,20 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
     if "kriteria_penerimaan" in prodi:
         persyaratan_lists.append(prodi.get("kriteria_penerimaan", []))
     if "persyaratan_administrasi" in prodi:
-        persyaratan_lists.append(prodi.get("persyaratan_administrasi", {}).get("dokumen", []))
-        persyaratan_lists.append(prodi.get("persyaratan_administrasi", {}).get("catatan", []))
+        persyaratan_lists.append(
+            prodi.get("persyaratan_administrasi", {}).get("dokumen", [])
+        )
+        persyaratan_lists.append(
+            prodi.get("persyaratan_administrasi", {}).get("catatan", [])
+        )
 
     for plist in persyaratan_lists:
         for item in plist:
-            text = item if isinstance(item, str) else item.get("keterangan", "") or item.get("", "")
+            text = (
+                item
+                if isinstance(item, str)
+                else item.get("keterangan", "") or item.get("", "")
+            )
             if not text:
                 continue
             cypher_persyaratan = """
@@ -667,10 +783,17 @@ def ingest_pascasarjana(json_data, graph, embeddings, key=None):
             SET j.tautan = $tautan
             MERGE (p)-[:MEMILIKI_JOURNEY]->(j)
             """
-            graph.query(cypher_journey, params={"nama_prodi": nama, "ket": ket, "tautan": tautan})
+            graph.query(
+                cypher_journey,
+                params={"nama_prodi": nama, "ket": ket, "tautan": tautan},
+            )
 
     calon = prodi.get("calon_dosen_pembimbing", {})
-    tautan_daftar = calon.get("tautan_daftar_dosen", []) if isinstance(calon.get("tautan_daftar_dosen"), list) else [calon.get("tautan_daftar_dosen", "")]
+    tautan_daftar = (
+        calon.get("tautan_daftar_dosen", [])
+        if isinstance(calon.get("tautan_daftar_dosen"), list)
+        else [calon.get("tautan_daftar_dosen", "")]
+    )
     for link in tautan_daftar:
         if not link:
             continue

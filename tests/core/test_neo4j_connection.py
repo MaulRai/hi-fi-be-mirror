@@ -21,7 +21,9 @@ class TestNeo4jConnection:
         monkeypatch.setenv("NEO4J_USERNAME", "neo4j")
         monkeypatch.setenv("NEO4J_PASSWORD", "secret")
         monkeypatch.delenv("NEO4J_DATABASE", raising=False)
-        monkeypatch.setattr(neo4j_module.GraphDatabase, "driver", MagicMock(return_value=fake_driver))
+        monkeypatch.setattr(
+            neo4j_module.GraphDatabase, "driver", MagicMock(return_value=fake_driver)
+        )
 
         conn = neo4j_module.Neo4jConnection()
 
@@ -48,7 +50,9 @@ class TestNeo4jConnection:
         monkeypatch.setenv("NEO4J_USERNAME", "neo4j")
         monkeypatch.setenv("NEO4J_PASSWORD", "secret")
         monkeypatch.setenv("NEO4J_DATABASE", "custom_db")
-        monkeypatch.setattr(neo4j_module.GraphDatabase, "driver", MagicMock(return_value=fake_driver))
+        monkeypatch.setattr(
+            neo4j_module.GraphDatabase, "driver", MagicMock(return_value=fake_driver)
+        )
 
         conn = neo4j_module.Neo4jConnection()
         rows = conn.run_query("MATCH (n) RETURN n", {"k": 1})
@@ -58,7 +62,11 @@ class TestNeo4jConnection:
         fake_session.run.assert_called_once_with("MATCH (n) RETURN n", {"k": 1})
 
     def test_get_neo4j_connection_singleton(self, monkeypatch):
-        monkeypatch.setattr(neo4j_module, "Neo4jConnection", MagicMock(side_effect=[MagicMock(), MagicMock()]))
+        monkeypatch.setattr(
+            neo4j_module,
+            "Neo4jConnection",
+            MagicMock(side_effect=[MagicMock(), MagicMock()]),
+        )
         monkeypatch.setattr(neo4j_module, "_neo4j_connection", None)
 
         first = neo4j_module.get_neo4j_connection()
@@ -73,7 +81,9 @@ class TestNeo4jConnection:
         monkeypatch.setenv("NEO4J_URI", "bolt://localhost:7687")
         monkeypatch.setenv("NEO4J_USERNAME", "neo4j")
         monkeypatch.setenv("NEO4J_PASSWORD", "secret")
-        monkeypatch.setattr(neo4j_module.GraphDatabase, "driver", MagicMock(return_value=fake_driver))
+        monkeypatch.setattr(
+            neo4j_module.GraphDatabase, "driver", MagicMock(return_value=fake_driver)
+        )
 
         conn = neo4j_module.Neo4jConnection()
         conn.close()

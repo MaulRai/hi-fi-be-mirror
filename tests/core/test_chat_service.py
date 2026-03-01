@@ -1,19 +1,23 @@
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
+
+from core.schemas.chat import ChatMessage, ChatRequest
 from core.services.chat_service import ChatService
-from core.schemas.chat import ChatRequest, ChatMessage
 
 
 def test_chat_service_initialization():
     mock_model = MagicMock()
 
-    with patch("core.services.chat_service.genai.GenerativeModel", return_value=mock_model):
-
+    with patch(
+        "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
+    ):
         service = ChatService()
 
         assert service.system_instruction is not None
         assert service.generation_config["temperature"] == 0.2
         assert service.generation_config["max_output_tokens"] == 1024
+
 
 @pytest.mark.asyncio
 async def test_returns_response_without_context():
@@ -34,9 +38,15 @@ async def test_returns_response_without_context():
     mock_model = MagicMock()
     mock_model.start_chat.return_value = mock_chat_session
 
-    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service), \
-         patch("core.services.chat_service.genai.GenerativeModel", return_value=mock_model):
-
+    with (
+        patch(
+            "core.services.chat_service.get_search_service",
+            return_value=mock_search_service,
+        ),
+        patch(
+            "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
+        ),
+    ):
         service = ChatService()
 
         request = ChatRequest(message="Test", history=[])
@@ -45,6 +55,7 @@ async def test_returns_response_without_context():
 
         assert response.response == "Jawaban sederhana"
         assert response.sources == []
+
 
 @pytest.mark.asyncio
 async def test_context_is_injected_when_search_exists():
@@ -68,9 +79,15 @@ async def test_context_is_injected_when_search_exists():
     mock_model = MagicMock()
     mock_model.start_chat.return_value = mock_chat_session
 
-    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service), \
-         patch("core.services.chat_service.genai.GenerativeModel", return_value=mock_model):
-
+    with (
+        patch(
+            "core.services.chat_service.get_search_service",
+            return_value=mock_search_service,
+        ),
+        patch(
+            "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
+        ),
+    ):
         service = ChatService()
 
         request = ChatRequest(message="Pertanyaan?", history=[])
@@ -79,6 +96,7 @@ async def test_context_is_injected_when_search_exists():
 
         assert response.response == "Jawaban berbasis konteks"
         assert response.sources == ["link-a"]
+
 
 @pytest.mark.asyncio
 async def test_history_is_processed_correctly():
@@ -90,16 +108,20 @@ async def test_history_is_processed_correctly():
     mock_search_service.advanced_search.return_value = mock_search_result
 
     mock_chat_session = MagicMock()
-    mock_chat_session.send_message_async = AsyncMock(
-        return_value=MagicMock(text="OK")
-    )
+    mock_chat_session.send_message_async = AsyncMock(return_value=MagicMock(text="OK"))
 
     mock_model = MagicMock()
     mock_model.start_chat.return_value = mock_chat_session
 
-    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service), \
-         patch("core.services.chat_service.genai.GenerativeModel", return_value=mock_model):
-
+    with (
+        patch(
+            "core.services.chat_service.get_search_service",
+            return_value=mock_search_service,
+        ),
+        patch(
+            "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
+        ),
+    ):
         service = ChatService()
 
         request = ChatRequest(
@@ -107,12 +129,13 @@ async def test_history_is_processed_correctly():
             history=[
                 ChatMessage(role="assistant", content="Jawaban lama"),
                 ChatMessage(role="user", content="Pertanyaan baru"),
-            ]
+            ],
         )
 
         response = await service.get_chat_response(request)
 
         assert response.response == "OK"
+
 
 @pytest.mark.asyncio
 async def test_duplicate_sources_are_removed():
@@ -127,16 +150,20 @@ async def test_duplicate_sources_are_removed():
     mock_search_service.advanced_search.return_value = mock_search_result
 
     mock_chat_session = MagicMock()
-    mock_chat_session.send_message_async = AsyncMock(
-        return_value=MagicMock(text="OK")
-    )
+    mock_chat_session.send_message_async = AsyncMock(return_value=MagicMock(text="OK"))
 
     mock_model = MagicMock()
     mock_model.start_chat.return_value = mock_chat_session
 
-    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service), \
-         patch("core.services.chat_service.genai.GenerativeModel", return_value=mock_model):
-
+    with (
+        patch(
+            "core.services.chat_service.get_search_service",
+            return_value=mock_search_service,
+        ),
+        patch(
+            "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
+        ),
+    ):
         service = ChatService()
         request = ChatRequest(message="Test", history=[])
 
@@ -144,14 +171,17 @@ async def test_duplicate_sources_are_removed():
 
         assert len(response.sources) == 1
 
+
 @pytest.mark.asyncio
 async def test_returns_fallback_when_exception_occurs():
 
     mock_search_service = MagicMock()
     mock_search_service.advanced_search.side_effect = Exception("DB Down")
 
-    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service):
-
+    with patch(
+        "core.services.chat_service.get_search_service",
+        return_value=mock_search_service,
+    ):
         service = ChatService()
 
         request = ChatRequest(message="Test", history=[])

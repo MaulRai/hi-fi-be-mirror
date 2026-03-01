@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import FastAPI
+
 from v1.routers.search import router as search_router
 
 app = FastAPI()

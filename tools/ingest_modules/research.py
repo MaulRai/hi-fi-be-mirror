@@ -1,4 +1,4 @@
-from .common import safe_join, pick_tautan
+from .common import pick_tautan, safe_join
 
 
 def ingest_penelitian(json_data, graph, embeddings):
@@ -9,8 +9,16 @@ def ingest_penelitian(json_data, graph, embeddings):
     judul_pengantar = pengantar.get("judul", "Penelitian Fasilkom UI")
     deskripsi_pengantar = pengantar.get("deskripsi", "")
 
-    text_pengantar = safe_join([f"Judul: {judul_pengantar}", f"Deskripsi: {deskripsi_pengantar}", f"Tautan: {tautan}"])
-    print(f"  -> Generating embedding untuk Pengantar Penelitian: {judul_pengantar[:40]}...")
+    text_pengantar = safe_join(
+        [
+            f"Judul: {judul_pengantar}",
+            f"Deskripsi: {deskripsi_pengantar}",
+            f"Tautan: {tautan}",
+        ]
+    )
+    print(
+        f"  -> Generating embedding untuk Pengantar Penelitian: {judul_pengantar[:40]}..."
+    )
     pengantar_vec = embeddings.embed_query(text_pengantar)
 
     cypher_pengantar = """
@@ -20,31 +28,40 @@ def ingest_penelitian(json_data, graph, embeddings):
         p.text_content = $text_content,
         p.embedding = $embedding
     """
-    graph.query(cypher_pengantar, params={
-        "judul": judul_pengantar,
-        "deskripsi": deskripsi_pengantar,
-        "tautan": tautan,
-        "text_content": text_pengantar,
-        "embedding": pengantar_vec,
-    })
+    graph.query(
+        cypher_pengantar,
+        params={
+            "judul": judul_pengantar,
+            "deskripsi": deskripsi_pengantar,
+            "tautan": tautan,
+            "text_content": text_pengantar,
+            "embedding": pengantar_vec,
+        },
+    )
 
     for lab in data.get("laboratorium_penelitian", []):
         nama = lab.get("nama", "")
         kepala = lab.get("kepala_lab", lab.get("kepala_pusat", ""))
         deskripsi = lab.get("deskripsi", "")
         url_gambar = lab.get("url_gambar", "")
-        topik = lab.get("topik_penelitian", []) if isinstance(lab.get("topik_penelitian"), list) else []
+        topik = (
+            lab.get("topik_penelitian", [])
+            if isinstance(lab.get("topik_penelitian"), list)
+            else []
+        )
         tautan_web = lab.get("tautan_website", "")
         tautan_profil = lab.get("tautan_profil_kepala", "")
 
-        text_lab = safe_join([
-            f"Nama: {nama}",
-            f"Kepala: {kepala}",
-            f"Deskripsi: {deskripsi}",
-            f"Topik: {safe_join(topik)}",
-            f"Website: {tautan_web}",
-            f"Profil: {tautan_profil}",
-        ])
+        text_lab = safe_join(
+            [
+                f"Nama: {nama}",
+                f"Kepala: {kepala}",
+                f"Deskripsi: {deskripsi}",
+                f"Topik: {safe_join(topik)}",
+                f"Website: {tautan_web}",
+                f"Profil: {tautan_profil}",
+            ]
+        )
 
         print(f"  -> Generating embedding untuk Lab: {nama[:40]}...")
         lab_vec = embeddings.embed_query(text_lab)
@@ -62,18 +79,21 @@ def ingest_penelitian(json_data, graph, embeddings):
             l.embedding = $embedding
         MERGE (p)-[:MEMILIKI_LAB_PENELITIAN]->(l)
         """
-        graph.query(cypher_lab, params={
-            "parent_judul": judul_pengantar,
-            "nama": nama,
-            "kepala": kepala,
-            "deskripsi": deskripsi,
-            "url_gambar": url_gambar,
-            "topik": topik,
-            "tautan_web": tautan_web,
-            "tautan_profil": tautan_profil,
-            "text_content": text_lab,
-            "embedding": lab_vec,
-        })
+        graph.query(
+            cypher_lab,
+            params={
+                "parent_judul": judul_pengantar,
+                "nama": nama,
+                "kepala": kepala,
+                "deskripsi": deskripsi,
+                "url_gambar": url_gambar,
+                "topik": topik,
+                "tautan_web": tautan_web,
+                "tautan_profil": tautan_profil,
+                "text_content": text_lab,
+                "embedding": lab_vec,
+            },
+        )
 
     for agenda in data.get("agenda_penelitian", []):
         judul_event = agenda.get("judul_event", "")
@@ -82,14 +102,18 @@ def ingest_penelitian(json_data, graph, embeddings):
         waktu = agenda.get("waktu", "")
         lokasi = agenda.get("lokasi", "")
 
-        text_agenda = safe_join([
-            f"Judul: {judul_event}",
-            f"Tanggal: {tanggal} {bulan}",
-            f"Waktu: {waktu}",
-            f"Lokasi: {lokasi}",
-        ])
+        text_agenda = safe_join(
+            [
+                f"Judul: {judul_event}",
+                f"Tanggal: {tanggal} {bulan}",
+                f"Waktu: {waktu}",
+                f"Lokasi: {lokasi}",
+            ]
+        )
 
-        print(f"  -> Generating embedding untuk Agenda Penelitian: {judul_event[:40]}...")
+        print(
+            f"  -> Generating embedding untuk Agenda Penelitian: {judul_event[:40]}..."
+        )
         agenda_vec = embeddings.embed_query(text_agenda)
 
         cypher_agenda = """
@@ -101,16 +125,19 @@ def ingest_penelitian(json_data, graph, embeddings):
             a.embedding = $embedding
         MERGE (p)-[:MEMILIKI_AGENDA_PENELITIAN]->(a)
         """
-        graph.query(cypher_agenda, params={
-            "parent_judul": judul_pengantar,
-            "judul": judul_event,
-            "tanggal": tanggal,
-            "bulan": bulan,
-            "waktu": waktu,
-            "lokasi": lokasi,
-            "text_content": text_agenda,
-            "embedding": agenda_vec,
-        })
+        graph.query(
+            cypher_agenda,
+            params={
+                "parent_judul": judul_pengantar,
+                "judul": judul_event,
+                "tanggal": tanggal,
+                "bulan": bulan,
+                "waktu": waktu,
+                "lokasi": lokasi,
+                "text_content": text_agenda,
+                "embedding": agenda_vec,
+            },
+        )
 
 
 def ingest_pakar(json_data, graph, embeddings):
@@ -121,7 +148,14 @@ def ingest_pakar(json_data, graph, embeddings):
     deskripsi = data.get("deskripsi", "")
     subjudul = data.get("subjudul", "")
 
-    text_dir = safe_join([f"Judul: {judul}", f"Deskripsi: {deskripsi}", f"Subjudul: {subjudul}", f"Tautan: {tautan}"])
+    text_dir = safe_join(
+        [
+            f"Judul: {judul}",
+            f"Deskripsi: {deskripsi}",
+            f"Subjudul: {subjudul}",
+            f"Tautan: {tautan}",
+        ]
+    )
     print(f"  -> Generating embedding untuk Direktori Pakar: {judul[:40]}...")
     dir_vec = embeddings.embed_query(text_dir)
 
@@ -133,14 +167,17 @@ def ingest_pakar(json_data, graph, embeddings):
         d.text_content = $text_content,
         d.embedding = $embedding
     """
-    graph.query(cypher_dir, params={
-        "judul": judul,
-        "deskripsi": deskripsi,
-        "subjudul": subjudul,
-        "tautan": tautan,
-        "text_content": text_dir,
-        "embedding": dir_vec,
-    })
+    graph.query(
+        cypher_dir,
+        params={
+            "judul": judul,
+            "deskripsi": deskripsi,
+            "subjudul": subjudul,
+            "tautan": tautan,
+            "text_content": text_dir,
+            "embedding": dir_vec,
+        },
+    )
 
     for kp in data.get("daftar_kepakaran", []):
         bidang = kp.get("bidang", "")
@@ -156,10 +193,13 @@ def ingest_pakar(json_data, graph, embeddings):
             k.embedding = $embedding
         MERGE (d)-[:MEMILIKI_KEPAKARAN]->(k)
         """
-        graph.query(cypher_kp, params={
-            "judul": judul,
-            "bidang": bidang,
-            "tautan": tautan,
-            "text_content": text_kp,
-            "embedding": kp_vec,
-        })
+        graph.query(
+            cypher_kp,
+            params={
+                "judul": judul,
+                "bidang": bidang,
+                "tautan": tautan,
+                "text_content": text_kp,
+                "embedding": kp_vec,
+            },
+        )
