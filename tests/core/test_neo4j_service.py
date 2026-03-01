@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 
-from core.services.neo4j_service import Neo4jService, VECTOR_INDEXES
+from core.services.neo4j_service import FULLTEXT_INDEX_NAME, Neo4jService, VECTOR_INDEXES
 
 
 class TestNeo4jService:
@@ -48,4 +48,35 @@ class TestNeo4jService:
         assert results[0].matched_by == "keyword"
         connection.run_query.assert_called_once()
         params = connection.run_query.call_args.args[1]
-        assert params == {"query_text": "layanan", "limit": 7}
+        assert params == {
+            "index_name": FULLTEXT_INDEX_NAME,
+            "query_text": "layanan",
+            "limit": 7,
+        }
+
+    def test_keyword_search_falls_back_to_contains_when_fulltext_fails(self):
+        connection = MagicMock()
+        connection.run_query.side_effect = [RuntimeError("index missing"), [
+            {
+                "title": "Fallback Layanan",
+                "tautan": "https://example.com/fallback",
+                "snippet": "fallback",
+                "labels": ["LayananMahasiswaItem"],
+                "score": 0.35,
+            }
+        ]]
+
+        service = Neo4jService(connection)
+        results = service.keyword_search("layanan", limit=5)
+
+        assert len(results) == 1
+        assert results[0].title == "Fallback Layanan"
+        assert connection.run_query.call_count == 2
+        first_params = connection.run_query.call_args_list[0].args[1]
+        second_params = connection.run_query.call_args_list[1].args[1]
+        assert first_params == {
+            "index_name": FULLTEXT_INDEX_NAME,
+            "query_text": "layanan",
+            "limit": 5,
+        }
+        assert second_params == {"query_text": "layanan", "limit": 5}
