@@ -7,9 +7,9 @@ import pytest
 # Mock the entire langchain module dependencies to avoid ModuleNotFoundError during test collection
 sys.modules["langchain_community"] = MagicMock()
 sys.modules["langchain_community.graphs"] = MagicMock()
-sys.modules["langchain_community.graphs"].Neo4jGraph = MagicMock()
+sys.modules["langchain_community.graphs"].Neo4jGraph = MagicMock()  # type: ignore
 sys.modules["langchain_huggingface"] = MagicMock()
-sys.modules["langchain_huggingface"].HuggingFaceEmbeddings = MagicMock()
+sys.modules["langchain_huggingface"].HuggingFaceEmbeddings = MagicMock()  # type: ignore
 sys.modules["dotenv"] = MagicMock()
 
 tools_dir = os.path.join(
