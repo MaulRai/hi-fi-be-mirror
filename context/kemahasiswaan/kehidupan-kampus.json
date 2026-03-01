@@ -1,0 +1,125 @@
+{
+  "tautan": "https://cs.ui.ac.id/kehidupan-kampus/",
+  "kehidupan_kampus": {
+    "pengantar": "Fasilkom UI adalah kampus dan komunitas orang-orang kreatif dan berprestasi dari seluruh penjuru nusantara. Atmosfir Fasilkom UI kaya akan tradisi, tidak hanya dalam pengembangan ilmu, tetapi juga kreativitas dan kepemimpinan. Hal ini tergambarkan oleh beragamnya kegiatan organisasi mahasiswa (student activities) dan kepanitiaan mahasiswa (student-run events) di kampus.",
+    "fasilitas_kampus": [
+      {
+        "nama": "Transportasi",
+        "deskripsi": "Banyak sekali opsi untuk mobilitas dalam kampus. Mulai dari bis kuning (bikun) yang terintegrasi dengan Trans Jakarta sampai dengan sepeda kuning (sekun) dapat dipakai untuk berkeliling di dalam lingkungan kampus."
+      },
+      {
+        "nama": "Parkir",
+        "deskripsi": "Lebih dari 500 tempat parkir mobil dan sepeda motor tersedia di kampus Fasilkom UI. Parkir tersedia 24 jam dengan keamanan 24 jam. Tim keamanan Fasilkom UI memastikan bahwa semuanya terkendali."
+      }
+    ],
+    "organisasi_mahasiswa": [
+      {
+        "nama": "Badan Eksekutif Mahasiswa (BEM)",
+        "deskripsi": "Organisasi kemahasiswaan tingkat fakultas yang menjalankan peran eksekutif dalam lingkungan Fasilkom UI.",
+        "tautan": "http://bem.cs.ui.ac.id/"
+      },
+      {
+        "nama": "Dewan Perwakilan Mahasiswa (DPM)",
+        "deskripsi": "Lembaga IKM Fasilkom UI yang berperan sebagai lembaga legislatif serta memiliki fungsi yudikatif.",
+        "tautan": "http://dpm.cs.ui.ac.id/"
+      },
+      {
+        "nama": "RISTEK",
+        "deskripsi": "Organisasi Independen di Fasilkom UI yang bertujuan untuk meningkatkan minat dan mengembangkan potensi mahasiswa dalam teknologi sehingga mahasiswa dapat berkontribusi dalam teknologi.",
+        "tautan": "http://ristek.cs.ui.ac.id/"
+      },
+      {
+        "nama": "SISTEM",
+        "deskripsi": "Organisasi di Fasilkom UI yang terspesialisasi dalam penelitian terkait bisnis, teknologi informasi, dan sistem informasi.",
+        "tautan": "http://instagram.com/sistem_fasilkomui"
+      },
+      {
+        "nama": "FUKI Fasilkom UI",
+        "deskripsi": "Organisasi kemahasiswaan di Fasilkom UI (Forum Ukhuwah Kajian Islam).",
+        "tautan": "http://fuki.cs.ui.ac.id/"
+      },
+      {
+        "nama": "PO Fasilkom UI",
+        "deskripsi": "Organisasi kemahasiswaan kerohanian di Fasilkom UI (Persekutuan Oikumene).",
+        "tautan": "http://po.cs.ui.ac.id/"
+      },
+      {
+        "nama": "KMK Fasilkom UI",
+        "deskripsi": "Wadah bagi mahasiswa Fasilkom UI yang beragama Katolik sebagai keluarga yang berlandaskan cinta kasih dan saling mengayomi.",
+        "tautan": "http://kmk.cs.ui.ac.id/"
+      }
+    ],
+    "kegiatan_dan_kepanitiaan": [
+      {
+        "nama": "COMPFEST",
+        "deskripsi": "Acara terbesar di Fasilkom! Event IT eksternal tahunan yang diselenggarakan oleh mahasiswa untuk belajar kerja sama internal dan membangun koneksi eksternal.",
+        "tautan": "http://compfest.id/"
+      },
+      {
+        "nama": "EDUCARE",
+        "deskripsi": "Rangkaian acara mahasiswa untuk membantu kehidupan karir melalui seminar, job fair, dll.",
+        "tautan": "https://www.instagram.com/educare2020"
+      },
+      {
+        "nama": "WISUDA",
+        "deskripsi": "Kepanitiaan penyelenggara wisuda ganjil (awal tahun) dan genap (pertengahan tahun).",
+        "tautan": "https://www.instagram.com/wisudacsui"
+      },
+      {
+        "nama": "PERAK (Pesta Rakyat Komputer)",
+        "deskripsi": "Acara internal terbesar untuk menjaga rasa kekeluargaan dan refreshing akademis melalui games, talent show, nobar, dll.",
+        "tautan": "https://perak.cs.ui.ac.id/"
+      },
+      {
+        "nama": "Open House",
+        "deskripsi": "Acara eksternal untuk mengenalkan Fasilkom ke siswa SMA/SMP yang ingin tahu lebih banyak tentang jurusan ini.",
+        "tautan": "http://oh.cs.ui.ac.id/"
+      },
+      {
+        "nama": "BETIS",
+        "deskripsi": "Bimbingan belajar gratis untuk membantu siswa masuk PTN, diprakarsai oleh BEM Fasilkom Departemen Pengabdian Masyarakat.",
+        "tautan": "https://www.instagram.com/betisfasilkomui"
+      },
+      {
+        "nama": "PMB Fasilkom UI",
+        "deskripsi": "Pembinaan Mahasiswa Baru untuk menyambut maba sebagai bagian dari keluarga Fasilkom.",
+        "tautan": "https://www.instagram.com/pmbfasilkomui"
+      },
+      {
+        "nama": "PEMIRA",
+        "deskripsi": "Wadah regenerasi kepimpinan lembaga eksekutif dan legislatif di tingkat Fasilkom dan UI.",
+        "tautan": "https://www.instagram.com/pemiracsui"
+      }
+    ],
+    "peta_transportasi": [
+      {
+        "nama": "Peta Transportasi Kampus (1)",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/peta-transportasi.jpg"
+      },
+      {
+        "nama": "Peta Transportasi Kampus Rute Bikun",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/peta-ruke-bikun.jpg"
+      }
+    ],
+    "agenda_terdekat": [
+      {
+        "nama": "PACIS 2026",
+        "jadwal": "04 JUL | 8:00 am - 5:00 pm",
+        "lokasi": "Jakarta",
+        "tautan": "https://cs.ui.ac.id/event/pacis-2026/"
+      },
+      {
+        "nama": "Promosi Doktor Ilmu Komputer Sdri. Alivia Yulfitri",
+        "jadwal": "11 FEB | 1:30 pm - 3:30 pm",
+        "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru Fasilkom UI",
+        "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-alivia-yulfitri-rabu-11-februari-2026-13-30-15-30-wib/"
+      },
+      {
+        "nama": "Promosi Doktor Ilmu Komputer Sdr. Nurcholis Ramlan",
+        "jadwal": "11 FEB | 10:00 am - 12:00 pm",
+        "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru Fasilkom UI",
+        "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdr-nurcholis-ramlan-rabu-11-februari-2026-10-00-12-00-wib/"
+      }
+    ]
+  }
+}

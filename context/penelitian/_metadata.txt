@@ -1,0 +1,43 @@
+==================================================
+📁 Analyzing File: context\penelitian\lab.json
+==================================================
+Hierarki Struktur:
+├── penelitian_fasilkom : <dict>
+  ├── pengantar : <dict>
+    ├── judul : <str> = "Penelitian Fasilkom ..."
+    ├── deskripsi : <str> = "Penelitian di Fasilk..."
+  ├── laboratorium_penelitian : <list>
+    └── [List containing 11 items]
+        Sample item structure (Index 0):
+        ├── nama : <str> = "Intelligent Robotics..."
+        ├── kepala_lab : <str> = "Prof. Dr.Eng. Wisnu ..."
+        ├── deskripsi : <str> = "Lab IRoS ini berfoku..."
+        ├── url_gambar : <str> = "https://cs.ui.ac.id/..."
+        ├── topik_penelitian : <list>
+          └── [List containing 4 items]
+              Sample item structure (Index 0):
+              ├── <str> = "Tele-USG and Tele-EK..."
+        ├── tautan_website : <str> = "https://iros.cs.ui.a..."
+        ├── tautan_profil_kepala : <str> = "https://cs.ui.ac.id/..."
+  ├── agenda_penelitian : <list>
+    └── [List containing 11 items]
+        Sample item structure (Index 0):
+        ├── judul_event : <str> = "Intelligent Robotics..."
+        ├── tanggal : <str> = "01"
+        ├── bulan : <str> = "JAN"
+        ├── waktu : <str> = "08.00 - 16.00 WIB"
+        ├── lokasi : <str> = "Fasilkom UI, Kampus ..."
+
+==================================================
+📁 Analyzing File: context\penelitian\pakar.json
+==================================================
+Hierarki Struktur:
+├── pakar_fasilkom : <dict>
+  ├── judul : <str> = "Pakar Fakultas Ilmu ..."
+  ├── deskripsi : <str> = "Sebagai fakultas ilm..."
+  ├── subjudul : <str> = "Bidang Kepakaran"
+  ├── daftar_kepakaran : <list>
+    └── [List containing 12 items]
+        Sample item structure (Index 0):
+        ├── bidang : <str> = "IS/IT Management & G..."
+        ├── tautan : <str> = "https://cs.ui.ac.id/..."

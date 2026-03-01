@@ -1,0 +1,26 @@
+{
+  "tautan": "https://cs.ui.ac.id/beasiswa/",
+  "beasiswa": [
+    {
+      "nama": "Beasiswa Olimpiade",
+      "deskripsi": "Fakultas Ilmu Komputer, Universitas Indonesia, memberikan beasiswa kepada mahasiswa program sarjana yang mendapatkan medali emas, perak, atau perunggu pada ajang Olimpiade Sains Nasional (OSN) Bidang Informatika atau Matematika tingkat nasional yang diselenggarakan oleh Pusat Prestasi Nasional (Puspresnas). Beasiswa meliputi: (1) Bebas uang pangkal atau Iuran Pengembangan Institusi, (2) Mendapatkan Uang Kuliah Tunggal (UKT) terendah.",
+      "tautan": "https://cs.ui.ac.id/beasiswa-olimpiade-tahun-2026/"
+    },
+    {
+      "nama": "Beasiswa Universitas",
+      "deskripsi": "Beasiswa Universitas Indonesia disalurkan dalam bentuk Biaya Operasional Pendidikan-Berkeadilan (BOP-B) yang merupakan skema pemberian beasiswa berupa pengurangan besaran BOP dan besaran Uang Pangkal (UP). Mahasiswa dapat mengajukan permohonan BOP-B sebelum periode registrasi administrasi dimulai sesuai dengan jalur penerimaan di Universitas. Mahasiswa yang mengajukan BOP-B akan dievaluasi keadaan finansialnya berdasarkan penghasilan orangtua, jumlah tanggungan orangtua, aset yang dimiliki, dan rekomendasi dari RT/RW.",
+      "tautan": "https://www.ui.ac.id/apa-itu-bop-b-dan-bop-p/"
+    },
+    {
+      "nama": "Beasiswa Sponsor",
+      "deskripsi": "Mahasiswa S1 Reguler UI juga mendapat kesempatan untuk memperoleh beasiswa dari pihak luar seperti pemerintah, bank, dan perusahaan swasta lainnya. Beasiswa yang diberikan beragam sifat maupun durasinya. Ada beasiswa yang hanya memberikan uang saku per bulan selama setahun, dan ada pula beasiswa yang memberikan uang saku bulanan ditambah dengan tunjangan BOP sampai mahasiswa tersebut lulus. Setiap tahunnya, sekitar 250 mahasiswa S1 Reguler Fasilkom dari seluruh angkatan mendapat beasiswa dari berbagai sponsor.",
+      "tautan": "https://beasiswa.ui.ac.id/"
+    },
+    {
+      "nama": "Beasiswa POMDA",
+      "deskripsi": "Selain beasiswa universitas dan sponsor eksternal, mahasiswa juga berkesempatan mendapatkan beasiswa dari Persatuan Orang Tua Mahasiswa, Dosen, dan Alumni (POMDA), suatu lembaga resmi di lingkungan Fasilkom UI sebagai wadah bergabungnya orang tua mahasiswa, dosen dan alumni dalam misi mendukung terwujudnya proses belajar mengajar yang sehat, berkeadilan dan berkualitas. POMDA membantu mahasiswa yang kurang mampu dengan memberikan beasiswa dalam bentuk biaya pendidikan, biaya hidup, dan lain-lain.",
+      "tautan": "https://pomda.cs.ui.ac.id/"
+    }
+  ]
+}
+

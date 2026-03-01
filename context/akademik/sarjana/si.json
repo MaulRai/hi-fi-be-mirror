@@ -1,0 +1,183 @@
+{
+  "tautan": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
+  "si": {
+    "program_studi": {
+      "nama": "Sarjana Sistem Informasi (Prodisi)",
+      "singkatan": "S1 SI",
+      "fakultas": "Fakultas Ilmu Komputer",
+      "universitas": "Universitas Indonesia",
+      "gelar_lulusan": "Sarjana Komputer (S.Kom.)",
+      "total_sks": 144,
+      "lama_studi": "8 Semester (Maksimal 12 Semester)",
+      "deskripsi": [
+        "Program Studi Sarjana Sistem Informasi (Prodisi) berada di bawah naungan Fakultas Ilmu Komputer, Universitas Indonesia (Fasilkom UI). Program ini memberikan kesempatan kepada lulusan SMA atau sederajat untuk memperoleh pendidikan dan keahlian terbaik pada jenjang sarjana di bidang Sistem Informasi. Program Studi ini dirancang untuk memenuhi kebutuhan akan tenaga profesional yang terampil dan kompeten di bidang Sistem Informasi dan Teknologi Informasi (SI/TI).",
+        "Prodisi memberikan pembelajaran mengenai landasan keilmuan dan penerapan Teknologi Informasi (TI) terkini dalam konteks organisasi. Kurikulum Prodisi dirancang secara unik dengan menekankan keseimbangan antara kompetensi manajemen dan bisnis serta rekayasa informasi dan TI terkini. Selama masa studi, mahasiswa dibekali dengan berbagai kompetensi tersebut agar mampu merancang dan memberikan solusi SI/TI yang optimal dan terkini sesuai dengan kebutuhan organisasi.",
+        "Mata kuliah dasar membekali mahasiswa dengan kemampuan merancang dan mengembangkan sistem, yang terutama diarahkan pada pengembangan sistem informasi berskala besar. Selain itu, mahasiswa mempelajari berbagai komponen SI/TI terkini, termasuk sistem operasi, jaringan komputer, basis data, dan aplikasi kecerdasan artifisial, serta komponen terkait lainnya. Untuk memperkuat pemahaman di bidang bisnis dan manajemen, mahasiswa juga mempelajari konsep-konsep manajemen serta berbagai proses bisnis yang mendukung kegiatan organisasi, beserta peran dan dukungan yang dapat diberikan oleh TI.",
+        "Prodisi Fasilkom UI telah diakui kualitasnya dan terus berkomitmen dalam menyelenggarakan pendidikan pada jenjang sarjana di bidang Sistem Informasi. Lulusan program ini telah diterima di dunia bisnis dan industri sebagai tenaga profesional berkualitas tinggi di bidang SI/TI."
+      ]
+    },
+    "profil_lulusan": {
+      "definisi": "Sarjana yang profesional, beretika, kritis, dan mampu memberikan solusi SI/TI yang aman dan optimal untuk organisasi.",
+      "ranah_kompetensi": [
+        {
+          "ranah": "Karakter (Disposition)",
+          "deskripsi": "Berpikir kritis, komunikatif, kerjasama tim, profesionalisme, etika, adaptif, dan tanggung jawab sosial."
+        },
+        {
+          "ranah": "Pengetahuan (Knowledge)",
+          "deskripsi": "Mampu mengidentifikasi masalah organisasi, merancang solusi SI/TI, dan mengevaluasi efektivitas solusi tersebut (win-win solution)."
+        },
+        {
+          "ranah": "Keterampilan (Skills)",
+          "deskripsi": "Mampu menerapkan analisis, perancangan, pengembangan sistem, dan evaluasi teknis untuk solusi yang adil dan merata."
+        }
+      ]
+    },
+    "capaian_pembelajaran": [
+      {
+        "kode": "SI1",
+        "deskripsi": "Mampu menerapkan penalaran kritis, sistematis, logis & kaidah ilmiah untuk solusi SI/TI."
+      },
+      {
+        "kode": "SI2",
+        "deskripsi": "Mampu berkomunikasi efektif dan bekerja sama dalam memberikan solusi SI/TI."
+      },
+      {
+        "kode": "SI3",
+        "deskripsi": "Mampu menerapkan etika profesi, legal, keamanan, dan sosial secara konsisten."
+      },
+      {
+        "kode": "SI4",
+        "deskripsi": "Mampu beradaptasi mengikuti perkembangan teknologi (continuous learning)."
+      },
+      {
+        "kode": "SI5",
+        "deskripsi": "Mampu mengidentifikasi, merencanakan, merancang, mengimplementasi & mengevaluasi solusi SI/TI."
+      },
+      {
+        "kode": "SI6",
+        "deskripsi": "Mampu memilih & menggunakan teknik/perangkat terbaik (best practice) untuk masalah organisasi."
+      }
+    ],
+    "peminatan": [
+      "Tata Kelola SI/TI",
+      "E-bisnis"
+    ],
+    "link_peminatan": [
+      "https://cs.ui.ac.id/sarjana-sistem-informasi/peminatan-tata-kelola-si-ti/",
+      "https://cs.ui.ac.id/sarjana-sistem-informasi/peminatan-e-bisnis/"
+    ],
+    "kurikulum_semester": [
+      {
+        "semester": "Semester 1",
+        "mata_kuliah": [
+          "MPK Agama",
+          "MPK B. Inggris",
+          "Kalkulus",
+          "Matematika Diskret 1",
+          "Dasar-dasar Pemrograman 1",
+          "Manajemen Bisnis",
+          "Komunikasi Bisnis dan Teknis"
+        ]
+      },
+      {
+        "semester": "Semester 2",
+        "mata_kuliah": [
+          "MPKT (Terintegrasi)",
+          "Dasar-dasar Pemrograman 2",
+          "Matematika Diskret 2",
+          "Dasar-dasar Arsitektur Komputer",
+          "Prinsip-Prinsip Sistem Informasi"
+        ]
+      },
+      {
+        "semester": "Semester 3",
+        "mata_kuliah": [
+          "Pemrograman Berbasis Platform",
+          "Struktur Data & Algoritma",
+          "Aljabar Linier",
+          "Pengantar Sistem Operasi",
+          "Pengantar Statistika"
+        ]
+      },
+      {
+        "semester": "Semester 4",
+        "mata_kuliah": [
+          "Pengantar Keamanan Perangkat Lunak",
+          "Sistem Interaksi",
+          "Basis Data",
+          "Sistem Informasi Perusahaan dan Akuntansi",
+          "Manajemen Proyek Teknologi Informasi"
+        ]
+      },
+      {
+        "semester": "Semester 5",
+        "mata_kuliah": [
+          "Arsitektur & Pemrograman Aplikasi Perusahaan",
+          "Analisis & Perancangan Sistem Informasi",
+          "Manajemen Sistem Informasi",
+          "Jaringan Komunikasi dan Data",
+          "Mata Kuliah Pilihan"
+        ]
+      },
+      {
+        "semester": "Semester 6",
+        "mata_kuliah": [
+          "Proyek Pengembangan Sistem Informasi (PROPENSI)",
+          "Metodologi Penelitian & Penulisan Ilmiah",
+          "Kecerdasan Artifisial & Sains Data Dasar",
+          "Mata Kuliah Pilihan"
+        ]
+      },
+      {
+        "semester": "Semester 7",
+        "mata_kuliah": [
+          "Komputer & Masyarakat",
+          "Kerja Praktik",
+          "Mata Kuliah Pilihan"
+        ]
+      },
+      {
+        "semester": "Semester 8",
+        "mata_kuliah": [
+          "Tugas Akhir (Penelitian Individu ATAU Proyek Kelompok)",
+          "Mata Kuliah Pilihan"
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "pertanyaan": "Apakah perbedaan antara Ilmu Komputer dan Teknik Informatika?",
+        "jawaban": "Ilmu Komputer dan Teknik Informatika pada dasarnya merujuk pada bidang ilmu yang sama. Cakupannya luas dari teori hingga penerapan."
+      },
+      {
+        "pertanyaan": "Apa saja jalur penerimaan mahasiswa baru?",
+        "jawaban": "Jalur Nasional: SNBT & SNBP. Jalur Mandiri: SIMAK UI, PPKB, & SJP (Prestasi Olimpiade)."
+      },
+      {
+        "pertanyaan": "Apakah penderita buta warna boleh mendaftar?",
+        "jawaban": "Ya, penderita buta warna boleh mendaftar ke Program Studi Sarjana Ilmu Komputer maupun Sistem Informasi."
+      },
+      {
+        "pertanyaan": "Apakah tersedia beasiswa?",
+        "jawaban": "Ya, UI menyediakan berbagai macam beasiswa (biaya pendidikan & biaya hidup) bagi mahasiswa S1 Reguler yang memenuhi syarat."
+      },
+      {
+        "pertanyaan": "Apakah biaya pendidikan dapat dicicil?",
+        "jawaban": "Ya, UI memberikan keleluasaan kepada mahasiswa untuk mencicil biaya pendidikan sesuai prosedur yang berlaku."
+      },
+      {
+        "pertanyaan": "Apakah ada keringanan biaya untuk mahasiswa kurang mampu?",
+        "jawaban": "Ya, tersedia untuk program reguler dengan melengkapi persyaratan administrasi yang ditetapkan UI."
+      },
+      {
+        "pertanyaan": "Berapa lama masa studi program sarjana?",
+        "jawaban": "Dirancang 8 semester (4 tahun), namun bisa lebih cepat atau lambat (maksimal 12 semester)."
+      },
+      {
+        "pertanyaan": "Bagaimana kebijakan untuk mahasiswa pindahan?",
+        "jawaban": "Fasilkom UI tidak menerima mahasiswa pindahan. Harus melalui ujian masuk baru (SIMAK UI). SKS yang relevan mungkin bisa ditransfer."
+      }
+    ]
+  }
+}

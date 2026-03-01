@@ -1,0 +1,59 @@
+{ 
+  "tautan": "https://cs.ui.ac.id/prestasi-mahasiswa/",
+  "kemahasiswaan": {
+    "prestasi_mahasiswa": {
+      "pengantar": [
+        "Para mahasiswa Fakultas Ilmu Komputer Universitas Indonesia (Fasilkom UI) tidak hanya dikenal sebagai pribadi yang kreatif, tetapi juga berprestasi dalam berbagai bidang.",
+        "Prestasi-prestasi yang berhasil diukir oleh mahasiswa Fasilkom UI tidak hanya pada level nasional, namun juga internasional. Pada level nasional, tim mahasiswa Fasilkom UI selalu menjadi bagian dari Pagelaran Mahasiswa Nasional Bidang Teknologi Informasi dan Komunikasi (GEMASTIK) di mana pada kurun waktu lima tahun terakhir (2016-2020) selalu berhasil menjadi juara umum. Pada level internasional, tim mahasiswa Fasilkom UI berhasil menduduki peringkat 21 di dunia dalam kejuaraan pemrograman internasional ACM 43rd Annual World Finals of the International Collegiate Programming Contest (ICPC) 2019."
+      ],
+      "arsip_prestasi": {
+        "judul": "Berita Prestasi",
+        "daftar_tautan": [
+          {
+            "tahun": "2021",
+            "judul": "Prestasi Mahasiswa 2021",
+            "tautan": "https://lumbung.cs.ui.ac.id/d/b9939d87266b4eab9bf6/?p=%2F2021&mode=list"
+          },
+          {
+            "tahun": "2022",
+            "judul": "Prestasi Mahasiswa 2022",
+            "tautan": "https://lumbung.cs.ui.ac.id/d/b9939d87266b4eab9bf6/?p=%2F2022&mode=list"
+          },
+          {
+            "tahun": "2023",
+            "judul": "Prestasi Mahasiswa 2023",
+            "tautan": "https://lumbung.cs.ui.ac.id/d/b9939d87266b4eab9bf6/?p=%2F2023&mode=list"
+          },
+          {
+            "tahun": "2024",
+            "judul": "Prestasi Mahasiswa 2024",
+            "tautan": "https://lumbung.cs.ui.ac.id/d/b9939d87266b4eab9bf6/?p=%2F2024&mode=list"
+          },
+          {
+            "tahun": "2025",
+            "judul": "Prestasi Mahasiswa 2025",
+            "tautan": "https://lumbung.cs.ui.ac.id/d/b9939d87266b4eab9bf6/?p=%2F2025%20-%20PRESTASI%20MAHASISWA&mode=list"
+          }
+        ]
+      },
+      "pelaporan_prestasi": {
+        "judul": "Laporkan Prestasimu",
+        "deskripsi": "Bagi kamu mahasiswa Fasilkom UI yang berprestasi dan ingin diliput oleh tim humas fakultas, silakan laporkan detail prestasi kamu dengan mengisi formulir yang tersedia pada tautan berikut. Prestasi yang dapat kamu laporkan tidak hanya yang sifatnya kompetisi atau perlombaan, namun juga beasiswa dan pertukaran pelajar.",
+        "tombol_aksi": {
+          "teks": "Lapor Sekarang",
+          "tautan": "https://kemahasiswaan.cs.ui.ac.id/login"
+        }
+      },
+      "prestasi_mahasiswa_2025": [
+        "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-57.prestasi-1.jpg",
+        "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-58.prestasi-2.jpg",
+        "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-59.-prestasi-3.jpg",
+        "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-60.prestasi-4.jpg",
+        "https://cs.ui.ac.id/wp-content/uploads/2020/06/cta-akademik-12-600x399.jpg"
+      ],
+      "quote": "Tetaplah selalu giat berlatih dan tidak mudah menyerah dalam menghadapi persoalan.",
+      "quote_author": "Muhammad Ayaz Dzulfikar / Angkatan 2015, Juara kompetisi pemrograman Arkavidia 4"
+    }
+  }
+}
+
