@@ -1,2 +1,10 @@
 fastapi
 uvicorn
+httpx
+ruff
+pytest
+pytest-cov
+mypy
+bandit
+types-requests
+pre-commit
