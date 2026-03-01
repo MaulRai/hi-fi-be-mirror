@@ -80,3 +80,37 @@ async def test_context_is_injected_when_search_exists():
         assert response.response == "Jawaban berbasis konteks"
         assert response.sources == ["link-a"]
 
+@pytest.mark.asyncio
+async def test_history_is_processed_correctly():
+
+    mock_search_result = MagicMock()
+    mock_search_result.results = []
+
+    mock_search_service = MagicMock()
+    mock_search_service.advanced_search.return_value = mock_search_result
+
+    mock_chat_session = MagicMock()
+    mock_chat_session.send_message_async = AsyncMock(
+        return_value=MagicMock(text="OK")
+    )
+
+    mock_model = MagicMock()
+    mock_model.start_chat.return_value = mock_chat_session
+
+    with patch("core.services.chat_service.get_search_service", return_value=mock_search_service), \
+         patch("core.services.chat_service.genai.GenerativeModel", return_value=mock_model):
+
+        service = ChatService()
+
+        request = ChatRequest(
+            message="Lanjut",
+            history=[
+                MagicMock(role="assistant", content="Jawaban lama"),
+                MagicMock(role="user", content="Pertanyaan baru")
+            ]
+        )
+
+        response = await service.get_chat_response(request)
+
+        assert response.response == "OK"
+
