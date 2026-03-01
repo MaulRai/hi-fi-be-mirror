@@ -45,6 +45,43 @@ def _patch_intent_files(monkeypatch):
 
 
 class TestSearchService:
+    def test_embeddings_initialized_lazily(self, monkeypatch):
+        embeddings_ctor = MagicMock()
+        fake_neo4j_service = MagicMock()
+        monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", embeddings_ctor)
+        monkeypatch.setattr(search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock()))
+        monkeypatch.setattr(search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service))
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        assert embeddings_ctor.call_count == 0
+
+    def test_regular_search_does_not_initialize_embeddings(self, monkeypatch):
+        embeddings_ctor = MagicMock()
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.keyword_search.return_value = [
+            RetrievedNode(
+                title="Layanan Mahasiswa",
+                tautan="https://example.com/layanan",
+                snippet="layanan kampus",
+                labels=["LayananMahasiswaItem"],
+                score=0.35,
+                matched_by="keyword",
+            )
+        ]
+
+        monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", embeddings_ctor)
+        monkeypatch.setattr(search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock()))
+        monkeypatch.setattr(search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service))
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.regular_search("layanan", top_k=5, include_without_tautan=False)
+
+        assert isinstance(response, RegularSearchResponse)
+        assert response.total == 1
+        assert embeddings_ctor.call_count == 0
+
     def test_load_json_context_non_dict_and_exceptions(self, monkeypatch):
         class DummyPath:
             def __truediv__(self, _):
