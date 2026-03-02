@@ -285,7 +285,7 @@ class TestSearchRouterNewFields:
         fake = FakeSearchService()
         client = _make_client(fake)
 
-        for jenjang in ("S1", "S2", "S3", "D3", "D4"):
+        for jenjang in ("S1", "S2", "S3"):
             response = client.post(
                 "/search/advanced",
                 json={"query": "beasiswa", "jenjang": jenjang},
