@@ -291,10 +291,6 @@ class SearchService:
         pages.sort(key=lambda item: item.score, reverse=True)
         return pages
 
-    # ------------------------------------------------------------------ #
-    # Filter normalization & parsing                                       #
-    # ------------------------------------------------------------------ #
-
     @staticmethod
     def _normalize_filter_values(
         *,
@@ -383,10 +379,6 @@ class SearchService:
             source_host=normalized["source"],
         )
 
-    # ------------------------------------------------------------------ #
-    # Post-merge filter                                                    #
-    # ------------------------------------------------------------------ #
-
     @staticmethod
     def _apply_filters(pages: list[RelatedPage], filters: SearchFilters) -> list[RelatedPage]:
         result = pages
@@ -430,10 +422,6 @@ class SearchService:
 
         return result
 
-    # ------------------------------------------------------------------ #
-    # Public entry point                                                   #
-    # ------------------------------------------------------------------ #
-
     def advanced_search(
         self,
         query: str,
@@ -445,6 +433,8 @@ class SearchService:
         has_tautan: bool | None = None,
         jenjang: str | None = None,
         source: str | None = None,
+        page: int = 1,
+        limit: int = 10,
     ) -> AdvancedSearchResponse:
         filters = self._parse_filters(
             labels=labels,
@@ -482,13 +472,18 @@ class SearchService:
         else:
             combined = merged
 
-        # 3. Apply filters post-merge (risiko minimal: data sudah stabil)
+        # 3. Apply filters post-merge
         filtered = self._apply_filters(combined, filters)
 
         # 4. Final top_k
         limited = filtered[:top_k]
 
-        return AdvancedSearchResponse(query=query, total=len(limited), results=limited)
+        # 5. Pagination: slicing setelah seluruh pipeline selesai
+        start = (page - 1) * limit
+        end = start + limit
+        paginated = limited[start:end]
+
+        return AdvancedSearchResponse(query=query, total=len(paginated), results=paginated)
 
 
 _search_service: SearchService | None = None
