@@ -21,6 +21,8 @@ class FakeSearchService:
         has_tautan=None,
         jenjang=None,
         source=None,
+        page: int = 1,
+        limit: int = 10,
     ) -> AdvancedSearchResponse:
         self.last_call = {
             "query": query,
@@ -32,6 +34,8 @@ class FakeSearchService:
             "has_tautan": has_tautan,
             "jenjang": jenjang,
             "source": source,
+            "page": page,
+            "limit": limit,
         }
         return AdvancedSearchResponse(
             query=query,
