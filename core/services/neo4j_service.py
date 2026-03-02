@@ -1,8 +1,6 @@
 from dataclasses import dataclass
-from typing import Any
 
 from core.database.neo4j_connection import Neo4jConnection
-
 
 VECTOR_INDEXES = [
     "berita_vektor",
@@ -39,7 +37,9 @@ class Neo4jService:
     def __init__(self, connection: Neo4jConnection) -> None:
         self.connection = connection
 
-    def vector_search(self, embedding: list[float], top_k_per_index: int = 3) -> list[RetrievedNode]:
+    def vector_search(
+        self, embedding: list[float], top_k_per_index: int = 3
+    ) -> list[RetrievedNode]:
         query = """
         CALL db.index.vector.queryNodes($index_name, $top_k, $embedding)
         YIELD node, score
@@ -89,7 +89,9 @@ class Neo4jService:
         LIMIT $limit
         """
 
-        rows = self.connection.run_query(query, {"query_text": query_text, "limit": limit})
+        rows = self.connection.run_query(
+            query, {"query_text": query_text, "limit": limit}
+        )
         return [
             RetrievedNode(
                 title=row.get("title", "Untitled"),

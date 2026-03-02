@@ -2,11 +2,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from core.schemas.search import AdvancedSearchResponse, RelatedPage
-from v1.routers.search import router, get_search_service
+from v1.routers.search import get_search_service, router
 
 
 class FakeSearchService:
-    def advanced_search(self, query: str, top_k: int, include_without_tautan: bool) -> AdvancedSearchResponse:
+    def advanced_search(
+        self, query: str, top_k: int, include_without_tautan: bool
+    ) -> AdvancedSearchResponse:
         return AdvancedSearchResponse(
             query=query,
             total=1,

@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 
-from core.services.neo4j_service import Neo4jService, VECTOR_INDEXES
+from core.services.neo4j_service import VECTOR_INDEXES, Neo4jService
 
 
 class TestNeo4jService:

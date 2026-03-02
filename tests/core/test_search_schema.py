@@ -1,7 +1,11 @@
 import pytest
 from pydantic import ValidationError
 
-from core.schemas.search import AdvancedSearchRequest, AdvancedSearchResponse, RelatedPage
+from core.schemas.search import (
+    AdvancedSearchRequest,
+    AdvancedSearchResponse,
+    RelatedPage,
+)
 
 
 class TestSearchSchema:

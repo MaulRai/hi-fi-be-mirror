@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 
 _ROOT = os.path.dirname(__file__)
 

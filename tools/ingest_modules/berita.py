@@ -9,10 +9,15 @@ def ingest_berita(json_data, graph, embeddings):
     kategori = berita.get("kategori", "Uncategorized")
     tautan = pick_tautan(berita, json_data)
     tanggal = f"{berita.get('tanggal', '')} {berita.get('bulan', '')}"
-    gambar_list = berita.get("gambar", []) if isinstance(berita.get("gambar", []), list) else []
+    gambar_list = (
+        berita.get("gambar", []) if isinstance(berita.get("gambar", []), list) else []
+    )
 
     paragraf_list = berita.get("paragraf_konten", [])
-    full_text = f"Judul: {judul}\nKategori: {kategori}\nTanggal: {tanggal}\nKonten: " + " ".join(paragraf_list)
+    full_text = (
+        f"Judul: {judul}\nKategori: {kategori}\nTanggal: {tanggal}\nKonten: "
+        + " ".join(paragraf_list)
+    )
     if tautan:
         full_text += f"\nTautan: {tautan}"
     if gambar_list:
@@ -37,14 +42,17 @@ def ingest_berita(json_data, graph, embeddings):
     MERGE (b)-[:TERMASUK_KATEGORI]->(k)
     """
 
-    graph.query(cypher, params={
-        "judul": judul,
-        "tanggal": tanggal,
-        "kategori": kategori,
-        "tautan": tautan,
-        "text_content": full_text,
-        "gambar": gambar_list,
-        "embedding": vector,
-        "author": author,
-    })
+    graph.query(
+        cypher,
+        params={
+            "judul": judul,
+            "tanggal": tanggal,
+            "kategori": kategori,
+            "tautan": tautan,
+            "text_content": full_text,
+            "gambar": gambar_list,
+            "embedding": vector,
+            "author": author,
+        },
+    )
     print("  -> Berita berhasil disimpan ke Graph!")
