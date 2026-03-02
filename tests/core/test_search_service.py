@@ -251,7 +251,7 @@ class TestSearchService:
             RelatedPage(
                 title="Reserved A",
                 tautan="https://a",
-                score=2.0,
+                score=1.0,
                 labels=["ReservedIntent"],
                 snippet="a",
                 matched_by="reserved",
@@ -259,7 +259,7 @@ class TestSearchService:
             RelatedPage(
                 title="Reserved Dup",
                 tautan="https://a",
-                score=1.9,
+                score=1.0,
                 labels=["ReservedIntent"],
                 snippet="dup",
                 matched_by="reserved",
