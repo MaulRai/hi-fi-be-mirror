@@ -1,10 +1,8 @@
 # ruff: noqa: E501
 
 from dataclasses import dataclass
-from typing import Any
 
 from core.database.neo4j_connection import Neo4jConnection
-
 
 VECTOR_INDEXES = [
     "berita_vektor",
@@ -42,8 +40,21 @@ class Neo4jService:
     def __init__(self, connection: Neo4jConnection) -> None:
         self.connection = connection
 
+<<<<<<< HEAD
+    def vector_search(
+        self,
+        embedding: list[float],
+        top_k_per_index: int = 3,
+        # filter opsional (None = tidak diapply)
+        labels: list[str] | None = None,
+        min_score: float | None = None,
+        source: str | None = None,
+        jenjang: str | None = None,
+    ) -> list[RetrievedNode]:
+=======
     def vector_search(self, embedding: list[float], 
                       top_k_per_index: int = 3) -> list[RetrievedNode]:
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         query = """
         CALL db.index.vector.queryNodes($index_name, $top_k, $embedding)
         YIELD node, score
@@ -63,6 +74,10 @@ class Neo4jService:
                     "index_name": index_name,
                     "top_k": top_k_per_index,
                     "embedding": embedding,
+                    "labels": labels,
+                    "min_score": min_score,
+                    "source": source,
+                    "jenjang": jenjang,
                 },
             )
             for row in rows:
@@ -79,6 +94,19 @@ class Neo4jService:
 
         return nodes
 
+<<<<<<< HEAD
+    def keyword_search(
+        self,
+        query_text: str,
+        limit: int = 20,
+        # filter opsional
+        labels: list[str] | None = None,
+        min_score: float | None = None,
+        source: str | None = None,
+        jenjang: str | None = None,
+    ) -> list[RetrievedNode]:
+        query = """
+=======
     def keyword_search(self, query_text: str, limit: int = 20) -> list[RetrievedNode]:
         fulltext_query = """
         CALL db.index.fulltext.queryNodes($index_name, $query_text)
@@ -93,6 +121,7 @@ class Neo4jService:
         """
 
         fallback_query = """
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         MATCH (n)
         WHERE n.text_content IS NOT NULL
           AND toLower(n.text_content) CONTAINS toLower($query_text)
@@ -105,6 +134,19 @@ class Neo4jService:
         LIMIT $limit
         """
 
+<<<<<<< HEAD
+        rows = self.connection.run_query(
+            query,
+            {
+                "query_text": query_text,
+                "limit": limit,
+                "labels": labels,
+                "min_score": min_score,
+                "source": source,
+                "jenjang": jenjang,
+            },
+        )
+=======
         try:
             rows = self.connection.run_query(
                 fulltext_query,
@@ -117,6 +159,7 @@ class Neo4jService:
         except Exception:
             rows = self.connection.run_query(fallback_query, {"query_text": query_text, "limit": limit})
 
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         return [
             RetrievedNode(
                 title=row.get("title", "Untitled"),

@@ -10,6 +10,10 @@ sentence-transformers>=3.0.0,<4.0.0
 transformers>=4.41.0,<5.0.0
 tokenizers>=0.19.1,<1.0.0
 pytest
+google-generativeai
+python-dotenv
+pytest
+pytest-asyncio
 httpx
 ruff
 pytest
@@ -18,3 +22,4 @@ mypy
 bandit
 types-requests
 pre-commit
+fastapi[standard]

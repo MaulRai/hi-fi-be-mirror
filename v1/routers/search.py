@@ -20,6 +20,14 @@ def advanced_search(
         query=payload.query,
         top_k=payload.top_k,
         include_without_tautan=payload.include_without_tautan,
+        labels=payload.labels,
+        matched_by=payload.matched_by,
+        min_score=payload.min_score,
+        has_tautan=payload.has_tautan,
+        jenjang=payload.jenjang,
+        source=payload.source,
+        page=payload.page,
+        limit=payload.limit,
     )
 
 

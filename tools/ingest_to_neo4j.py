@@ -2,31 +2,48 @@
 
 import json
 import os
-from langchain_community.graphs import Neo4jGraph
-from langchain_huggingface import HuggingFaceEmbeddings
+
 from dotenv import load_dotenv
-from ingest_modules.common import safe_join
-from ingest_modules.berita import ingest_berita as _ingest_berita
-from ingest_modules.agenda import (
-    ingest_agenda_fakultas as _ingest_agenda_fakultas,
-    ingest_staff_timeline as _ingest_staff_timeline,
+from ingest_modules.academics import (
+    ingest_beasiswa as _ingest_beasiswa,
+)
+from ingest_modules.academics import (
+    ingest_kunjungan_kampus as _ingest_kunjungan_kampus,
+)
+from ingest_modules.academics import (
+    ingest_pascasarjana as _ingest_pascasarjana,
 )
 from ingest_modules.academics import (
     ingest_program_studi as _ingest_program_studi,
-    ingest_beasiswa as _ingest_beasiswa,
-    ingest_kunjungan_kampus as _ingest_kunjungan_kampus,
-    ingest_sarjana as _ingest_sarjana,
-    ingest_pascasarjana as _ingest_pascasarjana,
 )
-from ingest_modules.student_life import (
-    ingest_kehidupan_kampus as _ingest_kehidupan_kampus,
-    ingest_layanan_mahasiswa as _ingest_layanan_mahasiswa,
-    ingest_prestasi_mahasiswa as _ingest_prestasi_mahasiswa,
+from ingest_modules.academics import (
+    ingest_sarjana as _ingest_sarjana,
+)
+from ingest_modules.agenda import (
+    ingest_agenda_fakultas as _ingest_agenda_fakultas,
+)
+from ingest_modules.agenda import (
+    ingest_staff_timeline as _ingest_staff_timeline,
+)
+from ingest_modules.berita import ingest_berita as _ingest_berita
+from ingest_modules.common import safe_join
+from ingest_modules.research import (
+    ingest_pakar as _ingest_pakar,
 )
 from ingest_modules.research import (
     ingest_penelitian as _ingest_penelitian,
-    ingest_pakar as _ingest_pakar,
 )
+from ingest_modules.student_life import (
+    ingest_kehidupan_kampus as _ingest_kehidupan_kampus,
+)
+from ingest_modules.student_life import (
+    ingest_layanan_mahasiswa as _ingest_layanan_mahasiswa,
+)
+from ingest_modules.student_life import (
+    ingest_prestasi_mahasiswa as _ingest_prestasi_mahasiswa,
+)
+from langchain_community.graphs import Neo4jGraph
+from langchain_huggingface import HuggingFaceEmbeddings
 
 load_dotenv()
 
@@ -35,14 +52,14 @@ NEO4J_USERNAME = os.getenv("NEO4J_USERNAME", "")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 
 print("Menghubungkan ke Neo4j...")
-graph = Neo4jGraph(url=NEO4J_URI, 
-                   username=NEO4J_USERNAME, 
-                   password=NEO4J_PASSWORD, 
-                   database="8318ff14")
+graph = Neo4jGraph(
+    url=NEO4J_URI, username=NEO4J_USERNAME, password=NEO4J_PASSWORD, database="8318ff14"
+)
 
 print("Memuat Embedding Model (Lokal)...")
 # Model ini ringan, sangat cepat, dan bagus untuk Semantic Search
 embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+
 
 def _safe_join(items):
     return safe_join(items)
@@ -108,7 +125,7 @@ if __name__ == "__main__":
 
     if not os.path.exists(BASE_DIR):
         raise FileNotFoundError(f"Context directory tidak ditemukan: {BASE_DIR}")
-    
+
     # 1. Ingest Berita (Contoh menggunakan file berita/wisuda.json)
     berita_files = [
         f"{BASE_DIR}/berita/wisuda.json",
@@ -119,9 +136,9 @@ if __name__ == "__main__":
     for path_berita in berita_files:
         if os.path.exists(path_berita):
             print(f"\nMemproses {path_berita}...")
-            with open(path_berita, 'r', encoding='utf-8') as f:
+            with open(path_berita, "r", encoding="utf-8") as f:
                 ingest_berita(json.load(f))
-            
+
     # 2. Ingest Program Studi Sarjana (IK, IK-KKI, KA, SI)
     sarjana_files = [
         (f"{BASE_DIR}/akademik/sarjana/ik.json", "ik"),
@@ -132,93 +149,92 @@ if __name__ == "__main__":
     for path, key in sarjana_files:
         if os.path.exists(path):
             print(f"\nMemproses {path}...")
-            with open(path, 'r', encoding='utf-8') as f:
+            with open(path, "r", encoding="utf-8") as f:
                 ingest_sarjana(json.load(f), key=key)
 
     # 3. Ingest Beasiswa
     path_beasiswa = f"{BASE_DIR}/akademik/beasiswa.json"
     if os.path.exists(path_beasiswa):
         print(f"\nMemproses {path_beasiswa}...")
-        with open(path_beasiswa, 'r', encoding='utf-8') as f:
+        with open(path_beasiswa, "r", encoding="utf-8") as f:
             ingest_beasiswa(json.load(f))
 
     # 4. Ingest Agenda Fakultas
     path_agenda = f"{BASE_DIR}/agenda/agenda-fakultas.json"
     if os.path.exists(path_agenda):
         print(f"\nMemproses {path_agenda}...")
-        with open(path_agenda, 'r', encoding='utf-8') as f:
+        with open(path_agenda, "r", encoding="utf-8") as f:
             ingest_agenda_fakultas(json.load(f))
 
     # 5. Ingest Staff Timeline
     path_staff_timeline = f"{BASE_DIR}/agenda/staff-timeline.json"
     if os.path.exists(path_staff_timeline):
         print(f"\nMemproses {path_staff_timeline}...")
-        with open(path_staff_timeline, 'r', encoding='utf-8') as f:
+        with open(path_staff_timeline, "r", encoding="utf-8") as f:
             ingest_staff_timeline(json.load(f))
 
     # 6. Ingest Kunjungan Kampus
     path_kunjungan = f"{BASE_DIR}/akademik/kunjungan-kampus.json"
     if os.path.exists(path_kunjungan):
         print(f"\nMemproses {path_kunjungan}...")
-        with open(path_kunjungan, 'r', encoding='utf-8') as f:
+        with open(path_kunjungan, "r", encoding="utf-8") as f:
             ingest_kunjungan_kampus(json.load(f))
 
     # 7. Ingest Kehidupan Kampus
     path_kehidupan = f"{BASE_DIR}/kemahasiswaan/kehidupan-kampus.json"
     if os.path.exists(path_kehidupan):
         print(f"\nMemproses {path_kehidupan}...")
-        with open(path_kehidupan, 'r', encoding='utf-8') as f:
+        with open(path_kehidupan, "r", encoding="utf-8") as f:
             ingest_kehidupan_kampus(json.load(f))
 
     # 8. Ingest Layanan Mahasiswa
     path_layanan = f"{BASE_DIR}/kemahasiswaan/layanan-mahasiswa.json"
     if os.path.exists(path_layanan):
         print(f"\nMemproses {path_layanan}...")
-        with open(path_layanan, 'r', encoding='utf-8') as f:
+        with open(path_layanan, "r", encoding="utf-8") as f:
             ingest_layanan_mahasiswa(json.load(f))
 
     # 9. Ingest Prestasi Mahasiswa
     path_prestasi = f"{BASE_DIR}/kemahasiswaan/prestasi-mahasiswa.json"
     if os.path.exists(path_prestasi):
         print(f"\nMemproses {path_prestasi}...")
-        with open(path_prestasi, 'r', encoding='utf-8') as f:
+        with open(path_prestasi, "r", encoding="utf-8") as f:
             ingest_prestasi_mahasiswa(json.load(f))
 
     # 10. Ingest Penelitian (Lab & Agenda)
     path_penelitian = f"{BASE_DIR}/penelitian/lab.json"
     if os.path.exists(path_penelitian):
         print(f"\nMemproses {path_penelitian}...")
-        with open(path_penelitian, 'r', encoding='utf-8') as f:
+        with open(path_penelitian, "r", encoding="utf-8") as f:
             ingest_penelitian(json.load(f))
 
     # 11. Ingest Pakar Fasilkom
     path_pakar = f"{BASE_DIR}/penelitian/pakar.json"
     if os.path.exists(path_pakar):
         print(f"\nMemproses {path_pakar}...")
-        with open(path_pakar, 'r', encoding='utf-8') as f:
+        with open(path_pakar, "r", encoding="utf-8") as f:
             ingest_pakar(json.load(f))
 
     # 12. Ingest Pascasarjana DIK
     path_dik = f"{BASE_DIR}/akademik/pascasarjana/dik.json"
     if os.path.exists(path_dik):
         print(f"\nMemproses {path_dik}...")
-        with open(path_dik, 'r', encoding='utf-8') as f:
+        with open(path_dik, "r", encoding="utf-8") as f:
             ingest_pascasarjana(json.load(f), key=None)
 
     # 13. Ingest Pascasarjana MIK
     path_mik = f"{BASE_DIR}/akademik/pascasarjana/mik.json"
     if os.path.exists(path_mik):
         print(f"\nMemproses {path_mik}...")
-        with open(path_mik, 'r', encoding='utf-8') as f:
+        with open(path_mik, "r", encoding="utf-8") as f:
             ingest_pascasarjana(json.load(f), key="mik")
 
     # 14. Ingest Pascasarjana MTI
     path_mti = f"{BASE_DIR}/akademik/pascasarjana/mti.json"
     if os.path.exists(path_mti):
         print(f"\nMemproses {path_mti}...")
-        with open(path_mti, 'r', encoding='utf-8') as f:
+        with open(path_mti, "r", encoding="utf-8") as f:
             ingest_pascasarjana(json.load(f), key="mti")
-            
 
     print("\nMembangun Vector Index di Neo4j agar pencarian secepat kilat...")
     index_queries = [
@@ -317,5 +333,5 @@ if __name__ == "__main__":
     # Note: dimensi 384 adalah default untuk model all-MiniLM-L6-v2
     for q in index_queries:
         graph.query(q)
-        
+
     print("\n✅ Ingestion Selesai! Graph Database Anda siap digunakan untuk Chatbot.")

@@ -36,17 +36,20 @@ def ingest_agenda_fakultas(json_data, graph, embeddings):
         RETURN e
         """
 
-        graph.query(cypher, params={
-            "judul": judul,
-            "tanggal": tanggal,
-            "bulan": bulan,
-            "waktu": waktu,
-            "lokasi": lokasi,
-            "tautan_agenda": tautan_agenda,
-            "tautan_gambar": tautan_gambar,
-            "text_content": text_content,
-            "embedding": vector,
-        })
+        graph.query(
+            cypher,
+            params={
+                "judul": judul,
+                "tanggal": tanggal,
+                "bulan": bulan,
+                "waktu": waktu,
+                "lokasi": lokasi,
+                "tautan_agenda": tautan_agenda,
+                "tautan_gambar": tautan_gambar,
+                "text_content": text_content,
+                "embedding": vector,
+            },
+        )
 
 
 def ingest_staff_timeline(json_data, graph, embeddings):
@@ -84,14 +87,17 @@ def ingest_staff_timeline(json_data, graph, embeddings):
         RETURN e
         """
 
-        graph.query(cypher, params={
-            "judul": judul,
-            "tanggal": tanggal,
-            "bulan": bulan,
-            "waktu": waktu,
-            "lokasi": lokasi,
-            "tautan": tautan,
-            "tautan_gambar": tautan_gambar,
-            "text_content": text_content,
-            "embedding": vector,
-        })
+        graph.query(
+            cypher,
+            params={
+                "judul": judul,
+                "tanggal": tanggal,
+                "bulan": bulan,
+                "waktu": waktu,
+                "lokasi": lokasi,
+                "tautan": tautan,
+                "tautan_gambar": tautan_gambar,
+                "text_content": text_content,
+                "embedding": vector,
+            },
+        )
