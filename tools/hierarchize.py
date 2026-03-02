@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 import json
 import os
 
@@ -9,37 +11,28 @@ def print_hierarchy(data, indent=0):
     if isinstance(data, dict):
         for key, value in data.items():
             if isinstance(value, (dict, list)):
-                # Jika value kompleks (dict/list), cetak key dan tipe saja, lalu telusuri
                 print(f"{spacing}├── {key} : <{type(value).__name__}>")
                 print_hierarchy(value, indent + 1)
             else:
-                # Jika value primitif, siapkan string valuenya
-                val_str = (
-                    str(value).replace("\n", " ").replace("\r", "")
-                )  # Hindari enter merusak tampilan
-
-                # Potong max 20 karakter
+                val_str = str(value).replace('\n', ' ').replace('\r', '')
+                
                 if len(val_str) > 20:
                     val_str = val_str[:20] + "..."
-
-                # Tambahkan tanda kutip jika valuenya string agar lebih jelas
+                
                 if isinstance(value, str):
                     display_val = f'"{val_str}"'
                 else:
                     display_val = val_str
-
-                # Cetak key, tipe, dan contoh valuenya
+                    
                 print(f"{spacing}├── {key} : <{type(value).__name__}> = {display_val}")
 
     elif isinstance(data, list):
         print(f"{spacing}└── [List containing {len(data)} items]")
         if len(data) > 0:
             print(f"{spacing}    Sample item structure (Index 0):")
-            # Telusuri item pertama saja sebagai representasi isi list
             print_hierarchy(data[0], indent + 2)
     else:
-        # Jika data di dalam list adalah primitif (misal: ["teks 1", "teks 2"])
-        val_str = str(data).replace("\n", " ").replace("\r", "")
+        val_str = str(data).replace('\n', ' ').replace('\r', '')
         if len(val_str) > 20:
             val_str = val_str[:20] + "..."
 

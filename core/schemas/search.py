@@ -37,6 +37,12 @@ class AdvancedSearchRequest(BaseModel):
         return cleaned or None
 
 
+class RegularSearchRequest(BaseModel):
+    query: str = Field(..., min_length=2)
+    top_k: int = Field(default=5, ge=1, le=20)
+    include_without_tautan: bool = False
+
+
 class RelatedPage(BaseModel):
     title: str
     tautan: str | None = None
@@ -51,6 +57,7 @@ class AdvancedSearchResponse(BaseModel):
     total: int
     results: list[RelatedPage]
 
+<<<<<<< HEAD
     @model_validator(mode="after")
     def total_matches_results(self) -> "AdvancedSearchResponse":
         if self.total != len(self.results):
@@ -58,3 +65,10 @@ class AdvancedSearchResponse(BaseModel):
                 f"total ({self.total}) tidak konsisten dengan jumlah results ({len(self.results)})"
             )
         return self
+=======
+
+class RegularSearchResponse(BaseModel):
+    query: str
+    total: int
+    results: list[RelatedPage]
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1

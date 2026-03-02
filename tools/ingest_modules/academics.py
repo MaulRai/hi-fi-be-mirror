@@ -1,4 +1,10 @@
+<<<<<<< HEAD
 from .common import pick_tautan, safe_join
+=======
+# ruff: noqa: E501
+
+from .common import safe_join, pick_tautan
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
 
 def ingest_program_studi(json_data, graph, embeddings, key_utama="ik"):

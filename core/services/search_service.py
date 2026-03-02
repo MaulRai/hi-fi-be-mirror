@@ -12,6 +12,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from core.database.neo4j_connection import get_neo4j_connection
 from core.schemas.search import AdvancedSearchResponse, RelatedPage
 from core.services.neo4j_service import Neo4jService, RetrievedNode
+<<<<<<< HEAD
 
 
 @dataclass(frozen=True)
@@ -22,17 +23,28 @@ class SearchFilters:
     has_tautan: bool | None
     jenjang_labels: set[str] | None
     source_host: str | None
+=======
+from core.schemas.search import RelatedPage, AdvancedSearchResponse, RegularSearchResponse
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
 
 class SearchService:
     _JENJANG_ORDER = ["sarjana", "magister", "doktor"]
 
     def __init__(self) -> None:
-        model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-        self.embeddings = HuggingFaceEmbeddings(model_name=model_name)
+        self._embedding_model_name = os.getenv("EMBEDDING_MODEL", 
+                                               "all-MiniLM-L6-v2")
+        self._embeddings: HuggingFaceEmbeddings | None = None
         self.neo4j_service = Neo4jService(get_neo4j_connection())
         self._reserved_data = self._load_json_context("reserved.json")
         self._common_aliases = self._load_json_context("common.json")
+
+    def _get_embeddings(self) -> HuggingFaceEmbeddings:
+        if self._embeddings is None:
+            self._embeddings = HuggingFaceEmbeddings(
+                model_name=self._embedding_model_name
+            )
+        return self._embeddings
 
     @staticmethod
     def _load_json_context(filename: str) -> dict:
@@ -54,8 +66,14 @@ class SearchService:
 
     @classmethod
     def _contains_phrase_or_typo(
+<<<<<<< HEAD
         cls, query_norm: str, phrase_norm: str, threshold: float = 0.86
     ) -> bool:
+=======
+        cls, query_norm: str, 
+        phrase_norm: str, 
+        threshold: float = 0.86) -> bool:
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         if not phrase_norm:
             return False
 
@@ -63,14 +81,11 @@ class SearchService:
         phrase_tokens = phrase_norm.split()
         window_size = len(phrase_tokens)
 
-        # Exact token-boundary phrase match.
         if window_size > 0 and len(query_tokens) >= window_size:
             for idx in range(len(query_tokens) - window_size + 1):
                 if query_tokens[idx : idx + window_size] == phrase_tokens:
                     return True
 
-        # Light typo tolerance only for single-token terms to avoid false positives
-        # on broader multi-word phrases such as "sistem informasi".
         if window_size > 1:
             return False
 
@@ -115,19 +130,31 @@ class SearchService:
                     continue
                 aliases = self._get_aliases_for_major(major)
                 aliases_norm = [self._normalize_text(alias) for alias in aliases]
+<<<<<<< HEAD
                 if any(
                     self._contains_phrase_or_typo(query_norm, alias_norm)
                     for alias_norm in aliases_norm
                 ):
+=======
+                if any(self._contains_phrase_or_typo(query_norm, alias_norm) 
+                       for alias_norm in aliases_norm):
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
                     matched_majors.append(major)
                     majors_seen.add(major)
 
         results: list[RelatedPage] = []
         used_urls: set[str] = set()
 
+<<<<<<< HEAD
         def push_result(
             jenjang_key: str, major_key: str, url: str, score: float
         ) -> None:
+=======
+        def push_result(jenjang_key: str, 
+                        major_key: str, 
+                        url: str, 
+                        score: float) -> None:
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
             if not url or url in used_urls:
                 return
             used_urls.add(url)
@@ -210,9 +237,14 @@ class SearchService:
         seen: set[str] = set()
 
         def key_of(page: RelatedPage) -> str:
+<<<<<<< HEAD
             return (
                 page.tautan or ""
             ).strip() or f"{page.title.lower()}|{'|'.join(page.labels)}"
+=======
+            return (page.tautan or "").strip() \
+                or f"{page.title.lower()}|{'|'.join(page.labels)}"
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
         for page in reserved:
             key = key_of(page)
@@ -241,6 +273,7 @@ class SearchService:
             return compact
         return f"{compact[:max_len].rstrip()}..."
 
+<<<<<<< HEAD
     def _merge_candidates(
         self, candidates: list[RetrievedNode], include_without_tautan: bool
     ) -> list[RelatedPage]:
@@ -254,9 +287,23 @@ class SearchService:
                 "matched_by": set(),
             }
         )
+=======
+    def _merge_candidates(self, 
+                          candidates: list[RetrievedNode], 
+                          include_without_tautan: bool) -> list[RelatedPage]:
+        by_key: dict[str, dict] = defaultdict(lambda: {
+            "title": "",
+            "tautan": "",
+            "score": 0.0,
+            "labels": set(),
+            "snippet": "",
+            "matched_by": set(),
+        })
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
         for item in candidates:
-            key = item.tautan.strip() or f"{item.title.lower()}|{'|'.join(item.labels)}"
+            key = item.tautan.strip() or \
+                f"{item.title.lower()}|{'|'.join(item.labels)}"
             if not include_without_tautan and not item.tautan:
                 continue
 
@@ -265,7 +312,8 @@ class SearchService:
             row["tautan"] = row["tautan"] or item.tautan
             row["score"] = max(row["score"], item.score)
             row["labels"].update(item.labels)
-            row["snippet"] = row["snippet"] or self._normalize_snippet(item.snippet)
+            row["snippet"] = row["snippet"] or \
+                self._normalize_snippet(item.snippet)
             row["matched_by"].add(item.matched_by)
 
         _MATCHED_BY_ORDER = {"keyword": 0, "vector": 1}
@@ -291,6 +339,7 @@ class SearchService:
         pages.sort(key=lambda item: item.score, reverse=True)
         return pages
 
+<<<<<<< HEAD
     @staticmethod
     def _normalize_filter_values(
         *,
@@ -451,16 +500,28 @@ class SearchService:
             source=source,
         )
 
+=======
+    def advanced_search(self, 
+                        query: str, 
+                        top_k: int = 5, 
+                        include_without_tautan: bool = False) \
+                            -> AdvancedSearchResponse:
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         reserved_results = self._match_reserved(query)
 
-        query_embedding = self.embeddings.embed_query(query)
+        query_embedding = self._get_embeddings().embed_query(query)
 
         vector_results = self.neo4j_service.vector_search(
             embedding=query_embedding,
             top_k_per_index=min(max(top_k, 3), 10),
         )
         keyword_results = self.neo4j_service.keyword_search(
+<<<<<<< HEAD
             query_text=query, limit=top_k * 4
+=======
+            query_text=query, 
+            limit=top_k * 4
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         )
 
         # 1. Merge candidates → satu list RelatedPage terdedup, sorted by score
@@ -485,6 +546,32 @@ class SearchService:
         paginated = self._paginate_results(filtered, page=page, limit=limit)
 
         return AdvancedSearchResponse(query=query, total=len(paginated), results=paginated)
+
+    def regular_search(self, 
+                       query: str, 
+                       top_k: int = 5, 
+                       include_without_tautan: bool = False) -> RegularSearchResponse:
+        reserved_results = self._match_reserved(query)
+
+        keyword_results = self.neo4j_service.keyword_search(
+            query_text=query, 
+            limit=top_k * 4
+        )
+        merged = self._merge_candidates(
+            candidates=keyword_results,
+            include_without_tautan=include_without_tautan,
+        )
+
+        if reserved_results:
+            limited = self._combine_reserved_and_hybrid(
+                reserved=reserved_results,
+                hybrid=merged,
+                top_k=top_k,
+            )
+        else:
+            limited = merged[:top_k]
+
+        return RegularSearchResponse(query=query, total=len(limited), results=limited)
 
 
 _search_service: SearchService | None = None

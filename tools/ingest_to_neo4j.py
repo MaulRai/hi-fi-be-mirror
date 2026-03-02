@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 import json
 import os
 
@@ -321,8 +323,14 @@ if __name__ == "__main__":
         FOR (k:PakarKepakaran) ON (k.embedding)
         OPTIONS {indexConfig: {`vector.dimensions`: 384, `vector.similarity_function`: 'cosine'}}
         """,
+        """
+        CREATE FULLTEXT INDEX search_fulltext_idx IF NOT EXISTS
+        FOR (n:Berita|ProgramStudi|FAQ|AgendaEvent|StaffTimelineEvent|Beasiswa|KunjunganKampus|KemahasiswaanItem|LayananMahasiswaItem|PrestasiMahasiswa|ArsipPrestasi|PrestasiPelaporan|PenelitianFasilkom|ResearchLab|ResearchAgendaEvent|PakarDirectory|PakarKepakaran)
+        ON EACH [n.text_content]
+        """
     ]
-    # Catatan: dimensi 384 adalah default untuk model all-MiniLM-L6-v2
+
+    # Note: dimensi 384 adalah default untuk model all-MiniLM-L6-v2
     for q in index_queries:
         graph.query(q)
 

@@ -1,6 +1,14 @@
+<<<<<<< HEAD
 from unittest.mock import MagicMock, call
 
 from core.services.neo4j_service import VECTOR_INDEXES, Neo4jService
+=======
+# ruff: noqa: E501
+
+from unittest.mock import MagicMock
+
+from core.services.neo4j_service import FULLTEXT_INDEX_NAME, Neo4jService, VECTOR_INDEXES
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
 def _make_row(
     title="Judul",
@@ -56,6 +64,7 @@ class TestNeo4jService:
         assert results[0].matched_by == "keyword"
         connection.run_query.assert_called_once()
         params = connection.run_query.call_args.args[1]
+<<<<<<< HEAD
         assert params["query_text"] == "layanan"
         assert params["limit"] == 7
         assert not params.get("labels")
@@ -346,3 +355,37 @@ class TestNeo4jServiceKeywordSearchFilters:
 
         assert all(r.matched_by == "vector" for r in results)
         assert any(r.title == "Akademik S2" for r in results)
+=======
+        assert params == {
+            "index_name": FULLTEXT_INDEX_NAME,
+            "query_text": "layanan",
+            "limit": 7,
+        }
+
+    def test_keyword_search_falls_back_to_contains_when_fulltext_fails(self):
+        connection = MagicMock()
+        connection.run_query.side_effect = [RuntimeError("index missing"), [
+            {
+                "title": "Fallback Layanan",
+                "tautan": "https://example.com/fallback",
+                "snippet": "fallback",
+                "labels": ["LayananMahasiswaItem"],
+                "score": 0.35,
+            }
+        ]]
+
+        service = Neo4jService(connection)
+        results = service.keyword_search("layanan", limit=5)
+
+        assert len(results) == 1
+        assert results[0].title == "Fallback Layanan"
+        assert connection.run_query.call_count == 2
+        first_params = connection.run_query.call_args_list[0].args[1]
+        second_params = connection.run_query.call_args_list[1].args[1]
+        assert first_params == {
+            "index_name": FULLTEXT_INDEX_NAME,
+            "query_text": "layanan",
+            "limit": 5,
+        }
+        assert second_params == {"query_text": "layanan", "limit": 5}
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1

@@ -1,3 +1,9 @@
+<<<<<<< HEAD
+=======
+# ruff: noqa: E501
+
+import sys
+>>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 import os
 import sys
 from unittest.mock import MagicMock, mock_open, patch
