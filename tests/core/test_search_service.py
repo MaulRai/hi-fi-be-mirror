@@ -2,6 +2,7 @@ from unittest.mock import MagicMock
 import json
 
 from core.schemas.search import AdvancedSearchResponse
+from core.schemas.search import RegularSearchResponse
 from core.schemas.search import RelatedPage
 from core.services.neo4j_service import RetrievedNode
 from core.services import search_service as search_module
@@ -411,6 +412,48 @@ class TestSearchService:
             "https://cs.ui.ac.id/magister-ilmu-komputer/",
             "https://cs.ui.ac.id/doktor-ilmu-komputer/",
         ]
+
+    def test_regular_search_uses_lexical_only(self, monkeypatch):
+        fake_embeddings = MagicMock()
+        fake_embeddings.embed_query.return_value = [0.1, 0.2]
+
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.vector_search.return_value = [
+            RetrievedNode(
+                title="Should Not Be Used",
+                tautan="https://unused",
+                snippet="unused",
+                labels=["Berita"],
+                score=0.99,
+                matched_by="vector",
+            )
+        ]
+        fake_neo4j_service.keyword_search.return_value = [
+            RetrievedNode(
+                title="Layanan Mahasiswa",
+                tautan="https://example.com/layanan",
+                snippet="layanan kampus",
+                labels=["LayananMahasiswaItem"],
+                score=0.35,
+                matched_by="keyword",
+            )
+        ]
+
+        monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", MagicMock(return_value=fake_embeddings))
+        monkeypatch.setattr(search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock()))
+        monkeypatch.setattr(search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service))
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.regular_search("layanan", top_k=5, include_without_tautan=False)
+
+        assert isinstance(response, RegularSearchResponse)
+        assert response.total == 1
+        assert response.results[0].title == "Layanan Mahasiswa"
+
+        fake_neo4j_service.keyword_search.assert_called_once_with(query_text="layanan", limit=20)
+        fake_neo4j_service.vector_search.assert_not_called()
+        fake_embeddings.embed_query.assert_not_called()
 
     def test_get_search_service_singleton(self, monkeypatch):
         monkeypatch.setattr(search_module, "_search_service", None)

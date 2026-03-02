@@ -7,6 +7,12 @@ class AdvancedSearchRequest(BaseModel):
     include_without_tautan: bool = False
 
 
+class RegularSearchRequest(BaseModel):
+    query: str = Field(..., min_length=2)
+    top_k: int = Field(default=5, ge=1, le=20)
+    include_without_tautan: bool = False
+
+
 class RelatedPage(BaseModel):
     title: str
     tautan: str | None = None
@@ -17,6 +23,12 @@ class RelatedPage(BaseModel):
 
 
 class AdvancedSearchResponse(BaseModel):
+    query: str
+    total: int
+    results: list[RelatedPage]
+
+
+class RegularSearchResponse(BaseModel):
     query: str
     total: int
     results: list[RelatedPage]
