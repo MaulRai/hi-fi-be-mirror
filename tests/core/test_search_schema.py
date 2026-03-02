@@ -202,3 +202,59 @@ class TestSearchSchema:
                     )
                 ],
             )
+
+    def test_advanced_search_request_pagination_defaults(self):
+        payload = AdvancedSearchRequest(query="fasilkom")
+
+        assert payload.page == 1
+        assert payload.limit == 10
+
+    def test_advanced_search_request_pagination_valid(self):
+        payload = AdvancedSearchRequest(query="fasilkom", page=3, limit=50)
+
+        assert payload.page == 3
+        assert payload.limit == 50
+
+    def test_advanced_search_request_page_boundary_valid(self):
+        payload = AdvancedSearchRequest(query="fasilkom", page=1)
+        assert payload.page == 1
+
+    def test_advanced_search_request_limit_boundary_valid(self):
+        payload_min = AdvancedSearchRequest(query="fasilkom", limit=1)
+        assert payload_min.limit == 1
+
+        payload_max = AdvancedSearchRequest(query="fasilkom", limit=100)
+        assert payload_max.limit == 100
+
+    def test_advanced_search_request_page_zero_raises(self):
+        """page=0 harus ValidationError karena ge=1"""
+        with pytest.raises(ValidationError):
+            AdvancedSearchRequest(query="fasilkom", page=0)
+
+    def test_advanced_search_request_page_negative_raises(self):
+        """page negatif harus ValidationError"""
+        with pytest.raises(ValidationError):
+            AdvancedSearchRequest(query="fasilkom", page=-1)
+
+    def test_advanced_search_request_limit_zero_raises(self):
+        """limit=0 harus ValidationError karena ge=1"""
+        with pytest.raises(ValidationError):
+            AdvancedSearchRequest(query="fasilkom", limit=0)
+
+    def test_advanced_search_request_limit_exceeds_max_raises(self):
+        """limit>100 harus ValidationError karena le=100"""
+        with pytest.raises(ValidationError):
+            AdvancedSearchRequest(query="fasilkom", limit=101)
+
+    def test_advanced_search_request_pagination_combined_with_filters(self):
+        payload = AdvancedSearchRequest(
+            query="beasiswa",
+            page=2,
+            limit=25,
+            labels=["Beasiswa"],
+            matched_by="hybrid",
+        )
+
+        assert payload.page == 2
+        assert payload.limit == 25
+        assert payload.labels == ["Beasiswa"]
