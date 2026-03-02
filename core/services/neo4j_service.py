@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,6 +25,7 @@ VECTOR_INDEXES = [
     "pakar_directory_vektor",
     "pakar_kepakaran_vektor",
 ]
+FULLTEXT_INDEX_NAME = "search_fulltext_idx"
 
 
 @dataclass
@@ -39,7 +42,8 @@ class Neo4jService:
     def __init__(self, connection: Neo4jConnection) -> None:
         self.connection = connection
 
-    def vector_search(self, embedding: list[float], top_k_per_index: int = 3) -> list[RetrievedNode]:
+    def vector_search(self, embedding: list[float], 
+                      top_k_per_index: int = 3) -> list[RetrievedNode]:
         query = """
         CALL db.index.vector.queryNodes($index_name, $top_k, $embedding)
         YIELD node, score
@@ -76,7 +80,19 @@ class Neo4jService:
         return nodes
 
     def keyword_search(self, query_text: str, limit: int = 20) -> list[RetrievedNode]:
-        query = """
+        fulltext_query = """
+        CALL db.index.fulltext.queryNodes($index_name, $query_text)
+        YIELD node, score
+        RETURN
+            labels(node) AS labels,
+            coalesce(node.judul, node.nama, node.bidang, node.pertanyaan, 'Untitled') AS title,
+            coalesce(node.tautan, node.tautan_agenda, node.tautan_website, node.tautan_profil, node.tombol_tautan, node.page_url, node.section_tautan, '') AS tautan,
+            coalesce(node.text_content, '') AS snippet,
+            score AS score
+        LIMIT $limit
+        """
+
+        fallback_query = """
         MATCH (n)
         WHERE n.text_content IS NOT NULL
           AND toLower(n.text_content) CONTAINS toLower($query_text)
@@ -89,7 +105,18 @@ class Neo4jService:
         LIMIT $limit
         """
 
-        rows = self.connection.run_query(query, {"query_text": query_text, "limit": limit})
+        try:
+            rows = self.connection.run_query(
+                fulltext_query,
+                {
+                    "index_name": FULLTEXT_INDEX_NAME,
+                    "query_text": query_text,
+                    "limit": limit,
+                },
+            )
+        except Exception:
+            rows = self.connection.run_query(fallback_query, {"query_text": query_text, "limit": limit})
+
         return [
             RetrievedNode(
                 title=row.get("title", "Untitled"),

@@ -1,0 +1,13 @@
+.venv/
+.git/
+.gitignore
+.gitlab-ci.yaml
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+htmlcov/
+coverage.xml
+tests/
