@@ -1003,8 +1003,8 @@ class TestAdvancedSearchFilters:
         assert response.total == 0
         assert response.results == []
 
-    def test_topk_limits_output_after_filtering(self, monkeypatch):
-        """top_k membatasi jumlah hasil akhir meskipun kandidat lebih banyak."""
+    def test_topk_is_retrieval_depth_not_response_page_size(self, monkeypatch):
+        """top_k dipakai untuk depth retrieval; ukuran respons diatur oleh page/limit."""
         service, _ = _make_service(
             monkeypatch,
             vector_results=[
@@ -1012,9 +1012,9 @@ class TestAdvancedSearchFilters:
                 for i in range(10)
             ],
         )
-        response = service.advanced_search("x", top_k=3)
-        assert response.total == 3
-        assert len(response.results) == 3
+        response = service.advanced_search("x", top_k=3, page=1, limit=10)
+        assert response.total == 10
+        assert len(response.results) == 10
 
     def test_all_filters_none_returns_unfiltered(self, monkeypatch):
         """Semua filter None → tidak ada yang dibuang (hanya top_k yang membatasi)."""
@@ -1117,6 +1117,46 @@ class TestAdvancedSearchPagination:
         response_p2 = service.advanced_search("x", top_k=10, page=2, limit=3)
         assert response_p2.total == 0
         assert response_p2.results == []
+
+    def test_paginate_results_helper_basic_window(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        pages = [
+            RelatedPage(
+                title=f"P{i}",
+                tautan=f"https://p{i}.com",
+                score=0.9,
+                labels=["Berita"],
+                snippet="s",
+                matched_by="vector",
+            )
+            for i in range(6)
+        ]
+
+        page_2 = service._paginate_results(pages, page=2, limit=2)
+        assert [item.tautan for item in page_2] == ["https://p2.com", "https://p3.com"]
+
+    def test_topk_and_page_limit_semantics_combination(self, monkeypatch):
+        """top_k mengontrol retrieval call, page/limit mengontrol window respons."""
+        service, fake_neo4j = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.02, 2))
+                for i in range(8)
+            ],
+            keyword_results=[],
+        )
+
+        response = service.advanced_search("x", top_k=3, page=2, limit=3)
+        assert response.total == 3
+        assert [item.tautan for item in response.results] == [
+            "https://page3.com",
+            "https://page4.com",
+            "https://page5.com",
+        ]
+
+        vector_call = fake_neo4j.vector_search.call_args.kwargs
+        assert vector_call["top_k_per_index"] == 3
+        fake_neo4j.keyword_search.assert_called_once_with(query_text="x", limit=12)
 
     def test_filter_applied_before_pagination(self, monkeypatch):
         """

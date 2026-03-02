@@ -422,6 +422,12 @@ class SearchService:
 
         return result
 
+    @staticmethod
+    def _paginate_results(items: list[RelatedPage], page: int, limit: int) -> list[RelatedPage]:
+        start = (page - 1) * limit
+        end = start + limit
+        return items[start:end]
+
     def advanced_search(
         self,
         query: str,
@@ -475,13 +481,8 @@ class SearchService:
         # 3. Apply filters post-merge
         filtered = self._apply_filters(combined, filters)
 
-        # 4. Final top_k
-        limited = filtered[:top_k]
-
-        # 5. Pagination: slicing setelah seluruh pipeline selesai
-        start = (page - 1) * limit
-        end = start + limit
-        paginated = limited[start:end]
+        # 4. Pagination window: `limit` adalah ukuran halaman API.
+        paginated = self._paginate_results(filtered, page=page, limit=limit)
 
         return AdvancedSearchResponse(query=query, total=len(paginated), results=paginated)
 
