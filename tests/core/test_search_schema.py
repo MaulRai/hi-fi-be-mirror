@@ -50,7 +50,7 @@ class TestSearchSchema:
             assert payload.has_tautan is value
 
     def test_advanced_search_request_jenjang_valid(self):
-        for value in ("S1", "S2", "S3"):
+        for value in ("S1", "S2", "S3", "sarjana", "magister", "doktor"):
             payload = AdvancedSearchRequest(query="fasilkom", jenjang=value)
             assert payload.jenjang == value
 
@@ -103,18 +103,17 @@ class TestSearchSchema:
         with pytest.raises(ValidationError):
             AdvancedSearchRequest(query="fasilkom", min_score=1.1)
 
-    def test_advanced_search_request_labels_empty_list(self):
-        """labels tidak boleh list kosong – harus None atau berisi elemen"""
-        with pytest.raises(ValidationError):
-            AdvancedSearchRequest(query="fasilkom", labels=[])
+    def test_advanced_search_request_labels_empty_list_becomes_none(self):
+        payload = AdvancedSearchRequest(query="fasilkom", labels=[])
+        assert payload.labels is None
 
     def test_advanced_search_request_jenjang_invalid(self):
         with pytest.raises(ValidationError):
             AdvancedSearchRequest(query="fasilkom", jenjang="S4")
 
-    def test_advanced_search_request_source_empty_string(self):
-        with pytest.raises(ValidationError):
-            AdvancedSearchRequest(query="fasilkom", source="")
+    def test_advanced_search_request_source_empty_string_becomes_none(self):
+        payload = AdvancedSearchRequest(query="fasilkom", source="")
+        assert payload.source is None
 
     def test_related_page_valid(self):
         page = RelatedPage(

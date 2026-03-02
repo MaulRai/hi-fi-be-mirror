@@ -102,7 +102,7 @@ class TestSearchRouterNewFields:
         assert response.status_code == 200
         assert fake.last_call["labels"] is None
 
-    def test_labels_empty_list_rejected(self):
+    def test_labels_empty_list_becomes_none(self):
         fake = FakeSearchService()
         client = _make_client(fake)
 
@@ -111,7 +111,8 @@ class TestSearchRouterNewFields:
             json={"query": "beasiswa", "labels": []},
         )
 
-        assert response.status_code == 422
+        assert response.status_code == 200
+        assert fake.last_call["labels"] is None
 
     def test_matched_by_vector_forwarded(self):
         fake = FakeSearchService()
@@ -285,7 +286,7 @@ class TestSearchRouterNewFields:
         fake = FakeSearchService()
         client = _make_client(fake)
 
-        for jenjang in ("S1", "S2", "S3"):
+        for jenjang in ("S1", "S2", "S3", "sarjana", "magister", "doktor"):
             response = client.post(
                 "/search/advanced",
                 json={"query": "beasiswa", "jenjang": jenjang},
@@ -325,7 +326,7 @@ class TestSearchRouterNewFields:
         assert response.status_code == 200
         assert fake.last_call["source"] == "cs.ui.ac.id"
 
-    def test_source_empty_string_rejected(self):
+    def test_source_empty_string_becomes_none(self):
         fake = FakeSearchService()
         client = _make_client(fake)
 
@@ -334,7 +335,8 @@ class TestSearchRouterNewFields:
             json={"query": "beasiswa", "source": ""},
         )
 
-        assert response.status_code == 422
+        assert response.status_code == 200
+        assert fake.last_call["source"] is None
 
     def test_source_omitted_defaults_to_none(self):
         fake = FakeSearchService()

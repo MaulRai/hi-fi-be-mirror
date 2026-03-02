@@ -81,6 +81,35 @@ def _node(
         matched_by=matched_by,
     )
 
+
+def _make_nodes(specs: list[dict] | None) -> list[RetrievedNode]:
+    if not specs:
+        return []
+    return [_node(**spec) for spec in specs]
+
+
+def _run_search(
+    monkeypatch,
+    *,
+    query: str = "x",
+    top_k: int = 5,
+    include_without_tautan: bool = False,
+    vector_specs: list[dict] | None = None,
+    keyword_specs: list[dict] | None = None,
+    **filters,
+):
+    service, _ = _make_service(
+        monkeypatch,
+        vector_results=_make_nodes(vector_specs),
+        keyword_results=_make_nodes(keyword_specs),
+    )
+    return service.advanced_search(
+        query,
+        top_k=top_k,
+        include_without_tautan=include_without_tautan,
+        **filters,
+    )
+
 class TestSearchService:
     def test_load_json_context_non_dict_and_exceptions(self, monkeypatch):
         class DummyPath:
@@ -530,18 +559,64 @@ class TestSearchService:
         assert first is second
         assert search_module.SearchService.call_count == 1
 
+    def test_normalize_filter_values_handles_empty_and_source_url(self):
+        normalized = search_module.SearchService._normalize_filter_values(
+            labels=[" Beasiswa ", "", "   ", "Akademik"],
+            matched_by=" Keyword+Vector ",
+            min_score=0.7,
+            has_tautan=True,
+            jenjang=" S1 ",
+            source="https://CS.UI.AC.ID/path",
+        )
+
+        assert normalized["labels"] == ["Beasiswa", "Akademik"]
+        assert normalized["matched_by"] == "hybrid"
+        assert normalized["min_score"] == 0.7
+        assert normalized["has_tautan"] is True
+        assert normalized["jenjang"] == "s1"
+        assert normalized["source"] == "cs.ui.ac.id"
+
+    def test_parse_filters_maps_jenjang_label_variants(self):
+        filters = search_module.SearchService._parse_filters(
+            labels=["S1", "Akademik"],
+            matched_by="vector",
+            min_score=0.5,
+            has_tautan=None,
+            jenjang="sarjana",
+            source="cs.ui.ac.id",
+        )
+
+        assert filters.labels == {"S1", "Akademik"}
+        assert filters.matched_by == "vector"
+        assert filters.min_score == 0.5
+        assert filters.has_tautan is None
+        assert filters.jenjang_labels == {"S1", "Sarjana"}
+        assert filters.source_host == "cs.ui.ac.id"
+
 class TestAdvancedSearchFilters:
     """Memastikan advanced_search menerapkan semua filter MVP dengan benar."""
 
     def test_filter_labels_single_match(self, monkeypatch):
-        service, _ = _make_service(
+        response = _run_search(
             monkeypatch,
-            vector_results=[
-                _node(title="Beasiswa A", tautan="https://a", labels=["Beasiswa"], score=0.9),
-                _node(title="Berita B",   tautan="https://b", labels=["Berita"],   score=0.8),
+            query="info",
+            top_k=5,
+            labels=["Beasiswa"],
+            vector_specs=[
+                {
+                    "title": "Beasiswa A",
+                    "tautan": "https://a",
+                    "labels": ["Beasiswa"],
+                    "score": 0.9,
+                },
+                {
+                    "title": "Berita B",
+                    "tautan": "https://b",
+                    "labels": ["Berita"],
+                    "score": 0.8,
+                },
             ],
         )
-        response = service.advanced_search("info", top_k=5, labels=["Beasiswa"])
         tautans = [r.tautan for r in response.results]
         assert "https://a" in tautans
         assert "https://b" not in tautans
@@ -573,16 +648,17 @@ class TestAdvancedSearchFilters:
         assert response.results == []
 
     def test_filter_matched_by_vector_only(self, monkeypatch):
-        service, _ = _make_service(
+        response = _run_search(
             monkeypatch,
-            vector_results=[
-                _node(tautan="https://vec", matched_by="vector", score=0.9),
+            top_k=5,
+            matched_by="vector",
+            vector_specs=[
+                {"tautan": "https://vec", "matched_by": "vector", "score": 0.9},
             ],
-            keyword_results=[
-                _node(tautan="https://kw", matched_by="keyword", score=0.8),
+            keyword_specs=[
+                {"tautan": "https://kw", "matched_by": "keyword", "score": 0.8},
             ],
         )
-        response = service.advanced_search("x", top_k=5, matched_by="vector")
         tautans = [r.tautan for r in response.results]
         assert "https://vec" in tautans
         assert "https://kw" not in tautans
@@ -630,14 +706,15 @@ class TestAdvancedSearchFilters:
         assert response.total == 0
 
     def test_filter_min_score_basic(self, monkeypatch):
-        service, _ = _make_service(
+        response = _run_search(
             monkeypatch,
-            vector_results=[
-                _node(tautan="https://high", score=0.9),
-                _node(tautan="https://low",  score=0.4),
+            top_k=5,
+            min_score=0.7,
+            vector_specs=[
+                {"tautan": "https://high", "score": 0.9},
+                {"tautan": "https://low", "score": 0.4},
             ],
         )
-        response = service.advanced_search("x", top_k=5, min_score=0.7)
         tautans = [r.tautan for r in response.results]
         assert "https://high" in tautans
         assert "https://low" not in tautans
@@ -758,14 +835,15 @@ class TestAdvancedSearchFilters:
         assert response.total == 0
 
     def test_filter_source_match(self, monkeypatch):
-        service, _ = _make_service(
+        response = _run_search(
             monkeypatch,
-            vector_results=[
-                _node(tautan="https://cs.ui.ac.id/info", score=0.9),
-                _node(tautan="https://other.com/info",   score=0.8),
+            top_k=5,
+            source="cs.ui.ac.id",
+            vector_specs=[
+                {"tautan": "https://cs.ui.ac.id/info", "score": 0.9},
+                {"tautan": "https://other.com/info", "score": 0.8},
             ],
         )
-        response = service.advanced_search("x", top_k=5, source="cs.ui.ac.id")
         tautans = [r.tautan for r in response.results]
         assert "https://cs.ui.ac.id/info" in tautans
         assert "https://other.com/info" not in tautans

@@ -2,6 +2,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+MatchedByFilter = Literal["vector", "keyword", "hybrid"]
+JenjangFilter = Literal["S1", "S2", "S3", "sarjana", "magister", "doktor"]
+
 
 class AdvancedSearchRequest(BaseModel):
     query: str = Field(..., min_length=2)
@@ -9,18 +12,27 @@ class AdvancedSearchRequest(BaseModel):
     include_without_tautan: bool = False
 
     labels: list[str] | None = Field(default=None)
-    matched_by: Literal["vector", "keyword", "hybrid"] | None = None
+    matched_by: MatchedByFilter | None = None
     min_score: float | None = Field(default=None, ge=0.0, le=1.0)
     has_tautan: bool | None = None
-    jenjang: Literal["S1", "S2", "S3"] | None = None
-    source: str | None = Field(default=None, min_length=1)
+    jenjang: JenjangFilter | None = None
+    source: str | None = None
 
     @field_validator("labels")
     @classmethod
-    def labels_not_empty(cls, v: list[str] | None) -> list[str] | None:
-        if v is not None and len(v) == 0:
-            raise ValueError("labels tidak boleh list kosong; gunakan None untuk menonaktifkan filter")
-        return v
+    def normalize_labels(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        cleaned = [item.strip() for item in value if isinstance(item, str) and item.strip()]
+        return cleaned or None
+
+    @field_validator("source")
+    @classmethod
+    def normalize_source(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
 
 
 class RelatedPage(BaseModel):
