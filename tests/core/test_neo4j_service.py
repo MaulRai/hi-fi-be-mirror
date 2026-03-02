@@ -25,18 +25,7 @@ def _make_service(rows=None):
 
 class TestNeo4jService:
     def test_vector_search_queries_all_indexes(self):
-        connection = MagicMock()
-        connection.run_query.return_value = [
-            {
-                "title": "Judul",
-                "tautan": "https://example.com",
-                "snippet": "contoh",
-                "labels": ["Berita"],
-                "score": 0.88,
-            }
-        ]
-
-        service = Neo4jService(connection)
+        service, connection = _make_service()
         results = service.vector_search([0.1, 0.2], top_k_per_index=2)
 
         assert len(results) == len(VECTOR_INDEXES)
@@ -49,18 +38,17 @@ class TestNeo4jService:
         assert first_call_kwargs["embedding"] == [0.1, 0.2]
 
     def test_keyword_search_maps_rows(self):
-        connection = MagicMock()
-        connection.run_query.return_value = [
-            {
-                "title": "Layanan",
-                "tautan": "",
-                "snippet": "layanan mahasiswa",
-                "labels": ["LayananMahasiswaItem"],
-                "score": 0.35,
-            }
-        ]
-
-        service = Neo4jService(connection)
+        service, connection = _make_service(
+            rows=[
+                {
+                    "title": "Layanan",
+                    "tautan": "",
+                    "snippet": "layanan mahasiswa",
+                    "labels": ["LayananMahasiswaItem"],
+                    "score": 0.35,
+                }
+            ]
+        )
         results = service.keyword_search("layanan", limit=7)
 
         assert len(results) == 1
@@ -276,11 +264,11 @@ class TestNeo4jServiceKeywordSearchFilters:
 
     def test_keyword_search_passes_jenjang(self):
         service, connection = _make_service()
-        service.keyword_search("beasiswa", limit=10, jenjang="D3")
+        service.keyword_search("beasiswa", limit=10, jenjang="S1")
 
         params = connection.run_query.call_args.args[1]
         assert "jenjang" in params
-        assert params["jenjang"] == "D3"
+        assert params["jenjang"] == "S1"
 
     def test_keyword_search_jenjang_none_not_applied(self):
         service, connection = _make_service()
