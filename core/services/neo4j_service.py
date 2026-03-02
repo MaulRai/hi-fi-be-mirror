@@ -38,7 +38,14 @@ class Neo4jService:
         self.connection = connection
 
     def vector_search(
-        self, embedding: list[float], top_k_per_index: int = 3
+        self,
+        embedding: list[float],
+        top_k_per_index: int = 3,
+        # filter opsional (None = tidak diapply)
+        labels: list[str] | None = None,
+        min_score: float | None = None,
+        source: str | None = None,
+        jenjang: str | None = None,
     ) -> list[RetrievedNode]:
         query = """
         CALL db.index.vector.queryNodes($index_name, $top_k, $embedding)
@@ -59,6 +66,10 @@ class Neo4jService:
                     "index_name": index_name,
                     "top_k": top_k_per_index,
                     "embedding": embedding,
+                    "labels": labels,
+                    "min_score": min_score,
+                    "source": source,
+                    "jenjang": jenjang,
                 },
             )
             for row in rows:
@@ -75,7 +86,16 @@ class Neo4jService:
 
         return nodes
 
-    def keyword_search(self, query_text: str, limit: int = 20) -> list[RetrievedNode]:
+    def keyword_search(
+        self,
+        query_text: str,
+        limit: int = 20,
+        # filter opsional
+        labels: list[str] | None = None,
+        min_score: float | None = None,
+        source: str | None = None,
+        jenjang: str | None = None,
+    ) -> list[RetrievedNode]:
         query = """
         MATCH (n)
         WHERE n.text_content IS NOT NULL
@@ -90,7 +110,15 @@ class Neo4jService:
         """
 
         rows = self.connection.run_query(
-            query, {"query_text": query_text, "limit": limit}
+            query,
+            {
+                "query_text": query_text,
+                "limit": limit,
+                "labels": labels,
+                "min_score": min_score,
+                "source": source,
+                "jenjang": jenjang,
+            },
         )
         return [
             RetrievedNode(

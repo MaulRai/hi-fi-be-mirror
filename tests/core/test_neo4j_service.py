@@ -56,7 +56,12 @@ class TestNeo4jService:
         assert results[0].matched_by == "keyword"
         connection.run_query.assert_called_once()
         params = connection.run_query.call_args.args[1]
-        assert params == {"query_text": "layanan", "limit": 7}
+        assert params["query_text"] == "layanan"
+        assert params["limit"] == 7
+        assert not params.get("labels")
+        assert params.get("min_score") is None
+        assert not params.get("source")
+        assert not params.get("jenjang")
 
 class TestNeo4jServiceVectorSearchFilters:
     """Verifikasi bahwa filter baru diteruskan dengan benar ke connection.run_query."""
