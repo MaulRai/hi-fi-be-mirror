@@ -1,0 +1,8 @@
+{
+  "ilmu komputer": ["ik", "ilkom", "computer science"],
+  "teknologi informasi": ["ti", "it", "information technology"],
+  "sistem informasi": ["si", "sisfor", "information systems"],
+  "kecerdasan artifisial": ["ka", "ai", "artificial intelligence"],
+  "kelas internasional": ["ik kki", "ilmu komputer kki", "kki", "ki", "international class"],
+  "mahasiswa baru": ["penerimaan", "pendaftaran", "simak ui", "snmptn", "sbmptn", "snbp", "snbt", "syarat masuk", "jalur masuk", "daya tampung"]
+}

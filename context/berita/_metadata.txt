@@ -1,0 +1,63 @@
+==================================================
+📁 Analyzing File: context\berita\kecerdasan-artifisial.json
+==================================================
+Hierarki Struktur:
+├── berita : <dict>
+  ├── tanggal : <str> = "12"
+  ├── bulan : <str> = "FEB"
+  ├── author : <str> = "HUMAS FASILKOM"
+  ├── kategori : <str> = "CAMPUS NEWS"
+  ├── judul : <str> = "Berbincang Bersama M..."
+  ├── paragraf_konten : <list>
+    └── [List containing 6 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Fakultas Ilmu Komput..."
+
+==================================================
+📁 Analyzing File: context\berita\labmino.json
+==================================================
+Hierarki Struktur:
+├── berita : <dict>
+  ├── tanggal : <str> = "20"
+  ├── bulan : <str> = "FEB"
+  ├── author : <str> = "HUMAS FASILKOM"
+  ├── kategori : <str> = "ACHIEVEMENT NEWS, CA..."
+  ├── judul : <str> = "Berkat Inovasi Kacam..."
+  ├── paragraf_konten : <list>
+    └── [List containing 22 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Empat mahasiswa Faku..."
+
+==================================================
+📁 Analyzing File: context\berita\open-house.json
+==================================================
+Hierarki Struktur:
+├── berita : <dict>
+  ├── tanggal : <str> = "01"
+  ├── bulan : <str> = "DES"
+  ├── author : <str> = "HUMAS FASILKOM"
+  ├── kategori : <str> = "CAMPUS NEWS"
+  ├── judul : <str> = "Open House Fasilkom ..."
+  ├── gambar : <list>
+    └── [List containing 3 items]
+        Sample item structure (Index 0):
+        ├── <str> = "https://cs.ui.ac.id/..."
+  ├── paragraf_konten : <list>
+    └── [List containing 8 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Badan Eksekutif Maha..."
+
+==================================================
+📁 Analyzing File: context\berita\wisuda.json
+==================================================
+Hierarki Struktur:
+├── berita : <dict>
+  ├── tanggal : <str> = "19"
+  ├── bulan : <str> = "FEB"
+  ├── author : <str> = "HUMAS FASILKOM"
+  ├── kategori : <str> = "CAMPUS NEWS"
+  ├── judul : <str> = "Wisuda Fasilkom UI 2..."
+  ├── paragraf_konten : <list>
+    └── [List containing 8 items]
+        Sample item structure (Index 0):
+        ├── <str> = "Fakultas Ilmu Komput..."

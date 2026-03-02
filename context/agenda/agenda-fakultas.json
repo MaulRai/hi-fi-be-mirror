@@ -1,0 +1,247 @@
+{   
+    "agenda_fakultas": [
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-alivia-yulfitri-rabu-11-februari-2026-13-30-15-30-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-66-700x450.jpg",
+            "tanggal": "11",
+            "bulan": "FEB",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Alivia Yulfitri",
+            "waktu": "1:30 pm - 3:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdr-nurcholis-ramlan-rabu-11-februari-2026-10-00-12-00-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-65-700x450.jpg",
+            "tanggal": "11",
+            "bulan": "FEB",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdr. Nurcholis Ramlan",
+            "waktu": "10:00 am - 12:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-ave-adriana-pinem-senin-9-februari-2026-10-00-12-00-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-61.AAP_-700x450.jpg",
+            "tanggal": "09",
+            "bulan": "FEB",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Ave Adriana Pinem",
+            "waktu": "10:00 am - 12:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/open-house-virtual-program-studi-kecerdasan-artifisial/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/02/Featured-image-web-CS-fasilkom-55.AI-ok-700x450.jpg",
+            "tanggal": "07",
+            "bulan": "FEB",
+            "judul_event": "Open House Virtual Program Studi Kecerdasan Artifisial",
+            "waktu": "10:00 am - 12:30 pm",
+            "lokasi": "Virtual via Zoom"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/dilan-eps-41/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/01/Featured-image-web-CS-fasilkom-49.dilan-41-700x450.jpg",
+            "tanggal": "06",
+            "bulan": "FEB",
+            "judul_event": "Dilan Eps. 41",
+            "waktu": "1:30 pm - 3:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-fatimah-azzahro-jumat-30-januari-2026-13-30-15-30-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/01/Featured-image-web-CS-fasilkom-51.Fatimah-700x450.jpg",
+            "tanggal": "30",
+            "bulan": "JAN",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Fatimah Azzahro",
+            "waktu": "1:30 pm - 4:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/roadshow-sosialisasi-pendanaan-dirbt-ui-tahun-2026/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/01/Featured-image-web-CS-fasilkom-43.seminar-1-700x450.jpg",
+            "tanggal": "29",
+            "bulan": "JAN",
+            "judul_event": "Roadshow Sosialisasi Pendanaan DIRBT UI Tahun 2026",
+            "waktu": "9:00 am - 12:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/seminar-reboan-2026-episode-1/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/01/Featured-image-web-CS-fasilkom-42.-reboan-700x450.jpg",
+            "tanggal": "28",
+            "bulan": "JAN",
+            "judul_event": "Seminar Reboan 2026 Episode 1",
+            "waktu": "10:00 am - 12:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-nurul-chamidah-kamis-8-januari-2026-10-00-12-00-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/01/Featured-image-web-CS-fasilkom-40-700x450.jpg",
+            "tanggal": "08",
+            "bulan": "JAN",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Nurul Chamidah",
+            "waktu": "10:00 am - 12:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-nur-indrawati-senin-5-januari-2026-10-00-12-00-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2026/01/featured-Promdok--700x450.jpg",
+            "tanggal": "05",
+            "bulan": "JAN",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Nur Indrawati",
+            "waktu": "10:00 am - 12:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-sandfreni-senin-22-desember-2025-10-00-12-00-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/12/Featured-Sandfreni-700x450.jpg",
+            "tanggal": "22",
+            "bulan": "DES",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Sandfreni",
+            "waktu": "10:00 am - 12:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdr-hilmy-aliy-andra-putra-jumat-19-desember-2025-08-30-10-30-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/12/Featured-Hilmy-700x450.jpg",
+            "tanggal": "19",
+            "bulan": "DES",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdr. Hilmy Aliy Andra Putra",
+            "waktu": "8:30 am - 10:30 am",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-novi-sofia-fitriasari-kamis-18-desember-2025-13-30-15-30-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/12/Featured-Novi-700x450.jpg",
+            "tanggal": "18",
+            "bulan": "DES",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Novi Sofia Fitriasari",
+            "waktu": "1:30 pm - 3:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdr-eko-yon-handri-kamis-18-desember-2025-10-00-12-30-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/12/Eko-Yon-Featured-700x450.jpg",
+            "tanggal": "18",
+            "bulan": "DES",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdr. Eko Yon Handri",
+            "waktu": "10:00 am - 12:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-yekti-wirani-senin-15-desember-2025-10-00-12-30-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/12/Featured-image-web-CS-fasilkom-35-700x450.jpg",
+            "tanggal": "15",
+            "bulan": "DES",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Yekti Wirani",
+            "waktu": "10:00 am - 12:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/seminar-research-computing-and-ai-infrastructure-thursday-4-december-2025/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/11/Featured-4-des-2025-700x450.jpg",
+            "tanggal": "04",
+            "bulan": "DES",
+            "judul_event": "Seminar: Research Computing and AI Infrastructure",
+            "waktu": "1:00 pm - 3:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/online-session-tips-and-tricks-in-academic-writing-friday-28-november-2025/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/11/Featured-agenda-28-nov-700x450.jpg",
+            "tanggal": "28",
+            "bulan": "NOV",
+            "judul_event": "Online Session: Tips and Tricks in Academic Writing",
+            "waktu": "7:00 pm - 9:00 pm",
+            "lokasi": "Online / Virtual"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/seminar-byzantine-agreement-with-predictions-rabu-26-november-2025/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/11/Featured-seminar-26-700x450.jpg",
+            "tanggal": "26",
+            "bulan": "NOV",
+            "judul_event": "Seminar: Byzantine Agreement with Predictions",
+            "waktu": "1:00 pm - 3:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdr-alex-ferdinansyah-senin-17-november-2025-10-00-12-00-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/11/Featured-image-web-CS-fasilkom-23.rev-2-700x450.jpg",
+            "tanggal": "17",
+            "bulan": "NOV",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdr. Alex Ferdinansyah",
+            "waktu": "10:00 am - 12:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/collabtech-2025/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/03/collabtech-web-700x450.jpg",
+            "tanggal": "04",
+            "bulan": "NOV",
+            "judul_event": "Collabtech 2025",
+            "waktu": "8:00 am - 5:00 pm",
+            "lokasi": "To be announced"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/open-house-webinar-penerimaan-mahasiswa-baru-pascasarjana-fasilkom-ui-3/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/09/Featured-OH-Pasca.-Rev-2-700x450.jpg",
+            "tanggal": "26",
+            "bulan": "SEP",
+            "judul_event": "Open House Webinar: Penerimaan Mahasiswa Baru Pascasarjana Fasilkom UI",
+            "waktu": "8:00 am - 12:00 pm",
+            "lokasi": "Virtual via Zoom"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/acm-sigcomm-2025/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/09/Featured-SIGCOM-2025-700x450.jpg",
+            "tanggal": "11",
+            "bulan": "SEP",
+            "judul_event": "ACM SIGCOMM 2025",
+            "waktu": "10:00 am - 3:00 pm",
+            "lokasi": "Tokopedia UI – AI Center of Excellence"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/workshop-cyber-security-for-beginner/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/08/Featured-CSL-700x450.jpg",
+            "tanggal": "30",
+            "bulan": "AGU",
+            "judul_event": "Workshop Cyber Security for Beginner",
+            "waktu": "8:00 am - 5:00 pm",
+            "lokasi": "Kampus Fasilkom UI Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-mira-suryani-kamis-7-agustus-2025-10-00-12-30-wib-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/08/Featured-Mira-700x450.jpg",
+            "tanggal": "07",
+            "bulan": "AGU",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Mira Suryani",
+            "waktu": "10:00 am - 1:00 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdr-muhaemin-rabu-6-agustus-2025-13-00-15-00-wib-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/08/Featured-Muhaemin-700x450.jpg",
+            "tanggal": "06",
+            "bulan": "AGU",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdr. Muhaemin",
+            "waktu": "1:00 pm - 3:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/promosi-doktor-ilmu-komputer-sdri-yova-ruldeviyani-rabu-6-agustus-2025-09-00-11-00-wib/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/08/Featured-Yova-700x450.jpg",
+            "tanggal": "06",
+            "bulan": "AGU",
+            "judul_event": "Promosi Doktor Ilmu Komputer Sdri. Yova Ruldeviyani",
+            "waktu": "9:00 am - 11:30 pm",
+            "lokasi": "Conference Room, 4th Floor (A.409), Gedung Baru, Faculty of Computer Science, Universitas Indonesia, Depok"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/guest-lecture-assoc-prof-azwirman-gusrialdi-jumat-18-juli-2025/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/07/GL-1.web-11.30-700x450.jpg",
+            "tanggal": "18",
+            "bulan": "JUL",
+            "judul_event": "Guest Lecture: Assoc. Prof. Azwirman Gusrialdi",
+            "waktu": "9:30 am - 11:30 am",
+            "lokasi": "Kampus Fasilkom UI Depok"
+        }
+    ]
+}

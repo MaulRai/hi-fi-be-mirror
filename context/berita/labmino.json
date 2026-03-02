@@ -1,0 +1,35 @@
+{ 
+  "tautan": "https://cs.ui.ac.id/berita/berkat-inovasi-kacamata-ai-mahasiswa-fasilkom-ui-terpilih-jadi-global-ambassador-samsung/",
+  "berita": {
+    "tanggal": "20",
+    "bulan": "FEB",
+    "author": "HUMAS FASILKOM",
+    "kategori": "ACHIEVEMENT NEWS, CAMPUS NEWS",
+    "judul": "Berkat Inovasi Kacamata AI, Mahasiswa Fasilkom UI Terpilih Jadi Global Ambassador Samsung",
+    "paragraf_konten": [
+      "Empat mahasiswa Fakultas Ilmu Komputer Universitas Indonesia (Fasilkom UI) mencatatkan prestasi di panggung inovasi global. Dengan bimbingan Vektor Dewanto, ST, MEng, PhD, tim Labmino yang terdiri dari Anthony Edbert Feriyanto, Kaindra Rizq Sachio, Muhammed Fazil Tirtana, dan Ariq Maulana Malki Ibrahim diakui sebagai Global Ambassador di ajang Samsung Solve for Tomorrow Global, berkat inovasi kacamata pintar berbasis kecerdasan buatan (AI) bernama RunSight.",
+      "Pengakuan ini menempatkan RunSight sebagai salah satu solusi terpilih dunia pada kategori Sport & Tech, sekaligus menjadikan tim ini perwakilan Indonesia pertama yang mencapai posisi Global Ambassador dalam program tersebut. Selain pengakuan global, tim juga memperoleh dukungan pendanaan dan program mentoring eksklusif selama dua tahun penuh dari Samsung.",
+      "Ariq mengaku ini menjadi pembuktian bahwa karya anak bangsa bisa bersaing di panggung dunia. “Rasanya bangga yang luar biasa. Semua proses panjang, riset, dan diskusi tak kenal lelah akhirnya terbayar,” ujar Ariq.",
+      "RunSight lahir dari observasi langsung tim terhadap tantangan yang dihadapi penyandang gangguan penglihatan, khususnya saat berlari. Anthony menjelaskan bahwa ide ini berangkat dari dua temuan di lapangan yang saling menguatkan. Timnya melihat penyandang disabilitas visual ingin tetap aktif berlari, tapi selalu terhenti karena ketidakpastian, takut keluar lintasan atau menabrak orang.",
+      "“Mereka akhirnya harus menunggu guide runner. Di sisi lain, alat bantu yang ada seperti tongkat atau GPS tidak cukup aman untuk lari,” jelas Anthony.",
+      "Menurutnya, masalah utama bukan pada kemauan berolahraga, melainkan pada risiko dan rasa tidak aman. Di sinilah teknologi berperan. Anthony mengatakan, computer vision dan edge AI memungkinkan sistem membaca garis lintasan dan hambatan secara real time, lalu memberi arahan yang konsisten. “Itu yang mendorong lahirnya RunSight,” ujarnya.",
+      "Sebagai mahasiswa Fasilkom UI, tim ini merasakan langsung relevansi kurikulum dengan pengembangan produk. Kaindra Rizq Sachio menyoroti peran krusial mata kuliah Computer Vision untuk pengembangan inovasi ini.",
+      "“RunSight menggunakan tiga model AI berbasis citra, yakni object detection, semantic segmentation, dan depth estimation. Mata kuliah Computer Vision memberi fondasi konsep dan metode untuk mengembangkan model-model ini secara end-to-end,” kata Kaindra.",
+      "Keberhasilan tim juga ditopang pembagian peran yang solid. Fazil menjelaskan struktur kerja internal mereka. Ia sendiri fokus sebagai software engineer untuk aplikasi mobile dan backend.",
+      "“Anthony berperan sebagai product engineer yang mengoordinasikan pengembangan produk dan strategi bisnis. Kaindra menangani pengembangan AI, sementara Ariq merancang prototipe hardware dan integrasi IoT RunSight,” tutur Fazil.",
+      "Bukan tanpa kendala, Anthony mengungkapkan tantangan terbesar justru muncul saat membawa inovasi ini ke kondisi di lapangan. Ia menceritakan bahwa tim harus menjaga keseimbangan antara akurasi dan keselamatan.",
+      "“AI harus stabil di kondisi lari dengan pencahayaan berubah, lintasan pudar, dan keramaian. Salah deteksi bisa berbahaya. Jadi kami perlu desain sistem yang safety-first, dengan output yang stabil dan tidak memberi instruksi mendadak,” tutur Anthony.",
+      "Tantangan non-teknis pun tim temui. Ia mengatakan tim harus berani memangkas fitur yang terlihat menarik tapi tidak membantu pengguna, selain mereka harus sambil tetap berkuliah dan menyiapkan presentasi kompetisi dengan waktu terbatas.",
+      "RunSight pun telah diuji langsung pengguna dengan gangguan penglihatan. Dari sesi uji coba tersebut, tim mendapatkan tiga insight utama. Anthony mengatakan penyandang disabilitas visual tidak mencari “bantuan”, tapi kontrol dan rasa aman.",
+      "“Selain itu, arahan berbasis posisi terhadap lintasan jauh lebih berguna dibanding sekadar peringatan objek. Dan yang terpenting, pengalaman harus sangat sederhana, yakni audio cue singkat, konsisten, dan blind-friendly,” ungkap Anthony.",
+      "Anthony menjelaskan, masukan ini membentuk desain akhir RunSight, mulai dari sistem voice guidance hingga kenyamanan perangkat.",
+      "Bagi Fazil, pencapaian yang diraih timnya ini bukan sekadar prestasi. Menurutnya, tim ini membawa nama Indonesia dan Universitas Indonesia sebagai representasi potensi inovator muda.",
+      "“Ini tanggung jawab besar sekaligus motivasi agar inovasi dari Indonesia semakin percaya diri tampil dan diakui secara global,” tutur Fazil.",
+      "Ke depan dengan dukungan pendanaan dan mentoring, fokus tim kini diarahkan pada pematangan produk. Kaindra mengatakan tim ini akan meningkatkan akurasi AI di berbagai kondisi lapangan dan menyesuaikan fitur agar lebih sesuai kebutuhan pasar.",
+      "Untuk mendukung inovasi lainnya di jurusannya, Ariq menilai ekosistem Fasilkom UI yang sudah kuat secara teknis, perlu memperbanyak ruang mentoring dan simulasi kompetisi. Sementara itu, Kaindra menyampaikan pesan sederhana bagi mahasiswa lainnya yang masih ragu melangkah.",
+      "“Mulai aja dulu. Jangan takut gagal. Gagal itu bagian dari perjalanan, dan selalu ada pelajaran untuk jadi lebih baik.”",
+      "Dengan RunSight, mahasiswa Fasilkom UI tak hanya membuktikan keunggulan teknis, tetapi juga menunjukkan bahwa inovasi mampu membawa nama Indonesia bersinar di tingkat global."
+    ]
+  }
+}
+
