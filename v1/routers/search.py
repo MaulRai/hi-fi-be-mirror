@@ -21,4 +21,6 @@ def advanced_search(
         has_tautan=payload.has_tautan,
         jenjang=payload.jenjang,
         source=payload.source,
+        page=payload.page,
+        limit=payload.limit,
     )
