@@ -1043,3 +1043,159 @@ class TestAdvancedSearchFilters:
         response = service.advanced_search("apapun", top_k=5, min_score=0.5)
         assert response.total == 0
         assert response.results == []
+
+class TestAdvancedSearchPagination:
+    """Memastikan pagination diterapkan setelah filtering, bukan sebelumnya."""
+
+    def test_pagination_default_page1_returns_first_window(self, monkeypatch):
+        """page=1, limit=3 → hanya 3 hasil pertama."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(6)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=1, limit=3)
+        assert response.total == 3
+        assert response.results[0].tautan == "https://page0.com"
+        assert response.results[-1].tautan == "https://page2.com"
+
+    def test_pagination_page2_returns_second_window(self, monkeypatch):
+        """page=2, limit=3 → hasil index 3–5."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(6)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=2, limit=3)
+        assert response.total == 3
+        assert response.results[0].tautan == "https://page3.com"
+        assert response.results[-1].tautan == "https://page5.com"
+
+    def test_pagination_last_page_partial_window(self, monkeypatch):
+        """5 kandidat, limit=3 → page 2 hanya dapat 2 hasil."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(5)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=2, limit=3)
+        assert response.total == 2
+        assert response.results[0].tautan == "https://page3.com"
+        assert response.results[-1].tautan == "https://page4.com"
+
+    def test_pagination_page_beyond_data_returns_empty(self, monkeypatch):
+        """page jauh melebihi jumlah data → results kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(3)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=99, limit=10)
+        assert response.total == 0
+        assert response.results == []
+
+    def test_pagination_page1_exact_fit(self, monkeypatch):
+        """Jumlah hasil == limit → page 1 penuh, page 2 kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(3)
+            ],
+        )
+        response_p1 = service.advanced_search("x", top_k=10, page=1, limit=3)
+        assert response_p1.total == 3
+
+        response_p2 = service.advanced_search("x", top_k=10, page=2, limit=3)
+        assert response_p2.total == 0
+        assert response_p2.results == []
+
+    def test_filter_applied_before_pagination(self, monkeypatch):
+        """
+        Filter (min_score) harus dijalankan dulu sebelum pagination.
+        Dari 6 kandidat, hanya 3 yang lolos filter → page=1&limit=2 dapat 2,
+        page=2&limit=2 dapat 1, bukan sisa dari 6 kandidat mentah.
+        """
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://high0.com", score=0.95),
+                _node(tautan="https://low0.com",  score=0.40),  # terbuang
+                _node(tautan="https://high1.com", score=0.88),
+                _node(tautan="https://low1.com",  score=0.30),  # terbuang
+                _node(tautan="https://high2.com", score=0.80),
+                _node(tautan="https://low2.com",  score=0.20),  # terbuang
+            ],
+        )
+        response_p1 = service.advanced_search(
+            "x", top_k=10, min_score=0.75, page=1, limit=2
+        )
+        assert response_p1.total == 2
+        tautans_p1 = [r.tautan for r in response_p1.results]
+        assert "https://low0.com" not in tautans_p1
+        assert "https://low1.com" not in tautans_p1
+
+        response_p2 = service.advanced_search(
+            "x", top_k=10, min_score=0.75, page=2, limit=2
+        )
+        assert response_p2.total == 1
+        assert response_p2.results[0].tautan == "https://high2.com"
+
+    def test_labels_filter_then_paginate(self, monkeypatch):
+        """Labels filter diterapkan dulu, baru dipaginasi."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["Beasiswa"], score=0.9),
+                _node(tautan="https://b", labels=["Berita"],   score=0.85),  # terbuang
+                _node(tautan="https://c", labels=["Beasiswa"], score=0.8),
+                _node(tautan="https://d", labels=["Berita"],   score=0.75),  # terbuang
+                _node(tautan="https://e", labels=["Beasiswa"], score=0.7),
+            ],
+        )
+        response_p1 = service.advanced_search(
+            "x", top_k=10, labels=["Beasiswa"], page=1, limit=2
+        )
+        assert response_p1.total == 2
+        tautans = [r.tautan for r in response_p1.results]
+        assert "https://b" not in tautans
+        assert "https://d" not in tautans
+
+        response_p2 = service.advanced_search(
+            "x", top_k=10, labels=["Beasiswa"], page=2, limit=2
+        )
+        assert response_p2.total == 1
+        assert response_p2.results[0].tautan == "https://e"
+
+    def test_pagination_single_result_page1(self, monkeypatch):
+        """Hanya 1 kandidat → page=1&limit=10 dapat 1, page=2 kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[_node(tautan="https://single.com", score=0.9)],
+        )
+        response = service.advanced_search("x", top_k=10, page=1, limit=10)
+        assert response.total == 1
+
+        response_p2 = service.advanced_search("x", top_k=10, page=2, limit=10)
+        assert response_p2.total == 0
+
+    def test_pagination_with_empty_results_after_filter(self, monkeypatch):
+        """Filter membuang semua kandidat → semua page mengembalikan kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[_node(tautan="https://a", score=0.3)],
+        )
+        for page in (1, 2, 3):
+            response = service.advanced_search(
+                "x", top_k=10, min_score=0.9, page=page, limit=5
+            )
+            assert response.total == 0
+            assert response.results == []
