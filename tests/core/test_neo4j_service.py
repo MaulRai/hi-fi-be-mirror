@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 from unittest.mock import MagicMock
 
 from core.services.neo4j_service import FULLTEXT_INDEX_NAME, Neo4jService, VECTOR_INDEXES

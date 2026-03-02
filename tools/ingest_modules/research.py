@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 from .common import safe_join, pick_tautan
 
 

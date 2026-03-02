@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 from dataclasses import dataclass
 from typing import Any
 
@@ -40,7 +42,8 @@ class Neo4jService:
     def __init__(self, connection: Neo4jConnection) -> None:
         self.connection = connection
 
-    def vector_search(self, embedding: list[float], top_k_per_index: int = 3) -> list[RetrievedNode]:
+    def vector_search(self, embedding: list[float], 
+                      top_k_per_index: int = 3) -> list[RetrievedNode]:
         query = """
         CALL db.index.vector.queryNodes($index_name, $top_k, $embedding)
         YIELD node, score

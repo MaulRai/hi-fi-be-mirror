@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 import json
 import os
 from langchain_community.graphs import Neo4jGraph

@@ -15,7 +15,7 @@ class Neo4jConnection:
         database = os.getenv("NEO4J_DATABASE", "8318ff14")
 
         if not uri or not username or not password:
-            raise ValueError("NEO4J_URI, NEO4J_USERNAME, dan NEO4J_PASSWORD wajib diisi")
+            raise ValueError("NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD wajib diisi")
 
         self._database = database
         self._driver = GraphDatabase.driver(uri, auth=(username, password))
@@ -24,7 +24,8 @@ class Neo4jConnection:
     def database(self) -> str:
         return self._database
 
-    def run_query(self, query: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    def run_query(self, query: str, params: dict[str, Any] |
+                   None = None) -> list[dict[str, Any]]:
         with self._driver.session(database=self._database) as session:
             result = session.run(query, params or {})
             return [record.data() for record in result]

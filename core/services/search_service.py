@@ -16,7 +16,8 @@ class SearchService:
     _JENJANG_ORDER = ["sarjana", "magister", "doktor"]
 
     def __init__(self) -> None:
-        self._embedding_model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+        self._embedding_model_name = os.getenv("EMBEDDING_MODEL", 
+                                               "all-MiniLM-L6-v2")
         self._embeddings: HuggingFaceEmbeddings | None = None
         self.neo4j_service = Neo4jService(get_neo4j_connection())
         self._reserved_data = self._load_json_context("reserved.json")
@@ -24,7 +25,9 @@ class SearchService:
 
     def _get_embeddings(self) -> HuggingFaceEmbeddings:
         if self._embeddings is None:
-            self._embeddings = HuggingFaceEmbeddings(model_name=self._embedding_model_name)
+            self._embeddings = HuggingFaceEmbeddings(
+                model_name=self._embedding_model_name
+            )
         return self._embeddings
 
     @staticmethod
@@ -46,7 +49,10 @@ class SearchService:
         return " ".join(normalized.split())
 
     @classmethod
-    def _contains_phrase_or_typo(cls, query_norm: str, phrase_norm: str, threshold: float = 0.86) -> bool:
+    def _contains_phrase_or_typo(
+        cls, query_norm: str, 
+        phrase_norm: str, 
+        threshold: float = 0.86) -> bool:
         if not phrase_norm:
             return False
 
@@ -103,14 +109,18 @@ class SearchService:
                     continue
                 aliases = self._get_aliases_for_major(major)
                 aliases_norm = [self._normalize_text(alias) for alias in aliases]
-                if any(self._contains_phrase_or_typo(query_norm, alias_norm) for alias_norm in aliases_norm):
+                if any(self._contains_phrase_or_typo(query_norm, alias_norm) 
+                       for alias_norm in aliases_norm):
                     matched_majors.append(major)
                     majors_seen.add(major)
 
         results: list[RelatedPage] = []
         used_urls: set[str] = set()
 
-        def push_result(jenjang_key: str, major_key: str, url: str, score: float) -> None:
+        def push_result(jenjang_key: str, 
+                        major_key: str, 
+                        url: str, 
+                        score: float) -> None:
             if not url or url in used_urls:
                 return
             used_urls.add(url)
@@ -193,7 +203,8 @@ class SearchService:
         seen: set[str] = set()
 
         def key_of(page: RelatedPage) -> str:
-            return (page.tautan or "").strip() or f"{page.title.lower()}|{'|'.join(page.labels)}"
+            return (page.tautan or "").strip() \
+                or f"{page.title.lower()}|{'|'.join(page.labels)}"
 
         for page in reserved:
             key = key_of(page)
@@ -222,7 +233,9 @@ class SearchService:
             return compact
         return f"{compact[:max_len].rstrip()}..."
 
-    def _merge_candidates(self, candidates: list[RetrievedNode], include_without_tautan: bool) -> list[RelatedPage]:
+    def _merge_candidates(self, 
+                          candidates: list[RetrievedNode], 
+                          include_without_tautan: bool) -> list[RelatedPage]:
         by_key: dict[str, dict] = defaultdict(lambda: {
             "title": "",
             "tautan": "",
@@ -233,7 +246,8 @@ class SearchService:
         })
 
         for item in candidates:
-            key = item.tautan.strip() or f"{item.title.lower()}|{'|'.join(item.labels)}"
+            key = item.tautan.strip() or \
+                f"{item.title.lower()}|{'|'.join(item.labels)}"
             if not include_without_tautan and not item.tautan:
                 continue
 
@@ -242,7 +256,8 @@ class SearchService:
             row["tautan"] = row["tautan"] or item.tautan
             row["score"] = max(row["score"], item.score)
             row["labels"].update(item.labels)
-            row["snippet"] = row["snippet"] or self._normalize_snippet(item.snippet)
+            row["snippet"] = row["snippet"] or \
+                self._normalize_snippet(item.snippet)
             row["matched_by"].add(item.matched_by)
 
         pages = [
@@ -260,7 +275,11 @@ class SearchService:
         pages.sort(key=lambda item: item.score, reverse=True)
         return pages
 
-    def advanced_search(self, query: str, top_k: int = 5, include_without_tautan: bool = False) -> AdvancedSearchResponse:
+    def advanced_search(self, 
+                        query: str, 
+                        top_k: int = 5, 
+                        include_without_tautan: bool = False) \
+                            -> AdvancedSearchResponse:
         reserved_results = self._match_reserved(query)
 
         query_embedding = self._get_embeddings().embed_query(query)
@@ -269,7 +288,10 @@ class SearchService:
             embedding=query_embedding,
             top_k_per_index=min(max(top_k, 3), 10),
         )
-        keyword_results = self.neo4j_service.keyword_search(query_text=query, limit=top_k * 4)
+        keyword_results = self.neo4j_service.keyword_search(
+            query_text=query, 
+            limit=top_k * 4
+        )
 
         merged = self._merge_candidates(
             candidates=[*vector_results, *keyword_results],
@@ -286,10 +308,16 @@ class SearchService:
             limited = merged[:top_k]
         return AdvancedSearchResponse(query=query, total=len(limited), results=limited)
 
-    def regular_search(self, query: str, top_k: int = 5, include_without_tautan: bool = False) -> RegularSearchResponse:
+    def regular_search(self, 
+                       query: str, 
+                       top_k: int = 5, 
+                       include_without_tautan: bool = False) -> RegularSearchResponse:
         reserved_results = self._match_reserved(query)
 
-        keyword_results = self.neo4j_service.keyword_search(query_text=query, limit=top_k * 4)
+        keyword_results = self.neo4j_service.keyword_search(
+            query_text=query, 
+            limit=top_k * 4
+        )
         merged = self._merge_candidates(
             candidates=keyword_results,
             include_without_tautan=include_without_tautan,
