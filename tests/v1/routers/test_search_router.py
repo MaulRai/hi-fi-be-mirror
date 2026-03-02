@@ -414,3 +414,118 @@ class TestSearchRouterNewFields:
         assert "labels" in result
         assert "snippet" in result
         assert "matched_by" in result
+
+class TestSearchRouterPagination:
+    """Verifikasi bahwa page dan limit diterima endpoint dan diteruskan ke service."""
+
+    def test_page_forwarded_to_service(self):
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post(
+            "/search/advanced",
+            json={"query": "beasiswa", "page": 3},
+        )
+
+        assert response.status_code == 200
+        assert fake.last_call["page"] == 3
+
+    def test_limit_forwarded_to_service(self):
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post(
+            "/search/advanced",
+            json={"query": "beasiswa", "limit": 25},
+        )
+
+        assert response.status_code == 200
+        assert fake.last_call["limit"] == 25
+
+    def test_page_and_limit_forwarded_together(self):
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post(
+            "/search/advanced",
+            json={"query": "beasiswa", "page": 2, "limit": 50},
+        )
+
+        assert response.status_code == 200
+        assert fake.last_call["page"] == 2
+        assert fake.last_call["limit"] == 50
+
+    def test_page_omitted_defaults_forwarded(self):
+        """Saat page tidak dikirim, default schema (1) tetap diteruskan ke service."""
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post("/search/advanced", json={"query": "beasiswa"})
+
+        assert response.status_code == 200
+        assert fake.last_call["page"] == 1
+
+    def test_limit_omitted_defaults_forwarded(self):
+        """Saat limit tidak dikirim, default schema (10) tetap diteruskan ke service."""
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post("/search/advanced", json={"query": "beasiswa"})
+
+        assert response.status_code == 200
+        assert fake.last_call["limit"] == 10
+
+    def test_page_zero_rejected(self):
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post(
+            "/search/advanced",
+            json={"query": "beasiswa", "page": 0},
+        )
+
+        assert response.status_code == 422
+
+    def test_limit_zero_rejected(self):
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post(
+            "/search/advanced",
+            json={"query": "beasiswa", "limit": 0},
+        )
+
+        assert response.status_code == 422
+
+    def test_limit_exceeds_max_rejected(self):
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post(
+            "/search/advanced",
+            json={"query": "beasiswa", "limit": 101},
+        )
+
+        assert response.status_code == 422
+
+    def test_pagination_combined_with_filters(self):
+        """page/limit bisa digabung dengan filter lain sekaligus."""
+        fake = FakeSearchService()
+        client = _make_client(fake)
+
+        response = client.post(
+            "/search/advanced",
+            json={
+                "query": "beasiswa",
+                "page": 2,
+                "limit": 20,
+                "labels": ["Beasiswa"],
+                "matched_by": "hybrid",
+            },
+        )
+
+        assert response.status_code == 200
+        assert fake.last_call["page"] == 2
+        assert fake.last_call["limit"] == 20
+        assert fake.last_call["labels"] == ["Beasiswa"]
+        assert fake.last_call["matched_by"] == "hybrid"
