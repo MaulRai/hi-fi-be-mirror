@@ -1,8 +1,10 @@
 import time
 from typing import Dict, List
+
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
+
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
     def __init__(self, app, limit: int = 5, window: int = 60):
@@ -28,8 +30,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         if len(self.requests[client_ip]) >= self.limit:
             return JSONResponse(
-                status_code=429, 
-                content={"error": "Too Many Requests"}
+                status_code=429,
+                content={"error": "Too Many Requests"},
             )
 
         self.requests[client_ip].append(current_time)
