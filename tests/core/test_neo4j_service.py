@@ -2,7 +2,11 @@
 
 from unittest.mock import MagicMock
 
-from core.services.neo4j_service import FULLTEXT_INDEX_NAME, Neo4jService, VECTOR_INDEXES
+from core.services.neo4j_service import (
+    VECTOR_INDEXES,
+    Neo4jService,
+)
+
 
 def _make_row(
     title="Judul",
@@ -24,6 +28,7 @@ def _make_service(rows=None):
     connection = MagicMock()
     connection.run_query.return_value = rows if rows is not None else [_make_row()]
     return Neo4jService(connection), connection
+
 
 class TestNeo4jService:
     def test_vector_search_queries_all_indexes(self):
@@ -64,6 +69,7 @@ class TestNeo4jService:
         assert params.get("min_score") is None
         assert not params.get("source")
         assert not params.get("jenjang")
+
 
 class TestNeo4jServiceVectorSearchFilters:
     """Verifikasi bahwa filter baru diteruskan dengan benar ke connection.run_query."""
@@ -205,7 +211,9 @@ class TestNeo4jServiceVectorSearchFilters:
         )
 
         assert connection.run_query.call_count == len(VECTOR_INDEXES)
-        called_indexes = [c.args[1]["index_name"] for c in connection.run_query.call_args_list]
+        called_indexes = [
+            c.args[1]["index_name"] for c in connection.run_query.call_args_list
+        ]
         assert set(called_indexes) == set(VECTOR_INDEXES)
 
         for c in connection.run_query.call_args_list:
@@ -323,8 +331,12 @@ class TestNeo4jServiceKeywordSearchFilters:
         """Hasil dari DB tetap dipetakan ke RetrievedNode dengan benar meski ada filter."""
         service, connection = _make_service(
             rows=[
-                _make_row(title="Beasiswa UI", tautan="https://cs.ui.ac.id/beasiswa",
-                          labels=["Beasiswa"], score=0.72),
+                _make_row(
+                    title="Beasiswa UI",
+                    tautan="https://cs.ui.ac.id/beasiswa",
+                    labels=["Beasiswa"],
+                    score=0.72,
+                ),
             ]
         )
         results = service.keyword_search(

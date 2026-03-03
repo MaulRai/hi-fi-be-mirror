@@ -1,10 +1,11 @@
 import json
 from unittest.mock import MagicMock
 
-from core.schemas.search import AdvancedSearchResponse
-from core.schemas.search import RegularSearchResponse
-from core.schemas.search import RelatedPage
-from core.services.neo4j_service import RetrievedNode
+from core.schemas.search import (
+    AdvancedSearchResponse,
+    RegularSearchResponse,
+    RelatedPage,
+)
 from core.services import search_service as search_module
 from core.services.neo4j_service import RetrievedNode
 
@@ -31,6 +32,7 @@ COMMON_FIXTURE = {
     "teknologi informasi": ["ti", "it", "information technology"],
     "sistem informasi": ["si", "sisfor", "information systems"],
 }
+
 
 def _patch_intent_files(monkeypatch):
     def fake_loader(filename: str):
@@ -113,16 +115,21 @@ def _run_search(
         **filters,
     )
 
+
 class TestSearchService:
     def test_embeddings_initialized_lazily(self, monkeypatch):
         embeddings_ctor = MagicMock()
         fake_neo4j_service = MagicMock()
         monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", embeddings_ctor)
-        monkeypatch.setattr(search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock()))
-        monkeypatch.setattr(search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service))
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
         _patch_intent_files(monkeypatch)
 
-        service = search_module.SearchService()
+        search_module.SearchService()
         assert embeddings_ctor.call_count == 0
 
     def test_regular_search_does_not_initialize_embeddings(self, monkeypatch):
@@ -140,12 +147,18 @@ class TestSearchService:
         ]
 
         monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", embeddings_ctor)
-        monkeypatch.setattr(search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock()))
-        monkeypatch.setattr(search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service))
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
         _patch_intent_files(monkeypatch)
 
         service = search_module.SearchService()
-        response = service.regular_search("layanan", top_k=5, include_without_tautan=False)
+        response = service.regular_search(
+            "layanan", top_k=5, include_without_tautan=False
+        )
 
         assert isinstance(response, RegularSearchResponse)
         assert response.total == 1
@@ -611,19 +624,31 @@ class TestSearchService:
             )
         ]
 
-        monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", MagicMock(return_value=fake_embeddings))
-        monkeypatch.setattr(search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock()))
-        monkeypatch.setattr(search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service))
+        monkeypatch.setattr(
+            search_module,
+            "HuggingFaceEmbeddings",
+            MagicMock(return_value=fake_embeddings),
+        )
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
         _patch_intent_files(monkeypatch)
 
         service = search_module.SearchService()
-        response = service.regular_search("layanan", top_k=5, include_without_tautan=False)
+        response = service.regular_search(
+            "layanan", top_k=5, include_without_tautan=False
+        )
 
         assert isinstance(response, RegularSearchResponse)
         assert response.total == 1
         assert response.results[0].title == "Layanan Mahasiswa"
 
-        fake_neo4j_service.keyword_search.assert_called_once_with(query_text="layanan", limit=20)
+        fake_neo4j_service.keyword_search.assert_called_once_with(
+            query_text="layanan", limit=20
+        )
         fake_neo4j_service.vector_search.assert_not_called()
         fake_embeddings.embed_query.assert_not_called()
 
@@ -675,6 +700,7 @@ class TestSearchService:
         assert filters.jenjang_labels == {"S1", "Sarjana"}
         assert filters.source_host == "cs.ui.ac.id"
 
+
 class TestAdvancedSearchFilters:
     """Memastikan advanced_search menerapkan semua filter MVP dengan benar."""
 
@@ -709,10 +735,12 @@ class TestAdvancedSearchFilters:
             vector_results=[
                 _node(tautan="https://a", labels=["Beasiswa"], score=0.9),
                 _node(tautan="https://b", labels=["Akademik"], score=0.8),
-                _node(tautan="https://c", labels=["Berita"],   score=0.7),
+                _node(tautan="https://c", labels=["Berita"], score=0.7),
             ],
         )
-        response = service.advanced_search("x", top_k=5, labels=["Beasiswa", "Akademik"])
+        response = service.advanced_search(
+            "x", top_k=5, labels=["Beasiswa", "Akademik"]
+        )
         tautans = [r.tautan for r in response.results]
         assert "https://a" in tautans
         assert "https://b" in tautans
@@ -766,8 +794,8 @@ class TestAdvancedSearchFilters:
         service, _ = _make_service(
             monkeypatch,
             vector_results=[
-                _node(tautan="https://shared", matched_by="vector",  score=0.9),
-                _node(tautan="https://veconly", matched_by="vector",  score=0.7),
+                _node(tautan="https://shared", matched_by="vector", score=0.9),
+                _node(tautan="https://veconly", matched_by="vector", score=0.7),
             ],
             keyword_results=[
                 _node(tautan="https://shared", matched_by="keyword", score=0.6),
@@ -781,7 +809,9 @@ class TestAdvancedSearchFilters:
     def test_filter_matched_by_no_match_returns_empty(self, monkeypatch):
         service, _ = _make_service(
             monkeypatch,
-            vector_results=[_node(tautan="https://vec", matched_by="vector", score=0.9)],
+            vector_results=[
+                _node(tautan="https://vec", matched_by="vector", score=0.9)
+            ],
             keyword_results=[],
         )
         response = service.advanced_search("x", top_k=5, matched_by="keyword")
@@ -844,7 +874,7 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", score=0.9),
-                _node(tautan="",          score=0.8),
+                _node(tautan="", score=0.8),
             ],
         )
         response = service.advanced_search(
@@ -860,7 +890,7 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", score=0.9),
-                _node(tautan="",          score=0.8),
+                _node(tautan="", score=0.8),
             ],
         )
         response = service.advanced_search(
@@ -876,7 +906,7 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", score=0.9),
-                _node(tautan="",          score=0.8),
+                _node(tautan="", score=0.8),
             ],
         )
         # node tanpa tautan dibuang
@@ -897,7 +927,7 @@ class TestAdvancedSearchFilters:
             vector_results=[
                 _node(tautan="https://a", labels=["S1", "Akademik"], score=0.9),
                 _node(tautan="https://b", labels=["S2", "Akademik"], score=0.8),
-                _node(tautan="https://c", labels=["Berita"],         score=0.7),
+                _node(tautan="https://c", labels=["Berita"], score=0.7),
             ],
         )
         response = service.advanced_search("x", top_k=5, jenjang="S1")
@@ -958,8 +988,12 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", labels=["Beasiswa"], score=0.9),  # lolos
-                _node(tautan="https://b", labels=["Beasiswa"], score=0.5),  # score terlalu rendah
-                _node(tautan="https://c", labels=["Berita"],   score=0.95), # label tidak cocok
+                _node(
+                    tautan="https://b", labels=["Beasiswa"], score=0.5
+                ),  # score terlalu rendah
+                _node(
+                    tautan="https://c", labels=["Berita"], score=0.95
+                ),  # label tidak cocok
             ],
         )
         response = service.advanced_search(
@@ -974,7 +1008,7 @@ class TestAdvancedSearchFilters:
             vector_results=[
                 _node(tautan="https://cs.ui.ac.id/a", score=0.9),  # lolos
                 _node(tautan="https://cs.ui.ac.id/b", score=0.4),  # score rendah
-                _node(tautan="https://other.com/c",   score=0.95), # domain salah
+                _node(tautan="https://other.com/c", score=0.95),  # domain salah
             ],
         )
         response = service.advanced_search(
@@ -1044,7 +1078,7 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", score=0.9),
-                _node(tautan="",          score=0.8),
+                _node(tautan="", score=0.8),
             ],
         )
         response = service.advanced_search(
@@ -1060,10 +1094,20 @@ class TestAdvancedSearchFilters:
         service, _ = _make_service(
             monkeypatch,
             keyword_results=[
-                _node(tautan="https://kw", labels=["Beasiswa"], score=0.9, matched_by="keyword"),
+                _node(
+                    tautan="https://kw",
+                    labels=["Beasiswa"],
+                    score=0.9,
+                    matched_by="keyword",
+                ),
             ],
             vector_results=[
-                _node(tautan="https://vec", labels=["Berita"],  score=0.8, matched_by="vector"),
+                _node(
+                    tautan="https://vec",
+                    labels=["Berita"],
+                    score=0.8,
+                    matched_by="vector",
+                ),
             ],
         )
         response = service.advanced_search(
@@ -1104,7 +1148,7 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", labels=["Beasiswa"], score=0.9),
-                _node(tautan="https://b", labels=["Berita"],   score=0.7),
+                _node(tautan="https://b", labels=["Berita"], score=0.7),
             ],
         )
         response = service.advanced_search(
@@ -1125,6 +1169,7 @@ class TestAdvancedSearchFilters:
         response = service.advanced_search("apapun", top_k=5, min_score=0.5)
         assert response.total == 0
         assert response.results == []
+
 
 class TestAdvancedSearchPagination:
     """Memastikan pagination diterapkan setelah filtering, bukan sebelumnya."""
@@ -1250,11 +1295,11 @@ class TestAdvancedSearchPagination:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://high0.com", score=0.95),
-                _node(tautan="https://low0.com",  score=0.40),  # terbuang
+                _node(tautan="https://low0.com", score=0.40),  # terbuang
                 _node(tautan="https://high1.com", score=0.88),
-                _node(tautan="https://low1.com",  score=0.30),  # terbuang
+                _node(tautan="https://low1.com", score=0.30),  # terbuang
                 _node(tautan="https://high2.com", score=0.80),
-                _node(tautan="https://low2.com",  score=0.20),  # terbuang
+                _node(tautan="https://low2.com", score=0.20),  # terbuang
             ],
         )
         response_p1 = service.advanced_search(
@@ -1277,9 +1322,9 @@ class TestAdvancedSearchPagination:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", labels=["Beasiswa"], score=0.9),
-                _node(tautan="https://b", labels=["Berita"],   score=0.85),  # terbuang
+                _node(tautan="https://b", labels=["Berita"], score=0.85),  # terbuang
                 _node(tautan="https://c", labels=["Beasiswa"], score=0.8),
-                _node(tautan="https://d", labels=["Berita"],   score=0.75),  # terbuang
+                _node(tautan="https://d", labels=["Berita"], score=0.75),  # terbuang
                 _node(tautan="https://e", labels=["Beasiswa"], score=0.7),
             ],
         )

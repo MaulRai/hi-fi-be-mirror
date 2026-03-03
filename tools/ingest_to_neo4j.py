@@ -327,7 +327,7 @@ if __name__ == "__main__":
         CREATE FULLTEXT INDEX search_fulltext_idx IF NOT EXISTS
         FOR (n:Berita|ProgramStudi|FAQ|AgendaEvent|StaffTimelineEvent|Beasiswa|KunjunganKampus|KemahasiswaanItem|LayananMahasiswaItem|PrestasiMahasiswa|ArsipPrestasi|PrestasiPelaporan|PenelitianFasilkom|ResearchLab|ResearchAgendaEvent|PakarDirectory|PakarKepakaran)
         ON EACH [n.text_content]
-        """
+        """,
     ]
 
     # Note: dimensi 384 adalah default untuk model all-MiniLM-L6-v2

@@ -21,7 +21,6 @@ def test_chat_service_initialization():
 
 @pytest.mark.asyncio
 async def test_returns_response_without_context():
-
     # search kosong
     mock_search_result = MagicMock()
     mock_search_result.results = []
@@ -59,7 +58,6 @@ async def test_returns_response_without_context():
 
 @pytest.mark.asyncio
 async def test_context_is_injected_when_search_exists():
-
     mock_item = MagicMock()
     mock_item.title = "Judul A"
     mock_item.snippet = "Snippet A"
@@ -100,7 +98,6 @@ async def test_context_is_injected_when_search_exists():
 
 @pytest.mark.asyncio
 async def test_history_is_processed_correctly():
-
     mock_search_result = MagicMock()
     mock_search_result.results = []
 
@@ -139,7 +136,6 @@ async def test_history_is_processed_correctly():
 
 @pytest.mark.asyncio
 async def test_duplicate_sources_are_removed():
-
     item1 = MagicMock(title="A", snippet="Info A", tautan="same-link")
     item2 = MagicMock(title="B", snippet="Info B", tautan="same-link")
 
@@ -174,7 +170,6 @@ async def test_duplicate_sources_are_removed():
 
 @pytest.mark.asyncio
 async def test_returns_fallback_when_exception_occurs():
-
     mock_search_service = MagicMock()
     mock_search_service.advanced_search.side_effect = Exception("DB Down")
 

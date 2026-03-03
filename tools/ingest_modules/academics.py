@@ -1,6 +1,6 @@
 # ruff: noqa: E501
 
-from .common import safe_join, pick_tautan
+from .common import pick_tautan, safe_join
 
 
 def ingest_program_studi(json_data, graph, embeddings, key_utama="ik"):

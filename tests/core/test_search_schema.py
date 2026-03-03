@@ -27,7 +27,9 @@ class TestSearchSchema:
         assert payload.source is None
 
     def test_advanced_search_request_labels_valid(self):
-        payload = AdvancedSearchRequest(query="fasilkom", labels=["Beasiswa", "Akademik"])
+        payload = AdvancedSearchRequest(
+            query="fasilkom", labels=["Beasiswa", "Akademik"]
+        )
         assert payload.labels == ["Beasiswa", "Akademik"]
 
     def test_advanced_search_request_matched_by_valid(self):
@@ -192,7 +194,7 @@ class TestSearchSchema:
         with pytest.raises(ValidationError):
             AdvancedSearchResponse(
                 query="beasiswa",
-                total=5,   # tidak sesuai dengan jumlah results di bawah
+                total=5,  # tidak sesuai dengan jumlah results di bawah
                 results=[
                     RelatedPage(
                         title="Beasiswa",

@@ -1,6 +1,5 @@
 # ruff: noqa: E501
 
-import sys
 import os
 import sys
 

@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from core.schemas.search import AdvancedSearchResponse, RelatedPage
 from v1.routers.search import get_search_service, router
 
+
 class FakeSearchService:
     """Menangkap semua argumen yang diterima agar bisa diinspeksi oleh test."""
 
@@ -54,11 +55,13 @@ class FakeSearchService:
             ],
         )
 
+
 def _make_client(fake_service: FakeSearchService) -> TestClient:
     app = FastAPI()
     app.include_router(router)
     app.dependency_overrides[get_search_service] = lambda: fake_service
     return TestClient(app)
+
 
 def test_search_advanced_endpoint_success():
     fake = FakeSearchService()
@@ -83,6 +86,7 @@ def test_search_advanced_endpoint_validation_error():
     response = client.post("/search/advanced", json={"query": "a"})
 
     assert response.status_code == 422
+
 
 class TestSearchRouterNewFields:
     """Verifikasi bahwa filter baru diterima oleh endpoint dan diteruskan ke service."""
@@ -420,6 +424,7 @@ class TestSearchRouterNewFields:
         assert "labels" in result
         assert "snippet" in result
         assert "matched_by" in result
+
 
 class TestSearchRouterPagination:
     """Verifikasi bahwa page dan limit diterima endpoint dan diteruskan ke service."""

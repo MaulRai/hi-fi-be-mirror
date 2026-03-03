@@ -1,6 +1,5 @@
 # ruff: noqa: E501
 
-import sys
 import os
 import sys
 from unittest.mock import MagicMock, mock_open, patch

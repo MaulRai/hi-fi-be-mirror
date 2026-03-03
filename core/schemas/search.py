@@ -25,7 +25,9 @@ class AdvancedSearchRequest(BaseModel):
     def normalize_labels(cls, value: list[str] | None) -> list[str] | None:
         if value is None:
             return None
-        cleaned = [item.strip() for item in value if isinstance(item, str) and item.strip()]
+        cleaned = [
+            item.strip() for item in value if isinstance(item, str) and item.strip()
+        ]
         return cleaned or None
 
     @field_validator("source")
@@ -64,6 +66,7 @@ class AdvancedSearchResponse(BaseModel):
                 f"total ({self.total}) tidak konsisten dengan jumlah results ({len(self.results)})"
             )
         return self
+
 
 class RegularSearchResponse(BaseModel):
     query: str

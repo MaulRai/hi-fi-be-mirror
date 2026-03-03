@@ -14,16 +14,16 @@ def print_hierarchy(data, indent=0):
                 print(f"{spacing}├── {key} : <{type(value).__name__}>")
                 print_hierarchy(value, indent + 1)
             else:
-                val_str = str(value).replace('\n', ' ').replace('\r', '')
-                
+                val_str = str(value).replace("\n", " ").replace("\r", "")
+
                 if len(val_str) > 20:
                     val_str = val_str[:20] + "..."
-                
+
                 if isinstance(value, str):
                     display_val = f'"{val_str}"'
                 else:
                     display_val = val_str
-                    
+
                 print(f"{spacing}├── {key} : <{type(value).__name__}> = {display_val}")
 
     elif isinstance(data, list):
@@ -32,7 +32,7 @@ def print_hierarchy(data, indent=0):
             print(f"{spacing}    Sample item structure (Index 0):")
             print_hierarchy(data[0], indent + 2)
     else:
-        val_str = str(data).replace('\n', ' ').replace('\r', '')
+        val_str = str(data).replace("\n", " ").replace("\r", "")
         if len(val_str) > 20:
             val_str = val_str[:20] + "..."
 

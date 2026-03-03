@@ -1,5 +1,6 @@
 # ruff: noqa: E501
 
+
 def ingest_agenda_fakultas(json_data, graph, embeddings):
     """Memproses JSON agenda fakultas menjadi node AgendaEvent dan relasi lokasi."""
     agenda_list = json_data.get("agenda_fakultas", [])
