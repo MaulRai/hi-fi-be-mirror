@@ -1,20 +1,10 @@
-<<<<<<< HEAD
-=======
-# ruff: noqa: E501
-
-from unittest.mock import MagicMock
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 import json
 from unittest.mock import MagicMock
 
-<<<<<<< HEAD
-from core.schemas.search import AdvancedSearchResponse, RelatedPage
-=======
 from core.schemas.search import AdvancedSearchResponse
 from core.schemas.search import RegularSearchResponse
 from core.schemas.search import RelatedPage
 from core.services.neo4j_service import RetrievedNode
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 from core.services import search_service as search_module
 from core.services.neo4j_service import RetrievedNode
 

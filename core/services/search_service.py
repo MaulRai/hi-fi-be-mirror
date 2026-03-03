@@ -12,8 +12,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from core.database.neo4j_connection import get_neo4j_connection
 from core.schemas.search import AdvancedSearchResponse, RelatedPage
 from core.services.neo4j_service import Neo4jService, RetrievedNode
-<<<<<<< HEAD
-
+from core.schemas.search import RelatedPage, AdvancedSearchResponse, RegularSearchResponse
 
 @dataclass(frozen=True)
 class SearchFilters:
@@ -23,10 +22,6 @@ class SearchFilters:
     has_tautan: bool | None
     jenjang_labels: set[str] | None
     source_host: str | None
-=======
-from core.schemas.search import RelatedPage, AdvancedSearchResponse, RegularSearchResponse
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
-
 
 class SearchService:
     _JENJANG_ORDER = ["sarjana", "magister", "doktor"]
@@ -66,14 +61,8 @@ class SearchService:
 
     @classmethod
     def _contains_phrase_or_typo(
-<<<<<<< HEAD
         cls, query_norm: str, phrase_norm: str, threshold: float = 0.86
     ) -> bool:
-=======
-        cls, query_norm: str, 
-        phrase_norm: str, 
-        threshold: float = 0.86) -> bool:
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         if not phrase_norm:
             return False
 
@@ -130,31 +119,19 @@ class SearchService:
                     continue
                 aliases = self._get_aliases_for_major(major)
                 aliases_norm = [self._normalize_text(alias) for alias in aliases]
-<<<<<<< HEAD
                 if any(
                     self._contains_phrase_or_typo(query_norm, alias_norm)
                     for alias_norm in aliases_norm
                 ):
-=======
-                if any(self._contains_phrase_or_typo(query_norm, alias_norm) 
-                       for alias_norm in aliases_norm):
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
                     matched_majors.append(major)
                     majors_seen.add(major)
 
         results: list[RelatedPage] = []
         used_urls: set[str] = set()
 
-<<<<<<< HEAD
         def push_result(
             jenjang_key: str, major_key: str, url: str, score: float
         ) -> None:
-=======
-        def push_result(jenjang_key: str, 
-                        major_key: str, 
-                        url: str, 
-                        score: float) -> None:
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
             if not url or url in used_urls:
                 return
             used_urls.add(url)
@@ -237,14 +214,9 @@ class SearchService:
         seen: set[str] = set()
 
         def key_of(page: RelatedPage) -> str:
-<<<<<<< HEAD
             return (
                 page.tautan or ""
             ).strip() or f"{page.title.lower()}|{'|'.join(page.labels)}"
-=======
-            return (page.tautan or "").strip() \
-                or f"{page.title.lower()}|{'|'.join(page.labels)}"
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
         for page in reserved:
             key = key_of(page)
@@ -273,7 +245,6 @@ class SearchService:
             return compact
         return f"{compact[:max_len].rstrip()}..."
 
-<<<<<<< HEAD
     def _merge_candidates(
         self, candidates: list[RetrievedNode], include_without_tautan: bool
     ) -> list[RelatedPage]:
@@ -287,19 +258,6 @@ class SearchService:
                 "matched_by": set(),
             }
         )
-=======
-    def _merge_candidates(self, 
-                          candidates: list[RetrievedNode], 
-                          include_without_tautan: bool) -> list[RelatedPage]:
-        by_key: dict[str, dict] = defaultdict(lambda: {
-            "title": "",
-            "tautan": "",
-            "score": 0.0,
-            "labels": set(),
-            "snippet": "",
-            "matched_by": set(),
-        })
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
         for item in candidates:
             key = item.tautan.strip() or \
@@ -339,7 +297,6 @@ class SearchService:
         pages.sort(key=lambda item: item.score, reverse=True)
         return pages
 
-<<<<<<< HEAD
     @staticmethod
     def _normalize_filter_values(
         *,
@@ -500,13 +457,6 @@ class SearchService:
             source=source,
         )
 
-=======
-    def advanced_search(self, 
-                        query: str, 
-                        top_k: int = 5, 
-                        include_without_tautan: bool = False) \
-                            -> AdvancedSearchResponse:
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         reserved_results = self._match_reserved(query)
 
         query_embedding = self._get_embeddings().embed_query(query)
@@ -516,12 +466,7 @@ class SearchService:
             top_k_per_index=min(max(top_k, 3), 10),
         )
         keyword_results = self.neo4j_service.keyword_search(
-<<<<<<< HEAD
             query_text=query, limit=top_k * 4
-=======
-            query_text=query, 
-            limit=top_k * 4
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         )
 
         # 1. Merge candidates → satu list RelatedPage terdedup, sorted by score

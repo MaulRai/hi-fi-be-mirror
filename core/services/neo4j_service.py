@@ -40,7 +40,6 @@ class Neo4jService:
     def __init__(self, connection: Neo4jConnection) -> None:
         self.connection = connection
 
-<<<<<<< HEAD
     def vector_search(
         self,
         embedding: list[float],
@@ -51,10 +50,6 @@ class Neo4jService:
         source: str | None = None,
         jenjang: str | None = None,
     ) -> list[RetrievedNode]:
-=======
-    def vector_search(self, embedding: list[float], 
-                      top_k_per_index: int = 3) -> list[RetrievedNode]:
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         query = """
         CALL db.index.vector.queryNodes($index_name, $top_k, $embedding)
         YIELD node, score
@@ -94,7 +89,6 @@ class Neo4jService:
 
         return nodes
 
-<<<<<<< HEAD
     def keyword_search(
         self,
         query_text: str,
@@ -106,22 +100,6 @@ class Neo4jService:
         jenjang: str | None = None,
     ) -> list[RetrievedNode]:
         query = """
-=======
-    def keyword_search(self, query_text: str, limit: int = 20) -> list[RetrievedNode]:
-        fulltext_query = """
-        CALL db.index.fulltext.queryNodes($index_name, $query_text)
-        YIELD node, score
-        RETURN
-            labels(node) AS labels,
-            coalesce(node.judul, node.nama, node.bidang, node.pertanyaan, 'Untitled') AS title,
-            coalesce(node.tautan, node.tautan_agenda, node.tautan_website, node.tautan_profil, node.tombol_tautan, node.page_url, node.section_tautan, '') AS tautan,
-            coalesce(node.text_content, '') AS snippet,
-            score AS score
-        LIMIT $limit
-        """
-
-        fallback_query = """
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         MATCH (n)
         WHERE n.text_content IS NOT NULL
           AND toLower(n.text_content) CONTAINS toLower($query_text)
@@ -134,7 +112,6 @@ class Neo4jService:
         LIMIT $limit
         """
 
-<<<<<<< HEAD
         rows = self.connection.run_query(
             query,
             {
@@ -146,20 +123,6 @@ class Neo4jService:
                 "jenjang": jenjang,
             },
         )
-=======
-        try:
-            rows = self.connection.run_query(
-                fulltext_query,
-                {
-                    "index_name": FULLTEXT_INDEX_NAME,
-                    "query_text": query_text,
-                    "limit": limit,
-                },
-            )
-        except Exception:
-            rows = self.connection.run_query(fallback_query, {"query_text": query_text, "limit": limit})
-
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
         return [
             RetrievedNode(
                 title=row.get("title", "Untitled"),

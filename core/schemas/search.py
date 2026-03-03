@@ -57,7 +57,6 @@ class AdvancedSearchResponse(BaseModel):
     total: int
     results: list[RelatedPage]
 
-<<<<<<< HEAD
     @model_validator(mode="after")
     def total_matches_results(self) -> "AdvancedSearchResponse":
         if self.total != len(self.results):
@@ -65,10 +64,8 @@ class AdvancedSearchResponse(BaseModel):
                 f"total ({self.total}) tidak konsisten dengan jumlah results ({len(self.results)})"
             )
         return self
-=======
 
 class RegularSearchResponse(BaseModel):
     query: str
     total: int
     results: list[RelatedPage]
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1

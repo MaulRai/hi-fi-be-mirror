@@ -3,14 +3,8 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-<<<<<<< HEAD
 from core.schemas.search import AdvancedSearchResponse, RelatedPage
 from v1.routers.search import get_search_service, router
-=======
-from core.schemas.search import AdvancedSearchResponse, RegularSearchResponse, RelatedPage
-from v1.routers.search import router, get_search_service
-
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
 
 class FakeSearchService:
     """Menangkap semua argumen yang diterima agar bisa diinspeksi oleh test."""
@@ -60,28 +54,7 @@ class FakeSearchService:
             ],
         )
 
-<<<<<<< HEAD
 def _make_client(fake_service: FakeSearchService) -> TestClient:
-=======
-    def regular_search(self, query: str, top_k: int, include_without_tautan: bool) -> RegularSearchResponse:
-        return RegularSearchResponse(
-            query=query,
-            total=1,
-            results=[
-                RelatedPage(
-                    title="Hasil Lexical",
-                    tautan="https://example.com/lexical",
-                    score=0.35,
-                    labels=["LayananMahasiswaItem"],
-                    snippet="Ringkas lexical",
-                    matched_by="keyword",
-                )
-            ],
-        )
-
-
-def test_search_advanced_endpoint_success():
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
     app = FastAPI()
     app.include_router(router)
     app.dependency_overrides[get_search_service] = lambda: fake_service
@@ -111,7 +84,6 @@ def test_search_advanced_endpoint_validation_error():
 
     assert response.status_code == 422
 
-<<<<<<< HEAD
 class TestSearchRouterNewFields:
     """Verifikasi bahwa filter baru diterima oleh endpoint dan diteruskan ke service."""
 
@@ -563,33 +535,3 @@ class TestSearchRouterPagination:
         assert fake.last_call["limit"] == 20
         assert fake.last_call["labels"] == ["Beasiswa"]
         assert fake.last_call["matched_by"] == "hybrid"
-=======
-
-def test_search_regular_endpoint_success():
-    app = FastAPI()
-    app.include_router(router)
-    app.dependency_overrides[get_search_service] = lambda: FakeSearchService()
-
-    client = TestClient(app)
-    response = client.post(
-        "/search/regular",
-        json={"query": "layanan", "top_k": 5, "include_without_tautan": False},
-    )
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["query"] == "layanan"
-    assert payload["total"] == 1
-    assert payload["results"][0]["title"] == "Hasil Lexical"
-
-
-def test_search_regular_endpoint_validation_error():
-    app = FastAPI()
-    app.include_router(router)
-    app.dependency_overrides[get_search_service] = lambda: FakeSearchService()
-
-    client = TestClient(app)
-    response = client.post("/search/regular", json={"query": "a"})
-
-    assert response.status_code == 422
->>>>>>> 11c153935b9f1c29d2327c89d6da981c5d6a1df1
