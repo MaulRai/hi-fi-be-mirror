@@ -26,7 +26,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if client_ip not in self.requests:
             self.requests[client_ip] = []
 
-        self.requests[client_ip] = [t for t in self.requests[client_ip] if t > window_start]
+        self.requests[client_ip] = [
+            t for t in self.requests[client_ip] if t > window_start
+        ]
 
         if len(self.requests[client_ip]) >= self.limit:
             return JSONResponse(
