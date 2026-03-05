@@ -19,9 +19,8 @@ client = TestClient(app)
 def test_rate_limit_exceeded():
     for i in range(5):
         response = client.get("/test")
-        assert (
-            response.status_code == 200
-        ), f"Request ke-{i + 1} dalam batas limit berupa 200 OK"
+        msg = f"Request ke-{i + 1} dalam batas limit berupa 200 OK"
+        assert response.status_code == 200, msg
 
     response = client.get("/test")
     assert response.status_code == 429, "Request ke-6 ditolak, 429 Too Many Requests"
