@@ -1,0 +1,267 @@
+{
+  "tautan": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+  "ik": {
+    "program_studi": {
+      "nama": "Sarjana Ilmu Komputer",
+      "singkatan": "S1 IK",
+      "fakultas": "Fakultas Ilmu Komputer",
+      "universitas": "Universitas Indonesia",
+      "gelar_lulusan": "Sarjana Komputer (S.Kom.)",
+      "akreditasi": "Unggul (BAN-PT)",
+      "total_sks": 144,
+      "lama_studi": "8 Semester (Maksimal 12 Semester)",
+      "deskripsi": "Program studi ilmu komputer dirancang untuk menghasilkan lulusan yang menguasai bidang ilmu komputer dan memiliki perspektif serta wawasan global, toleran, dan tanggap terhadap permasalahan di masyarakat."
+    },
+    "visi_misi": {
+      "visi": "Menjadi program studi yang diacu pada tingkat nasional dan berkualitas internasional dalam bidang Ilmu Komputer.",
+      "misi": [
+        "Pendidikan: Menyiapkan lulusan yang menguasai bidang Ilmu Komputer dan memiliki perspektif serta wawasan global.",
+        "Penelitian dan layanan: Mengembangkan bidang Ilmu Komputer yang relevan dengan kebutuhan nasional maupun global.",
+        "Pengabdian Masyarakat: Mendukung kegiatan sosial berlandaskan moral, etika, dan budi pekerti."
+      ]
+    },
+    "profil_lulusan": {
+      "definisi": "Sarjana Ilmu Komputer yang memiliki keterampilan menyediakan solusi berbasis komputasi dengan prinsip profesionalisme, etika, dan tanggung jawab.",
+      "karakteristik": [
+        "Discipline-oriented thinking (Penalaran kritis, matematis, logis)",
+        "Profesional (Mandiri, bermutu, adaptif)",
+        "Penyedia solusi berbasis komputasi untuk permasalahan nyata",
+        "Bekerja sama secara global",
+        "Etika Profesi (Legal, keamanan, sosial)"
+      ]
+    },
+    "capaian_pembelajaran": [
+      {
+        "kode": "CPL IK1",
+        "deskripsi": "Komunikasi efektif profesional & nilai moral"
+      },
+      {
+        "kode": "CPL IK2",
+        "deskripsi": "Kerja mandiri & tim dalam solusi komputasi"
+      },
+      {
+        "kode": "CPL IK3",
+        "deskripsi": "Profesionalisme, etika, legal, tanggung jawab, inovasi"
+      },
+      {
+        "kode": "CPL IK4",
+        "deskripsi": "Analisis & formulasi masalah berbasis fondasi perangkat lunak"
+      },
+      {
+        "kode": "CPL IK5",
+        "deskripsi": "Perancangan & implementasi solusi dengan teknologi terkini"
+      },
+      {
+        "kode": "CPL IK6",
+        "deskripsi": "Penerapan penalaran matematis & teori ilmu komputer"
+      }
+    ],
+    "kurikulum_semester": [
+      {
+        "semester": "Semester 1",
+        "mata_kuliah": [
+          "MPK Agama",
+          "MPK B. Inggris",
+          "Kalkulus 1",
+          "Matematika Diskret 1",
+          "Dasar-Dasar Pemrograman 1",
+          "Pengantar Sistem Digital"
+        ]
+      },
+      {
+        "semester": "Semester 2",
+        "mata_kuliah": [
+          "MPK Terintegrasi",
+          "Matematika Diskret 2",
+          "Dasar-Dasar Pemrograman 2",
+          "Pengantar Organisasi Komputer",
+          "Kalkulus 2"
+        ]
+      },
+      {
+        "semester": "Semester 3",
+        "mata_kuliah": [
+          "Pemrograman Berbasis Platform",
+          "Struktur Data & Algoritma",
+          "Aljabar Linier",
+          "Sistem Operasi",
+          "Statistika & Probabilitas"
+        ]
+      },
+      {
+        "semester": "Semester 4",
+        "mata_kuliah": [
+          "Basis Data",
+          "Sistem Interaksi",
+          "Pengantar Keamanan Perangkat Lunak",
+          "Teori Bahasa & Automata",
+          "Pemrograman Lanjut"
+        ]
+      },
+      {
+        "semester": "Semester 5",
+        "mata_kuliah": [
+          "Kecerdasan Artifisial & Sains Data Dasar",
+          "Jaringan Komputer",
+          "Analisis Numerik",
+          "Desain & Analisis Algoritma",
+          "Rekayasa Perangkat Lunak"
+        ]
+      },
+      {
+        "semester": "Semester 6",
+        "mata_kuliah": [
+          "Metodologi Penelitian dan Penulisan Ilmiah",
+          "Proyek Perangkat Lunak",
+          "Mata Kuliah Pilihan"
+        ]
+      },
+      {
+        "semester": "Semester 7",
+        "mata_kuliah": [
+          "Komputer & Masyarakat",
+          "Kerja Praktik",
+          "Mata Kuliah Pilihan"
+        ]
+      },
+      {
+        "semester": "Semester 8",
+        "mata_kuliah": [
+          "Tugas Akhir (Individu/Kelompok)",
+          "Mata Kuliah Pilihan"
+        ]
+      }
+    ],
+    "peminatan_dan_lab": {
+      "keterangan": "Mata kuliah pilihan relevan dengan laboratorium riset untuk menunjang Tugas Akhir",
+      "daftar_lab": [
+        {
+          "nama_lab": "Machine Learning and Computer Vision (MLCV)",
+          "mata_kuliah": [
+            "Deep Learning",
+            "Computer Vision",
+            "Simulasi dan Pemodelan",
+            "Pemelajaran Mesin",
+            "Game Development",
+            "Persamaan Differensial",
+            "Technopreneurship",
+            "Topik Khusus Ilmu Komputer"
+          ]
+        },
+        {
+          "nama_lab": "Reliable Software Engineering (RSE)",
+          "mata_kuliah": [
+            "Software Product Line Engineering",
+            "Pemrograman Fungsional",
+            "Penjaminan Mutu Perangkat Lunak",
+            "Teknik Kompilator",
+            "Basis Data Lanjut",
+            "Representasi Pengetahuan dan Penalaran",
+            "Pemrograman Logika",
+            "Game Development",
+            "Administrasi Sistem",
+            "Arsitektur Aplikasi Web",
+            "Geometri Komputasional",
+            "Pemrograman Kompetitif",
+            "Praktikum Pemrograman Kompetitif",
+            "Technopreneurship"
+          ]
+        },
+        {
+          "nama_lab": "Computer System Laboratory (CSL)",
+          "mata_kuliah": [
+            "Administrasi Sistem",
+            "Arsitektur Aplikasi Web",
+            "Pemrograman Paralel",
+            "Pemrograman Sistem",
+            "Sistem Terdistribusi",
+            "Internet of Things",
+            "Technopreneurship",
+            "Topik Khusus Ilmu Komputer"
+          ]
+        },
+        {
+          "nama_lab": "Center for Cyber Security and Cryptography (CCSC)",
+          "mata_kuliah": [
+            "Forensik Digital",
+            "Ethical Hacking",
+            "Kriptografi dan Keamanan Informasi",
+            "Technopreneurship",
+            "Topik Khusus Ilmu Komputer"
+          ]
+        },
+        {
+          "nama_lab": "Information Retrieval and Natural Language Processing (IRNLP)",
+          "mata_kuliah": [
+            "Deep Learning",
+            "Graf Pengetahuan",
+            "Temu-balik Informasi",
+            "Pengolahan Bahasa Manusia",
+            "Bioinformatika",
+            "Penambangan Data",
+            "Pemelajaran Mesin",
+            "Representasi Pengetahuan dan Penalaran",
+            "Pemrograman Logika",
+            "Technopreneurship"
+          ]
+        },
+        {
+          "nama_lab": "Intelligent Systems & Robotics (IROS)",
+          "mata_kuliah": [
+            "Deep Learning",
+            "Sistem Tertanam",
+            "Pemrosesan Bahasa Lisan",
+            "Pemelajaran Mesin",
+            "Robotika",
+            "Technopreneurship"
+          ]
+        },
+        {
+          "nama_lab": "Distance Learning Laboratory (DL2)",
+          "mata_kuliah": [
+            "Pengajaran Berbantuan Komputer",
+            "Sistem Interaksi (Wajib)"
+          ]
+        }
+      ]
+    },
+    "faq": [
+      {
+        "pertanyaan": "Apakah perbedaan antara Ilmu Komputer dan Teknik Informatika?",
+        "jawaban": "Ilmu Komputer dan Teknik Informatika pada dasarnya merujuk pada bidang ilmu yang sama. Cakupannya luas dari teori hingga penerapan."
+      },
+      {
+        "pertanyaan": "Apa saja jalur penerimaan mahasiswa baru?",
+        "jawaban": "Jalur Nasional: SNBT & SNBP. Jalur Mandiri: SIMAK UI, PPKB, & SJP (Prestasi Olimpiade)."
+      },
+      {
+        "pertanyaan": "Apakah penderita buta warna boleh mendaftar?",
+        "jawaban": "Ya, penderita buta warna boleh mendaftar ke Program Studi Sarjana Ilmu Komputer maupun Sistem Informasi."
+      },
+      {
+        "pertanyaan": "Apakah tersedia beasiswa?",
+        "jawaban": "Ya, UI menyediakan berbagai macam beasiswa (biaya pendidikan & biaya hidup) bagi mahasiswa S1 Reguler yang memenuhi syarat."
+      },
+      {
+        "pertanyaan": "Apakah biaya pendidikan dapat dicicil?",
+        "jawaban": "Ya, UI memberikan keleluasaan kepada mahasiswa untuk mencicil biaya pendidikan sesuai prosedur yang berlaku."
+      },
+      {
+        "pertanyaan": "Apakah ada keringanan biaya untuk mahasiswa kurang mampu?",
+        "jawaban": "Ya, tersedia untuk program reguler dengan melengkapi persyaratan administrasi yang ditetapkan UI."
+      },
+      {
+        "pertanyaan": "Berapa lama masa studi program sarjana?",
+        "jawaban": "Dirancang 8 semester (4 tahun), namun bisa lebih cepat atau lambat (maksimal 12 semester)."
+      },
+      {
+        "pertanyaan": "Bagaimana kebijakan untuk mahasiswa pindahan?",
+        "jawaban": "Fasilkom UI tidak menerima mahasiswa pindahan. Harus melalui ujian masuk baru (SIMAK UI). SKS yang relevan mungkin bisa ditransfer."
+      },
+      {
+        "pertanyaan": "Bagaimana status akreditasi program studi ini?",
+        "jawaban": "Program Studi Sarjana Ilmu Komputer dan Sistem Informasi Fasilkom UI sudah terakreditasi dengan nilai 'Unggul' oleh BAN-PT."
+      }
+    ]
+  }
+}

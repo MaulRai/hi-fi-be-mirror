@@ -1,0 +1,232 @@
+{
+    "tautan": "https://cs.ui.ac.id/magister-teknologi-informasi/",
+    "mti": {
+        "program_studi": {
+            "nama": "Magister Teknologi Informasi",
+            "deskripsi_umum": "Dalam dekade terakhir bidang Teknologi Informasi (TI) telah berkembang sangat pesat. Peranan TI menjadi urat nadi organisasi modern dalam melakukan operasi dan menajemen bisnis. Secara khusus kecenderungan ini melahirkan suatu kebutuhan akan sumber daya manusia untuk membangun dan mengelola TI. Program Magister Teknologi Informasi (SK DIKTI No.2006/D/T/2005 tanggal 24 Juni 2005) di bawah naungan Fakultas Ilmu Komputer Universitas Indonesia (Fasilkom UI), dirancang untuk mengisi kesenjangan dari kebutuhan dunia industri dan bisnis untuk tenaga profesional, dengan keahlian dalam bidang TI.",
+            "karakteristik_program": [
+                "Penekanan pada kemampuan integrasi yang kuat antara penerapan TI dan pengetahuan yang dalam mengenai manajemen serta strategi organisasi.",
+                "Berkembangnya berbagai karakteristik keahlian dalam bidang TI yang perlu pengajian lebih mendalam yang terkait dengan berbagai sektor bisnis dan industri."
+            ],
+            "kompetensi_sasaran": [
+                "Intisari pengetahuan dan keahlian dalam bidang TI.",
+                "Integrasi TI dalam fungsi dan dasar bisnis/organisasi serta dukungan pada karir.",
+                "Kemampuan komunikasi, interpersonal dan bekerja dalam tim pada lingkup bisnis/organisasi."
+            ],
+            "laboratorium_terkait": [
+                "Lab E-Government & E-Business",
+                "Lab Information Management"
+            ],
+            "lama_studi": "Kurikulum MTI dirancang untuk studi selama 4 semester. Kegiatan perkuliahan dilaksanakan di Kampus MTI-UI Salemba. Perkuliahan dilaksanakan pada malam hari (kelas malam: 19.00 – 21.30). Penerimaan pada semester Gasal dibuka kelas siang (pukul 14.00–16.30 WIB).",
+            "persyaratan_akademik": [
+                "Nilai IPK minimal 3,0 pada skala 4,0.",
+                "Peserta dengan latar belakang pendidikan non TI dapat mendaftar dengan menunjukkan pengalaman kerja di bidang TI minimal 2 (dua) tahun terakhir. Bukti pengalaman kerja di bidang TI atau SI berupa CV dan surat rekomendasi atasan, langsung dijadikan 1 (satu) file pdf dengan scan legalisir ijazah, untuk diunggah melalui menu unggah dokumen ijazah.",
+                "Lulus Ujian Saringan di tingkat universitas (SIMAK UI). Pendaftaran SIMAK UI dilakukan secara online pada https://penerimaan.ui.ac.id.",
+                "Pembelajaran di MTI mengutamakan kajian studi kasus TI atau SI di berbagai organisasi atau komunitas, secara kelompok maupun individu. Oleh karena itu mahasiswa MTI perlu memiliki semangat kolaborasi, bekerja dalam kelompok, dan berkomunikasi secara efektif.",
+                "Lulusan Sarjana (S-1) dengan latar belakang keilmuan: Ilmu Komputer, Informatika, Sistem Informasi (SI), Teknologi Informasi (TI), Teknik Komputer, Teknik Elektro, Matematika, Fisika."
+            ],
+            "jadwal_pendaftaran": {
+                "deskripsi": "Berikut adalah informasi jadwal pelaksanaan pendaftaran SIMAK UI.",
+                "jadwal": [
+                    {
+                        "kegiatan": "SIMAK Gasal Gelombang 1",
+                        "pendaftaran": "23 Februari – 2 April 2026",
+                        "ujian": "12 April 2026 ",
+                        "pengumuman": "Paling Lambat 01 Mei 2026"
+                    },
+                    {
+                        "kegiatan": "SIMAK Gasal Gelombang 2",
+                        "pendaftaran": "4 – 30 Mei 2026",
+                        "ujian": "7 Juni 2026",
+                        "pengumuman": "Paling Lambat 1 Juli 2026"
+                    },
+                    {
+                        "kegiatan": "SIMAK Genap",
+                        "pendaftaran": "28 September – 23 Oktober 2026",
+                        "ujian": "01 November 2026",
+                        "pengumuman": "04 Desember 2026"
+                    }
+                ]
+            },
+            "kurikulum": {
+                "deskripsi": "Kurikulum dirancang untuk mendukung bidang pekerjaan dalam lingkup manajemen TI (seperti perencanaan TI/SI, penerapan TI, pengelolaan TI, pengembangan perangkat lunak, dan sebagainya) maupun kesempatan karir pada bidang yang relatif baru (seperti konsultasi dan integrasi sistem, infrastruktur jaringan, e-business, IT Governance, digital economy dan sebagainya). Persiapan karir (career tracks) didukung oleh kewajiban untuk pendalaman dan spesialisasi TI melalui Karya Akhir. Kurikulum Magister Teknologi Informasi Universitas Indonesia dibangun oleh dua elemen utama:",
+                "elemen_utama": [
+                    "Intisari Teknologi Informasi (ITCore) : yang bertujuan untuk memberikan kompetensi dan keahlian kepada peserta dalam bidang TI. Mata kuliah yang menunjang kompetensi ini diberikan pada Semester 1 dan 2.",
+                    "Integrasi Sistem dan Pengarahan Karir (System Integration and Career Tracks) : yang bertujuan untuk meningkatkan kemampuan untuk melakukan sintesa mengenai apa yang telah di pelajari. Kuliah-kuliah pada bagian ini merupakan kuliah pilihan untuk mendukung minat dan karir dari peserta program."
+                ],
+                "daftar_semester": [
+                    {
+                        "semester": "Semester 1",
+                        "daftar_mata_kuliah": [
+                            {
+                                "nama_mata_kuliah": "Infrastruktur TI",
+                                "sks": "3"
+                            },
+                            {
+                                "nama_mata_kuliah": "Analisis Kebutuhan & Perancangan SI",
+                                "sks": "3"
+                            },
+                            {
+                                "nama_mata_kuliah": "Manajemen Data",
+                                "sks": "3"
+                            },
+                            {
+                                "nama_mata_kuliah": "Sistem Informasi Perusahaan",
+                                "sks": "3"
+                            }
+                        ]
+                    },
+                    {
+                        "semester": "Semester 2",
+                        "daftar_mata_kuliah": [
+                            {
+                                "nama_mata_kuliah": "Metodologi Kajian Studi Kasus",
+                                "sks": "3"
+                            },
+                            {
+                                "nama_mata_kuliah": "Manajemen Perubahan & Proyek TI",
+                                "sks": "3"
+                            },
+                            {
+                                "nama_mata_kuliah": "Manajemen Strategis SI",
+                                "sks": "3"
+                            },
+                            {
+                                "nama_mata_kuliah": "Dinamika Tim Perangkat Lunak",
+                                "sks": "3"
+                            }
+                        ]
+                    },
+                    {
+                        "semester": "Semester 3",
+                        "daftar_mata_kuliah": [
+                            {
+                                "nama_mata_kuliah": "Manajemen Informasi Korporat",
+                                "sks": "3"
+                            },
+                            {
+                                "nama_mata_kuliah": "Tugas Akhir - Proposal",
+                                "sks": "4"
+                            },
+                            {
+                                "nama_mata_kuliah": "Diseminasi Hasil Penelitian",
+                                "sks": "2"
+                            },
+                            {
+                                "nama_mata_kuliah": "Mata Kuliah Pilihan 1",
+                                "sks": "3"
+                            }
+                        ]
+                    },
+                    {
+                        "semester": "Semester 4",
+                        "daftar_mata_kuliah": [
+                            {
+                                "nama_mata_kuliah": "Tugas Akhir - Seminar Hasil Penelitian",
+                                "sks": "4"
+                            },
+                            {
+                                "nama_mata_kuliah": "Tugas Akhir - Tesis",
+                                "sks": "8"
+                            },
+                            {
+                                "nama_mata_kuliah": "Mata Kuliah Pilihan",
+                                "sks": "3"
+                            }
+                        ]
+                    }
+                ],
+                "keterangan_tugas_akhir": "Penyusunan (proposal) dan penulisan karya akhir dilakukan di bawah bimbingan sekurang-kurangnya 1 (satu) dosen pembimbing, dan pada akhirnya akan diuji secara lisan oleh panitia penguji yang terdiri dari minimal 3 (tiga) orang penguji di samping dosen pembimbing.",
+                "tautan_buku_panduan": "https://cs.ui.ac.id/wp-content/uploads/2023/09/Ringkasan-BRP-Buku-Panduan-MTI-2023.pdf"
+            },
+            "kekhususan": {
+                "tujuan": "Program Magister Teknologi Informasi dirancang untuk menghasilkan lulusan magister di bidang sistem informasi/teknologi informasi yang memiliki kemampuan yang kuat dalam memanfaatkan teknologi baru (emerging technology), melakukan integrasi aspek teknologi dan manajemen, memiliki perspektif serta wawasan global, toleran, dan tanggap terhadap permasalahan di masyarakat.",
+                "peminatan": [
+                    {
+                        "nama_peminatan": "Enterprise Software Solutions",
+                        "tautan": "https://cs.ui.ac.id/magister-teknologi-informasi/peminatan-enterprise-software-solutions/"
+                    },
+                    {
+                        "nama_peminatan": "Strategic IT Applications",
+                        "tautan": "https://cs.ui.ac.id/magister-teknologi-informasi/peminatan-strategic-it-applications/"
+                    },
+                    {
+                        "nama_peminatan": "IS/IT Governance",
+                        "tautan": "https://cs.ui.ac.id/magister-teknologi-informasi/peminatan-tata-kelola/"
+                    },
+                    {
+                        "nama_peminatan": "Cyber Security",
+                        "tautan": "https://cs.ui.ac.id/magister-teknologi-informasi/peminatan-keamanan-siber/"
+                    },
+                    {
+                        "nama_peminatan": "Business Analytics",
+                        "tautan": "https://cs.ui.ac.id/magister-teknologi-informasi/peminatan-business-analytics/"
+                    }
+                ]
+            },
+            "program_gelar_ganda_double_degree": {
+                "deskripsi": "MTI Fasilkom UI bekerjasama dengan beberapa mitra di luar negeri, membuka kesempatan untuk double degree program Magister. Program ini diselenggarakan dengan skema: tahun pertama perkuliahan di MTI Fasilkom UI dan tahun kedua di universitas mitra di luar negeri. Mahasiswa akan memperoleh dua gelar (dari Fasilkom UI dan universitas mitra).",
+                "mitra_universitas": [
+                    {
+                        "nama": "The University of Melbourne",
+                        "tautan": "https://www.unimelb.edu.au/"
+                    }
+                ],
+                "mekanisme_pendaftaran": [
+                    "Calon mahasiswa melakukan pendaftaran online SIMAK UI (Seleksi Masuk UI) di https://penerimaan.ui.ac.id dan memilih program Magister Fasilkom UI yang akan ditempuh (MTI). Panduan selengkapnya tentang pendaftaran dan jadwal penerimaan mahasiswa baru, tersedia pada Website penerimaan UI. Pelaksanaan seleksi terdiri dari: Seleksi administrasi, Tes Potensi Akademik, Tes Bahasa Inggris.",
+                    "Setelah diterima dan lolos seleksi di program Magister Fasilkom UI, mahasiswa ybs dapat mengajukan ke Ketua Program Studi untuk rencana program Double Degree ke universitas mitra. Pendaftaran ke universitas mitra dilakukan secara online sesuai informasi dan panduan pada Website universitas mitra. Pelaksanaan seleksi terdiri dari: seleksi administrasi dan nilai TOEFL/IELTS."
+                ]
+            },
+            "frequently_asked_questions": [
+                {
+                    "pertanyaan": "Apa saja program Pascasarjana yang ditawarkan Fakultas Ilmu Komputer UI?",
+                    "jawaban": "Ada tiga program studi Pascasarjana yang ditawarkan Fakultas Ilmu Komputer UI, yaitu dua program studi pada jenjang Magister dan satu program studi pada jenjang Doktor:\n- Program Magister Teknologi Informasi (MTI)\n- Program Magister Ilmu Komputer (MIK)\n- Program Doktor Ilmu Komputer (DIK)"
+                },
+                {
+                    "pertanyaan": "Apa saja jalur penerimaan/seleksi masuk program Pascasarjana?",
+                    "jawaban": "Program Pascasarjana Fakultas Ilmu Komputer UI hanya menerima mahasiswa melalui jalur Seleksi Masuk UI (SIMAK UI)."
+                },
+                {
+                    "pertanyaan": "Kapan biasanya masa penerimaan program pascasarjana?",
+                    "jawaban": "Penerimaan mahasiswa di program Pascasarjana dilakukan di tiap semester. Pendaftaran jenjang Pascasarjana dibuka tiga kali dalam 1 tahun akademik, yakni:\n\nSemester Gasal\n- Gelombang 1 pendaftaran Februari – Maret\n- Gelombang 2 pendaftaran Mei – Juni\n- Registrasi dilakukan secara online, melalui https://penerimaan.ui.ac.id\n\nSemester Genap\n- Gelombang 3 pendaftaran Oktober – November\n- Registrasi dilakukan secara online, melalui https://penerimaan.ui.ac.id"
+                },
+                {
+                    "pertanyaan": "Apa perbedaan antara program Magister Ilmu Komputer (MIK) dan Magister Teknologi Informasi (MTI)?",
+                    "jawaban": "Program Magister Ilmu Komputer (MIK) berfokus pada pengembangan keilmuan di bidang Ilmu Komputer yang meliputi juga Teknologi Informasi, Rekayasa Perangkat Lunak, serta Sistem Informasi. Program ini sangat berorientasi riset, dan setiap mahasiswa MIK akan terlibat dalam penelitian melalui proyek tesis dan terafiliasi dengan salah satu lab riset di Fasilkom UI (info tentang lab riset dapat dilihat pada Menu Penelitian pada Website cs.ui.ac.id)\n\nProgram Magister Teknologi Informasi (MTI) berorientasi pada profesi ahli Teknologi Informasi, dan membekali mahasiswa dengan ilmu teoritis maupun praktis mengenai perkembangan mutakhir di bidang Teknologi Informasi. Mayoritas tenaga pengajar memiliki pengalaman industri TI yang sangat kaya. Fokus pendidikan terletak pada pengembangan kemampuan dan kapabilitas manajerial di bidang TI, dan sangat mendukung karir di industri teknologi informasi dan komunikasi."
+                },
+                {
+                    "pertanyaan": "Berapa daya tampung penerimaan masing-masing Program Pascasarjana Fasilkom UI?",
+                    "jawaban": "Info daya tampung masing-masing program Pascasarjana dapat dilihat pada tautan berikut: https://penerimaan.ui.ac.id/id/period/program/1601"
+                },
+                {
+                    "pertanyaan": "Di mana lokasi perkuliahannya?",
+                    "jawaban": "Perkuliahan program studi Magister Ilmu Komputer (MIK) dilakukan di Depok dan program studi Magister Teknologi Informasi (MTI) di Salemba."
+                },
+                {
+                    "pertanyaan": "Apakah ditawarkan kelas eksekutif/Kelas Sabtu-Minggu?",
+                    "jawaban": "Tidak ada."
+                },
+                {
+                    "pertanyaan": "Bagaimana karir lulusan Pascasarjana Fasilkom UI?",
+                    "jawaban": "Lulusan program studi Magister Ilmu Komputer (MIK) memiliki kemampuan dan pengetahuan untuk melakukan pengembangan keilmuan di bidang TIK melalui kegiatan akademik seperti riset maupun pendidikan. Sebagian besar lulusan MIK UI menjadi dosen maupun peneliti di institusi/perguruan tinggi. Selain itu, dengan menempuh program MIK, artinya kemampuan dan track record riset sudah mulai dikembangkan, dan hal ini membuka peluang untuk meneruskan studi doktoral (S3) di berbagai institusi terkemuka di seluruh dunia.\n\nLulusan program studi Magister Teknologi Informasi (MTI) diharapkan mempunyai kemampuan dan pengetahuan dalam bidang TI, untuk membina karir sebagai manajer atau CIO (Chief Information Officer) dalam organisasi atau perusahaan yang akan memanfaatkan TI secara ekstensif. Beberapa bidang yang menjadi lapangan kerja bagi lulusan MTI UI antara lain: IT/IS auditor, IT Manajer, CIO baik untuk swasta maupun pemerintahan, Software Engineer, IT/IS consultant, dsb."
+                },
+                {
+                    "pertanyaan": "Apakah biaya pendidikan program Pascasarjana Fasilkom UI bisa dicicil?",
+                    "jawaban": "Ya, dapat dicicil dengan memberikan pernyataan dan surat permohonan cicilan kepada Pimpinan Fakultas."
+                },
+                {
+                    "pertanyaan": "Berapa lama masa studi untuk program Pascasarjana Magister Ilmu Komputer?",
+                    "jawaban": "Secara normal, lama studi untuk jenjang Magister adalah 4 semester. Masa studi tersebut bisa menjadi lebih singkat/lama tergantung dari prestasi dan jumlah SKS yang diambil setiap semesternya."
+                },
+                {
+                    "pertanyaan": "Apakah program Pascasarjana Fasilkom UI menerima mahasiswa pindahan dari perguruan tinggi lain?",
+                    "jawaban": "Tidak, setiap mahasiswa harus lulus terlebih dahulu melalui jalur masuk yang sudah ditetapkan oleh Universitas Indonesia (SIMAK UI). Mahasiswa yang sudah pernah kuliah di Perguruan Tinggi lain bisa melakukan Transfer Kredit yang jumlahnya akan ditentukan oleh Panitia yang dibentuk oleh Fakultas Ilmu Komputer UI."
+                },
+                {
+                    "pertanyaan": "Apakah program Pascasarjana Fasilkom UI ini sudah terakreditasi?",
+                    "jawaban": "Ya, program studi Magister Ilmu Komputer (S2-MIK) dan Magister Teknologi Informasi (S2-MTI) telah terakreditasi Unggul oleh LAM INFOKOM. Sertifikat akreditasi dapat diunduh melalui tautan berikut: https://cs.ui.ac.id/accreditation-certificates/"
+                }
+            ]
+        }
+    }
+}

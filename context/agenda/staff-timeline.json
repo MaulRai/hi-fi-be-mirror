@@ -1,0 +1,67 @@
+{
+    "staff-timeline": [
+        {
+            "tautan": "https://cs.ui.ac.id/event/prof-heru-suhartanto-dalam-webinar-kedubes-ri-di-london/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2022/02/respond-or-webinar-uk-embassry-700x450.jpeg",
+            "tanggal": "01",
+            "bulan": "MAR",
+            "judul_event": "Prof. Heru Suhartanto dalam Webinar Kedubes RI di London",
+            "waktu": "08.45 - 15.45",
+            "lokasi": "Virtual"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/petrus-mursanto-dalam-seminar-nasional-iluni-ui/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2022/02/seminar-nasional-iluniui-2022-700x450.jpeg",
+            "tanggal": "12",
+            "bulan": "FEB",
+            "judul_event": "Dr. Petrus Mursanto dalam Seminar Nasional ILUNI UI",
+            "waktu": "09.00 - 16.00",
+            "lokasi": "Virtual"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/yudho-giri-sucahyo-dalam-webinar-anri-2022/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2022/02/yudho-nusantra-kearsipan-700x450.jpeg",
+            "tanggal": "09",
+            "bulan": "FEB",
+            "judul_event": "Prof. Yudho Giri Sucahyo dalam Webinar ANRI 2022",
+            "waktu": "09.00 - 12.30",
+            "lokasi": "Virtual"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/setiadi-yazid-dalam-webinar-cloud-security-standard-framework/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2022/02/bssn-webinar-2022-700x450.jpeg",
+            "tanggal": "08",
+            "bulan": "FEB",
+            "judul_event": "Dr. Setiadi Yazid dalam Webinar Cloud Security Standard & Framework",
+            "waktu": "13.00 - 16.00",
+            "lokasi": "Virtual"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/yudho-giri-sucahyo-dalam-webinar-enterprise-architecture/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2022/02/enterprise-architecture-webinar-klhk-700x450.jpg",
+            "tanggal": "31",
+            "bulan": "JAN",
+            "judul_event": "Prof. Yudho Giri Sucahyo dalam Webinar Enterprise Architecture",
+            "waktu": "09.00 - 17.00",
+            "lokasi": "Virtual"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/setiadi-yazid-dalam-webinar-blockchain-pandi/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2022/02/setiadi-yazid-blockchain-webinar-700x450.jpeg",
+            "tanggal": "29",
+            "bulan": "JAN",
+            "judul_event": "Dr. Setiadi Yazid dalam Webinar Blockchain Pandi",
+            "waktu": "10.00 - 12.00",
+            "lokasi": "Virtual"
+        },
+        {
+            "tautan": "https://cs.ui.ac.id/event/legal-tech-research-talk/",
+            "tautan_gambar": "https://cs.ui.ac.id/wp-content/uploads/2021/12/legal-tech-research-talk-ui-2021-700x450.jpeg",
+            "tanggal": "03",
+            "bulan": "DES",
+            "judul_event": "Legal Tech Research Talk",
+            "waktu": "09.00 - 16.00",
+            "lokasi": "Virtual"
+        }
+    ]
+}

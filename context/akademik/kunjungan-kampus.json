@@ -1,0 +1,32 @@
+{
+  "tautan": "https://cs.ui.ac.id/tur-kampus/",
+  "kunjungan_kampus": {
+    "judul": "Special Campus Tour",
+    "deskripsi": "Kunjungan kampus dirancang untuk calon mahasiswa Fasilkom UI. Anda akan melihat secara langsung bagaimana suasana fakultas kami, termasuk fasilitas, mahasiswa dan kehidupan kampus. Pada kunjungan kampus, Anda akan bertemu dengan perwakilan bagian hubungan masyarakat kami untuk mempelajari lebih lanjut tentang program sarjana dan pascasarjana di Fasilkom UI dan memutuskan mana yang terbaik untuk Anda.",
+    "keterangan_kunjungan": [
+      "Kunjungan ini diperuntukkan bagi calon mahasiswa Fasilkom baik pada jenjang sarjana maupun pascasarjana. Calon mahasiswa yang tertarik dengan salah satu jenjang program pendidikan di Fasilkom UI dapat memilih kunjungan spesifik tentang program studi sarjana atau pascasarjana.",
+      "Kami juga menerima kunjungan institusi baik dari dalam dan luar negeri. Khusus untuk kunjungan institusi dapat difasilitasi di luar jadwal kunjungan reguler. Untuk itu, mohon dapat berkoordinasi dengan divisi hubungan masyarakat kami."
+    ],
+    "jadwal_kunjungan": "Kunjungan kampus dibuka dengan perjanjian setiap hari Senin – Rabu pukul 11:00 dan 15:00, kecuali hari libur.",
+    "kontak_dan_lokasi": {
+      "divisi": "Divisi Hubungan Masyarakat",
+      "alamat": "Fakultas Ilmu Komputer, Kampus UI Depok\nDepok, Jawa Barat, Indonesia, 16424",
+      "telepon": "+62 21 786 3419",
+      "email": "humasfasilkom@cs.ui.ac.id"
+    },
+    "frequently_asked_questions": [
+      {
+        "pertanyaan": "Berapa lama durasi kunjungan kampus?",
+        "jawaban": "Sesi kunjungan kampus akan menghabiskan waktu selama 60 menit."
+      },
+      {
+        "pertanyaan": "Apakah ada fasilitas parkir di dalam lingkungan fakultas?",
+        "jawaban": "Ya, tersedia fasilitas parkir untuk kendaraan roda dua dan roda empat, termasuk bus pariwisata."
+      },
+      {
+        "pertanyaan": "Apakah kunjungan dapat dibatalkan karena cuaca?",
+        "jawaban": "Sesi kunjungan kampus lebih banyak di dalam ruangan, dengan demikian tidak terdampak oleh cuaca."
+      }
+    ]
+  }
+}

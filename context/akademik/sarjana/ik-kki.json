@@ -1,0 +1,156 @@
+{
+  "tautan": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
+  "ik_kki": {
+    "program_studi": {
+      "nama": "Sarjana Ilmu Komputer (Kelas Internasional)",
+      "nama_inggris": "International Undergraduate Program in Computer Science",
+      "fakultas": "Fakultas Ilmu Komputer",
+      "universitas": "Universitas Indonesia",
+      "bahasa_pengantar": "Bahasa Inggris",
+      "jenis_program": "Double Degree (Gelar Ganda)",
+      "total_durasi": "4 Tahun (8 Semester)",
+      "batas_studi_maksimal": "12 Semester",
+      "deskripsi": "Since 2002, the Faculty of Computer Science Universitas Indonesia has been collaborating with several partner universities to offer an International Undergraduate Program in Computer Science/Information Technology. This program prepares students to become graduates who can tackle challenges in the era of globalization, compete in regional and international job markets, and be able to pursue further advanced degrees. The program is run by highly qualified and experienced lecturers in the fields of computer science and information technology from the faculty and our partner universities, namely:"
+    },
+    "mitra_universitas_dan_gelar": [
+      {
+        "universitas": "The University of Queensland (UQ)",
+        "negara": "Australia",
+        "skema_transfer": "2.5 tahun di UI + 1.5 tahun di UQ (atau variasi 2.5 + 2)",
+        "gelar_partner": "Bachelor of Information Technology / Computer Science"
+      },
+      {
+        "universitas": "RMIT University",
+        "negara": "Australia",
+        "skema_transfer": "2.5 tahun di UI + 1.5 tahun di RMIT",
+        "gelar_partner": "B.Sc. of Information Technology"
+      },
+      {
+        "universitas": "The Australian National University (ANU)",
+        "negara": "Australia",
+        "skema_transfer": "2 tahun di UI + 2 tahun di ANU",
+        "gelar_partner": "Bachelor of Advanced Computing (Honours)"
+      },
+      {
+        "universitas": "Deakin University",
+        "negara": "Australia",
+        "skema_transfer": "2 tahun di UI + 2 tahun di Deakin",
+        "gelar_partner": "Bachelor of Information Technology / Computer Science"
+      },
+      {
+        "universitas": "University of Birmingham (UoB)",
+        "negara": "Inggris (UK)",
+        "skema_transfer": "2 tahun di UI + 2 tahun di UoB",
+        "gelar_partner": "B.Sc. Computer Science ATAU B.Sc. Artificial Intelligence and Computer Science"
+      }
+    ],
+    "keunggulan_program": [
+      "Pendidikan berkualitas tinggi dari universitas terkemuka di Indonesia dan luar negeri.",
+      "Mendapatkan dua gelar sarjana (S.Kom dari UI + Bachelor dari mitra).",
+      "Biaya studi lebih rendah dibandingkan mengambil studi sarjana penuh di luar negeri.",
+      "Seluruh perkuliahan disampaikan dalam Bahasa Inggris.",
+      "Kelas intensif dengan jumlah mahasiswa terbatas (small classes)."
+    ],
+    "bidang_minat": [
+      "Artificial Intelligence",
+      "Systems and Architecture",
+      "Theoretical Computer Science",
+      "Cyber Security",
+      "Data Science",
+      "Scientific Computing",
+      "Enterprise Information Systems",
+      "Software Engineering",
+      "User Experience Design",
+      "Game Development",
+      "Virtual and Augmented Reality"
+    ],
+    "persyaratan_masuk": {
+      "akademik": "Lulusan SMA/sederajat dalam 5 tahun terakhir (kuat di Matematika dan IPA).",
+      "bahasa_inggris": {
+        "toefl_institutional_pbt": "Min. 500",
+        "toefl_ibt": "Min. 61",
+        "toefl_cbt": "Min. 173",
+        "ielts": "Min. 5.5"
+      },
+      "ujian_masuk": "Lulus Ujian Masuk UI untuk Program Internasional (Simak UI KKI).",
+      "link_pendaftaran": "https://admission.ui.ac.id"
+    },
+    "catatan_kurikulum": "Kurikulum ini berlaku untuk fase studi di UI sebelum transfer. Mahasiswa transfer 2+2 (ANU, Deakin, UoB) menyesuaikan penyelesaian mata kuliah wajib di universitas mitra.",
+    "kurikulum_semester": [
+      {
+        "semester": "Semester 1",
+        "mata_kuliah": [
+          "Calculus 1",
+          "Linear Algebra",
+          "Discrete Mathematics 1",
+          "Foundation of Programming 1",
+          "Introduction to Digital Systems"
+        ]
+      },
+      {
+        "semester": "Semester 2",
+        "mata_kuliah": [
+          "Calculus 2",
+          "Discrete Mathematics 2",
+          "Foundation of Programming 2",
+          "Introduction to Computer Organization",
+          "Data Structures & Algorithms"
+        ]
+      },
+      {
+        "semester": "Semester 3",
+        "mata_kuliah": [
+          "Operating Systems",
+          "Statistics & Probability",
+          "Platform-based Development",
+          "Databases",
+          "Automata & Theory of Languages"
+        ]
+      },
+      {
+        "semester": "Semester 4",
+        "mata_kuliah": [
+          "Design and Analysis of Algorithms",
+          "Advanced Programming",
+          "Intro. to AI & Data Science",
+          "Computer Networks & Security",
+          "Software Engineering"
+        ]
+      },
+      {
+        "semester": "Semester 5",
+        "mata_kuliah": [
+          "Human-Computer Interaction",
+          "Scientific Writing & Research Methodology",
+          "Numerical Analysis",
+          "Software Engineering Projects",
+          "Computer & Society"
+        ]
+      },
+      {
+        "semester": "Semester 6, 7, & 8",
+        "mata_kuliah": [
+          "Courses taken at Partner University (Overseas Study)"
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "pertanyaan": "Apa perbedaan program Kelas Internasional dengan program reguler?",
+        "jawaban": "Kelas Internasional memberikan dua gelar (Double Degree) dan menggunakan kurikulum yang disesuaikan dengan mitra universitas. Substansi materi tetap sama dengan reguler."
+      },
+      {
+        "pertanyaan": "Berapa lama durasi studi maksimal untuk program ini?",
+        "jawaban": "Maksimal 12 semester untuk menyelesaikan studi di kedua institusi."
+      },
+      {
+        "pertanyaan": "Bagaimana prosedur pendaftaran untuk mahasiswa asing?",
+        "jawaban": "Mengikuti prosedur khusus yang ditetapkan oleh UI (lihat international.ui.ac.id)."
+      }
+    ],
+    "alumni": [
+      "The graduates of the Fasilkom UI Undergraduate Computer Science Study Program are regarded by the industry as high-quality experts in the field of computer science and information technology. The results of an alumni tracking study show that 90% of graduates of the Undergraduate Computer Science Study Program found jobs less than three months after graduating.",
+      "According to surveys that are conducted regularly, most Fasilkom UI graduates work at home and abroad in various national and multinational companies engaged in information technology consulting, banking, the software industry and other services. Others work in government institutions / universities, or continue their education to a higher level (Masters or Doctorate) at home and abroad. In addition, many graduates are directly involved in building startup companies to meet market needs in the information technology sector through innovative products and services."
+    ]
+  }
+}

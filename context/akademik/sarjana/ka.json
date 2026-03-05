@@ -1,0 +1,255 @@
+{
+  "tautan": "https://cs.ui.ac.id/sarjana-kecerdasan-artifisial/",
+  "ka": {
+    "program_studi": {
+      "nama": "Sarjana Kecerdasan Artifisial (Prodiska)",
+      "deskripsi": [
+        "Program Studi Sarjana Kecerdasan Artifisial (Prodiska) Fakultas Ilmu Komputer Universitas Indonesia dirancang untuk menghasilkan lulusan yang unggul secara keilmuan dan profesional dalam pengembangan solusi berbasis Kecerdasan Artifisial (Artificial Intelligence/AI), dengan landasan etika, tanggung jawab sosial, dan semangat kebangsaan.",
+        "Kecerdasan Artifisial telah menjadi penggerak utama transformasi digital di berbagai sektor kehidupan. Mulai dari layanan kesehatan, industri, keuangan, pemerintahan, hingga riset ilmiah, AI berperan penting dalam pengambilan keputusan, otomasi, dan inovasi teknologi. Program Studi ini hadir sebagai respons atas perkembangan pesat tersebut.",
+        "Prodi ini dikembangkan dari kekuatan keilmuan dan pengalaman panjang Fasilkom UI dalam bidang Ilmu Komputer, dengan fokus khusus pada penguasaan fondasional yang mendalam bidang Kecerdasan Artifisial sebagai disiplin keilmuan dan solusi rekayasa, dengan paradigma human-centric AI yang memadukan aspek AI modeling dan aspek AI system engineering.",
+        "Prodiska tidak hanya membekali mahasiswa dengan keterampilan teknis, tetapi juga membentuk karakter lulusan yang peka terhadap dampak sosial, etika, hukum, dan kemanusiaan dari penerapan teknologi AI. Sebagai bagian dari Universitas Indonesia, Prodiska berkomitmen mencerdaskan kehidupan bangsa melalui penguasaan ilmu pengetahuan dan teknologi AI yang relevan dengan tantangan nasional dan global."
+      ],
+      "fakultas": "Fakultas Ilmu Komputer",
+      "universitas": "Universitas Indonesia",
+      "gelar_lulusan": "Sarjana Komputer (S.Kom.)",
+      "durasi": "4 Tahun (8 Semester)",
+      "persyaratan masuk": "Lulusan SMA/sederajat dengan latar belakang akademik yang kuat, terutama pada mata pelajaran Matematika dan IPA, sebagai dasar dalam mengikuti proses pembelajaran."
+    },
+    "visi_misi": {
+      "visi": "Menjadi program studi sarjana bidang Kecerdasan Artifisial yang menjadi acuan unggulan di Indonesia dan diakui oleh masyarakat ilmiah internasional, sehat dalam penyelenggaraannya, serta berkontribusi secara nyata pada peningkatan daya saing bangsa Indonesia pada ranah-ranah yang terkait dan relevan dengan bidang Kecerdasan Artifisial. Visi ini selaras dengan visi Universitas Indonesia dan Fakultas Ilmu Komputer UI dalam mewujudkan keunggulan akademik dan kontribusi global.",
+      "misi": [
+        "Menyelenggarakan pendidikan sarjana AI berkualitas dan berstandar internasional.",
+        "Menyiapkan lulusan dengan fondasi teori dan kemampuan praktis AI yang kuat serta beretika.",
+        "Berkontribusi dalam pembangunan SDM dan pengembangan keilmuan AI melalui riset dan inovasi.",
+        "Mendukung kegiatan sosial kemasyarakatan melalui penerapan keahlian AI yang bertanggung jawab."
+      ]
+    },
+    "prospek_karir": [
+      "AI Scientist",
+      "Machine Learning Scientist",
+      "AI Engineer",
+      "AI Developer",
+      "AIOps Engineer",
+      "MLOps Engineer",
+      "Data Scientist",
+      "Big Data Analyst",
+      "Data Engineer",
+      "Big Data Engineer",
+      "Knowledge Engineer",
+      "Social Media Analyst"
+    ],
+    "kurikulum": {
+      "keunggulan": [
+        "Fokus mendalam pada Kecerdasan Artifisial sejak awal.",
+        "Menguasai AI modeling sekaligus AI-based system engineering.",
+        "Cakupan mutakhir AI Generatif dan Etika AI.",
+        "Terintegrasi dengan ekosistem riset Fasilkom UI.",
+        "Relevan untuk industri dan studi lanjut."
+      ],
+      "mata_kuliah_wajib": [
+        {
+          "kelompok": "Mathematical Foundations",
+          "daftar": [
+            {
+              "nama": "Logic and Discrete Structures",
+              "sks": 4
+            },
+            {
+              "nama": "Univariate Calculus",
+              "sks": 4
+            },
+            {
+              "nama": "Multivariate Calculus",
+              "sks": 3
+            },
+            {
+              "nama": "Linear Structure",
+              "sks": 4
+            },
+            {
+              "nama": "Statistics and Probability",
+              "sks": 3
+            }
+          ]
+        },
+        {
+          "kelompok": "Programming Foundations",
+          "daftar": [
+            {
+              "nama": "Programming Foundations 1",
+              "sks": 4
+            },
+            {
+              "nama": "Programming Foundations 2",
+              "sks": 4
+            },
+            {
+              "nama": "Data Structures and Algorithms",
+              "sks": 4
+            }
+          ]
+        },
+        {
+          "kelompok": "AI Modeling and Ethics",
+          "daftar": [
+            {
+              "nama": "AI Ethics",
+              "sks": 3
+            },
+            {
+              "nama": "Data Science and Machine Learning",
+              "sks": 4
+            },
+            {
+              "nama": "Knowledge Representation and Reasoning",
+              "sks": 3
+            },
+            {
+              "nama": "Search and Optimization",
+              "sks": 4
+            },
+            {
+              "nama": "Deep Learning",
+              "sks": 4
+            },
+            {
+              "nama": "Computer Vision",
+              "sks": 4
+            },
+            {
+              "nama": "Natural Language Processing",
+              "sks": 4
+            },
+            {
+              "nama": "Generative AI",
+              "sks": 4
+            }
+          ]
+        },
+        {
+          "kelompok": "Data, Systems, and Solution Development",
+          "daftar": [
+            {
+              "nama": "Databases",
+              "sks": 4
+            },
+            {
+              "nama": "Data Engineering Foundations",
+              "sks": 4
+            },
+            {
+              "nama": "Introduction to Computer Architecture and Operating Systems",
+              "sks": 4
+            },
+            {
+              "nama": "Architecture, Engineering, and Operations of AI Applications",
+              "sks": 4
+            },
+            {
+              "nama": "Computer System Networks",
+              "sks": 4
+            },
+            {
+              "nama": "AI Product Design",
+              "sks": 3
+            },
+            {
+              "nama": "AI Product Development Project",
+              "sks": 6
+            }
+          ]
+        },
+        {
+          "kelompok": "General Requirements & Undergraduate Research",
+          "daftar": [
+            {
+              "nama": "Religion",
+              "sks": 2
+            },
+            {
+              "nama": "English",
+              "sks": 2
+            },
+            {
+              "nama": "Integrated Character Development",
+              "sks": 6
+            },
+            {
+              "nama": "Internship",
+              "sks": 6
+            },
+            {
+              "nama": "Research Methodology and Scientific Writing",
+              "sks": 3
+            },
+            {
+              "nama": "Undergraduate Thesis",
+              "sks": 6
+            }
+          ]
+        }
+      ],
+      "mata_kuliah_pilihan": [
+        "AI Databases",
+        "Bioinformatics",
+        "Data & Information Visualization",
+        "Data Mining",
+        "Classical Machine Learning",
+        "Edge AI",
+        "Graph Machine Learning",
+        "Information Retrieval",
+        "Knowledge Graph",
+        "Large-scale Social Data Analytics",
+        "Logic Programming",
+        "Quantitative Forecasting",
+        "Reinforcement Learning",
+        "Robotics",
+        "Spoken Language Processing"
+      ]
+    },
+    "penerimaan_mahasiswa": {
+      "persyaratan_umum": "Lulusan SMA/sederajat dengan latar belakang akademik kuat (terutama Matematika dan IPA).",
+      "jalur_masuk": {
+        "jalur_tes": [
+          {
+            "nama": "SNBT",
+            "keterangan": "Seleksi Nasional Berdasarkan Tes (Nasional)"
+          },
+          {
+            "nama": "SIMAK UI",
+            "keterangan": "Seleksi Mandiri Universitas Indonesia"
+          }
+        ],
+        "jalur_tanpa_tes": [
+          {
+            "nama": "SNBP",
+            "keterangan": "Seleksi Nasional Berdasarkan Prestasi"
+          },
+          {
+            "nama": "PPKB UI",
+            "keterangan": "Jalur Prestasi dan Pemerataan Kesempatan Belajar"
+          },
+          {
+            "nama": "SJP UI",
+            "keterangan": "Seleksi Jalur Prestasi (Kompetisi Nasional/Internasional)"
+          }
+        ]
+      },
+      "prestasi_diakui_sjp": [
+        "International Olympiad in Informatics (IOI)",
+        "International Olympiad in Artificial Intelligence (IOAI)",
+        "International Mathematical Olympiad (IMO)",
+        "Olimpiade Sains Nasional (OSN) bidang Informatika",
+        "Olimpiade Sains Nasional (OSN) bidang Matematika"
+      ],
+      "link_informasi": {
+        "nasional": "https://snpmb.id/",
+        "ui_mandiri": "https://enrollment.ui.ac.id/"
+      }
+    },
+    "alumni": [
+      "Para alumni lulusan Program Studi Sarjana Ilmu Komputer Fasilkom UI diterima di kalangan bisnis dan industri sebagai tenaga ahli di bidang ilmu komputer dan teknologi informasi yang berkualitas tinggi. Hasil kajian pelacakan alumni menunjukkan bahwa 90% dari lulusan Program Studi Sarjana Ilmu Komputer mendapatkan pekerjaan kurang dari tiga bulan setelah kelulusannya.",
+      "Menurut survei yang dilakukan secara berkala, sebagian besar lulusan Fasilkom UI bekerja di dalam maupun luar negeri di berbagai perusahaan nasional dan multinasional yang bergerak di bidang konsultasi teknologi informasi, perbankan, industri perangkat lunak dan jasa lainnya. Sebagian lainnya bekerja di institusi pemerintahan/perguruan tinggi, atau meneruskan pendidikan ke jenjang yang lebih tinggi (Magister atau Doktor) di dalam dan luar negeri. Di samping itu, beberapa lulusan terjun langsung membangun perusahaan-perusahaan startup untuk memenuhi kebutuhan-kebutuhan pasar di bidang teknologi informasi melalui produk dan layanan inovatif."
+    ]
+  }
+}

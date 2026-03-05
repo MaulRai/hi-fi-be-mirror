@@ -1,0 +1,361 @@
+{
+    "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/",
+    "mik": {
+        "program_studi": {
+            "nama": "Magister Ilmu Komputer",
+            "deskripsi_umum": "Program studi Magister Ilmu Komputer (MIK) dibuka pada tahun 1988 dirancang untuk menghasilkan lulusan dengan wawasan riset bidang ilmu komputer sebagai kelanjutan jenjang S1 bidang Ilmu Komputer. Perkuliahan program studi MIK diselenggarakan pada pagi dan siang hari di kampus Fasilkom UI Depok. Program studi MIK menekankan integrasi antara pendidikan pascasarjana dan kegiatan penelitian. Mahasiswa diharapkan terlibat aktif dalam penelitian di Fakultas Ilmu Komputer UI. Kurikulum program studi MIK disusun sedemikian rupa sehingga mahasiswa mendapatkan kesempatan untuk memperoleh pengetahuan yang luas dan pengalaman penelitian dalam bidang Ilmu Komputer. Pilihan-pilihan mata kuliah diberikan supaya mahasiswa dapat menyusun program pendidikannya sesuai dengan minat penelitiannya.",
+            "status_akreditasi": "Status akreditasi program studi MIK Fasilkom UI menurut Lembaga Akreditasi Mandiri Informatika dan Komputer (LAM INFOKOM) melalui Surat Keputusan (SK) 132/SK/LAM-INFOKOM/Ak/M/XII/2022 adalah UNGGUL. Status akreditasi ini berlaku hingga 18 Desember 2027.",
+            "visi_dan_misi": {
+                "visi": "Menjadi program studi yang menghasilkan lulusan yang mampu melakukan penelitian dalam bidang ilmu komputer sebagai dasar untuk melaksanakan pendidikan dan menghasilkan teknologi informasi yang bertaraf internasional",
+                "misi": [
+                    "Menghasilkan dan mempertahankan lulusan magister di bidang ilmu komputer yang memiliki landasan keilmuan yang kuat.",
+                    "Mengembangkan pengetahuan di bidang ilmu komputer dan teknologi informasi yang relevan dengan kebutuhan nasional dan global melalui penelitian dan pendidikan dalam kegiatan akademik.",
+                    "Berpartisipasi dalam meningkatkan daya saing bangsa melalui penelitian-penelitian dan pendidikan di bidang ilmu komputer dengan tetap berlandaskan moral, etika, dan budi pekerti."
+                ]
+            },
+            "lama_studi": {
+                "deskripsi": "Program studi MIK UI dirancang untuk dapat diselesaikan dalam waktu 3-4 semester. Kegiatan perkuliahan dilaksanakan di kampus Fasilkom UI, Depok. Perkuliahan dilaksanakan pada pagi/siang hari di Senin-Jumat.",
+                "student_journey": [
+                    {
+                        "keterangan": "Student Journey (Kurikulum 2020)",
+                        "tautan": "https://cs.ui.ac.id/student-journey-magister-ilmu-komputer2020/"
+                    },
+                    {
+                        "keterangan": "Student Journey (Kurikulum 2024)",
+                        "tautan": "https://cs.ui.ac.id/student-journey-magister-ilmu-komputer2024/"
+                    }
+                ]
+            },
+            "persyaratan_pendaftaran": {
+                "persyaratan": [
+                    "Lulusan Sarjana (S-1) dengan latar belakang keilmuan: Ilmu Komputer, Informatika, Sistem Informasi, Teknik Komputer, Teknik Elektro, Matematika, Fisika, atau ilmu komputasional lainnya.",
+                    "Nilai IPK minimal 3.0 pada skala 4.0",
+                    "Lulus Ujian Saringan di tingkat universitas (SIMAK UI).",
+                    "Calon menyertakan beberapa dokumen sebagai berikut :"
+                ],
+                "dokumen": [
+                    "Surat rekomendasi dari pembimbing akademik/pembimbing tugas akhir pada program Sarjana atau Supervisor di institusi tempat bekerja saat ini (minimum satu surat rekomendasi).",
+                    "Lulusan Sarjana (S-1) dengan latar belakang keilmuan: Ilmu Komputer, Informatika, Sistem Informasi, Teknik Komputer, Teknik Elektro, Matematika, Fisika, atau ilmu komputasional lainnya.",
+                    "Nilai IPK minimal 3.0 pada skala 4.0.",
+                    "Lulus Ujian Saringan di tingkat universitas (SIMAK UI).",
+                    "Statement of purpose.",
+                    "Surat Komitmen bermaterai mengikuti program MIK secara full time.",
+                    "Ketiga Dokumen ini diunggah melalui tautan berikut dengan batas waktu 2 April 2026: https://s.id/BerkasTambahanMIK",
+                    "Kelalaian dalam mengunggah salah satu dari dokumen-dokumen di atas berdampak calon didiskualifikasi dalam proses penerimaan program studi MIK Fasilkom UI."
+                ],
+                "tautan_formulir_rekomendasi": "https://cs.ui.ac.id/wp-content/uploads/2021/02/form-rekomendasi-Magister-di-Fasilkom.pdf"
+            },
+            "ujian_penempatan": {
+                "deskripsi": "Setelah diterima di program MIK, setiap mahasiswa baru harus mengambil suatu Ujian Penempatan (Placement Test) yang mengevaluasi kemampuan serta pengetahuan mahasiswa pada materi-materi dasar bidang Ilmu Komputer. Berdasarkan hasil ujian ini, seorang mahasiswa baru akan ditempatkan dalam salah satu dari dua bidang minat program MIK, yaitu Ilmu Komputer atau Sistem Informasi.",
+                "keterangan": "Placement Test"
+            },
+            "tanggal_penting": {
+                "keterangan": "Berikut adalah informasi jadwal pelaksanaan pendaftaran SIMAK UI.",
+                "jadwal": {
+                    "gelombang": "SIMAK Gasal Gelombang 1 & SIMAK Gasal Gelombang 2",
+                    "pendaftaran": "23 Februari – 2 April 2026",
+                    "ujian": "12 April 2026",
+                    "pengumuman": "Paling Lambat 1 Mei 2026"
+                }
+            },
+            "kurikulum": {
+                "deskripsi": "Kurikulum Program Studi Magister Ilmu Komputer (PS MIK) dirancang dan disusun sedemikian rupa sehingga para mahasiswa mendapatkan kesempatan untuk memperoleh pengetahuan yang luas dan pengalaman melakukan penelitian dalam bidang-bidang teknologi informasi dan komunikasi (TIK) seperti ilmu komputer, sistem informasi, rekayasa perangkat lunak, dan lain-lain. Berikut rencana studi yang direkomendasikan, diselesaikan dalam empat semester.",
+                "tugas_akhir": "Penyusunan (proposal) dan penulisan tesis dilakukan di bawah bimbingan sekurang-kurangnya 1 (satu) dosen pembimbing, dan pada akhirnya akan diuji secara lisan oleh panitia penguji yang terdiri dari minimal 2 (dua) orang penguji di samping dosen pembimbing tesis.",
+                "distribusi_mata_kuliah": [
+                    {
+                        "nama_distribusi": "Distribusi Mata Kuliah Kurikulum MIK Berjalan (Kurikulum 2024)",
+                        "daftar_semester": [
+                            {
+                                "semester": "Semester 1",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "CSGE801091",
+                                        "nama_mata_kuliah": "Metodologi Penelitian",
+                                        "sks": "6"
+                                    },
+                                    {
+                                        "kode": "Lihat Daftar",
+                                        "nama_mata_kuliah": "MK Wajib Dasar 1",
+                                        "sks": "3 s.d 4"
+                                    },
+                                    {
+                                        "kode": "Lihat Daftar",
+                                        "nama_mata_kuliah": "MK Wajib Dasar 2",
+                                        "sks": "3 s.d 4"
+                                    }
+                                ]
+                            },
+                            {
+                                "semester": "Semester 2",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "CSGE801092",
+                                        "nama_mata_kuliah": "Tugas Akhir : Studi Mandiri",
+                                        "sks": "3"
+                                    },
+                                    {
+                                        "kode": "Lihat Daftar",
+                                        "nama_mata_kuliah": "MK Wajib Specialization Track",
+                                        "sks": "8"
+                                    },
+                                    {
+                                        "kode": "Lihat Daftar",
+                                        "nama_mata_kuliah": "MK Pilihan Specialization Track 1",
+                                        "sks": "8"
+                                    }
+                                ]
+                            },
+                            {
+                                "semester": "Semester 3",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "CSGE802098",
+                                        "nama_mata_kuliah": "Tugas Akhir : Proposal Tesis",
+                                        "sks": "3"
+                                    },
+                                    {
+                                        "kode": "Lihat Daftar",
+                                        "nama_mata_kuliah": "MK Pilihan Specialization Track 2",
+                                        "sks": "8"
+                                    }
+                                ]
+                            },
+                            {
+                                "semester": "Semester 4",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "CSGE802097",
+                                        "nama_mata_kuliah": "Diseminasi Riset",
+                                        "sks": "2"
+                                    },
+                                    {
+                                        "kode": "CSM802099",
+                                        "nama_mata_kuliah": "Tugas Akhir: Tesis",
+                                        "sks": "10"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "nama_distribusi": "Distribusi Mata Kuliah Kurikulum MIK (Kurikulum 2020)",
+                        "daftar_semester": [
+                            {
+                                "semester": "Semester 1",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "CSGE801091",
+                                        "nama_mata_kuliah": "Metodologi Penelitian dan Penulisan Ilmiah",
+                                        "sks": "4"
+                                    },
+                                    {
+                                        "kode": "-",
+                                        "nama_mata_kuliah": "MK Wajib 1 Bidang Minat",
+                                        "sks": "4"
+                                    },
+                                    {
+                                        "kode": "-",
+                                        "nama_mata_kuliah": "MK Wajib 2 Bidang Minat",
+                                        "sks": "4"
+                                    }
+                                ]
+                            },
+                            {
+                                "semester": "Semester 2",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "-",
+                                        "nama_mata_kuliah": "MK Wajib 3 Bidang Minat",
+                                        "sks": "4"
+                                    },
+                                    {
+                                        "kode": "-",
+                                        "nama_mata_kuliah": "MK Pilihan 1 Bidang Minat",
+                                        "sks": "4"
+                                    },
+                                    {
+                                        "kode": "CSGE801092",
+                                        "nama_mata_kuliah": "Studi Mandiri",
+                                        "sks": "2"
+                                    }
+                                ]
+                            },
+                            {
+                                "semester": "Semester 3",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "-",
+                                        "nama_mata_kuliah": "MK Pilihan 2 Bidang Minat",
+                                        "sks": "4"
+                                    },
+                                    {
+                                        "kode": "-",
+                                        "nama_mata_kuliah": "MK Pilihan Bebas",
+                                        "sks": "4"
+                                    },
+                                    {
+                                        "kode": "CSGE802097",
+                                        "nama_mata_kuliah": "Publikasi Ilmiah",
+                                        "sks": "2"
+                                    },
+                                    {
+                                        "kode": "CSGE802098",
+                                        "nama_mata_kuliah": "Proposal Tesis",
+                                        "sks": "2"
+                                    }
+                                ]
+                            },
+                            {
+                                "semester": "Semester 4",
+                                "daftar_mata_kuliah": [
+                                    {
+                                        "kode": "CSCM802099",
+                                        "nama_mata_kuliah": "Tesis",
+                                        "sks": "6"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "peminatan_kurikulum_2020": [
+                {
+                    "nama_peminatan": "Ilmu Komputer",
+                    "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/peminatan-ilmu-komputer/"
+                },
+                {
+                    "nama_peminatan": "Sistem Informasi",
+                    "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/peminatan-sistem-informasi/"
+                }
+            ],
+            "specialization_tracks_kurikulum_2024": [
+                {
+                    "nama_track": "Artificial Intelligence & Data Science",
+                    "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/specialization-track-artificial-intelligence-data-science/"
+                },
+                {
+                    "nama_track": "Human-Centered Software Engineering",
+                    "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/specialization-track-human-centered-software-engineering/"
+                },
+                {
+                    "nama_track": "Computer Networks and Information Security",
+                    "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/specialization-track-computer-networks-and-information-security/"
+                },
+                {
+                    "nama_track": "Information Systems for Digital Transformation",
+                    "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/specialization-track-information-systems-for-digital-transformation/"
+                }
+            ],
+            "calon_dosen_pembimbing": {
+                "deskripsi": "Dosen pembimbing pada Program Magister Ilmu Komputer wajib merupakan salah seorang staf pengajar tetap berpendidikan doktor. Para calon pembimbing dalam dilihat pada halaman Daftar Dosen Pembimbing.",
+                "tautan_daftar_dosen": [
+                    "https://cs.ui.ac.id/daftar-dosen-pembimbing-mik/",
+                    "https://cs.ui.ac.id/doktor-ilmu-komputer/daftar-dosen-pembimbing-program-doktor-s3/"
+                ]
+            },
+            "fasilitas_riset": {
+                "deskripsi": "Informasi mengenai lab riset dan pusat penelitian di Fasilkom UI dapat dilihat di Menu Penelitian pada halaman web Laboratorium dan Pusat Penelitian.",
+                "tautan_utama": "https://cs.ui.ac.id/laboratorium-pusat-penelitian/",
+                "daftar_laboratorium": [
+                    {
+                        "nama": "Intelligent Robots & Systems (IRoS)",
+                        "tautan": "https://iros.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Computer Systems Lab (CSL)",
+                        "tautan": "https://csl.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Digital Library and Distance Learning (DL2)",
+                        "tautan": "http://dl2.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "E-Government and E-Business (EGB)",
+                        "tautan": "https://egb.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Information Management (IM)",
+                        "tautan": "https://im.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Information Retrieval & Natural Language Processing (IR-NLP)",
+                        "tautan": "https://ir.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Machine Learning and Computer Vision (MLCV)",
+                        "tautan": "https://mlcv.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Reliable Software Engineering (RSE)",
+                        "tautan": "https://rse.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Cyber Security & Cryptography Research Group (CSC-RG)",
+                        "tautan": "https://security.cs.ui.ac.id/"
+                    }
+                ],
+                "pusat_penelitian": [
+                    {
+                        "nama": "UI AI Center for Excellence",
+                        "tautan": "https://tokopedia-ai.cs.ui.ac.id/"
+                    },
+                    {
+                        "nama": "Lexin: Center for Legal Informatics",
+                        "tautan": "https://lexin.cs.ui.ac.id/"
+                    }
+                ]
+            },
+            "frequently_asked_questions": [
+                {
+                    "pertanyaan": "Apa saja program Pasca Sarjana yang ditawarkan Fakultas Ilmu Komputer UI?",
+                    "jawaban": "Ada tiga program studi Pasca Sarjana yang ditawarkan Fakultas Ilmu Komputer UI, yaitu dua program studi pada jenjang Magister dan satu program studi pada jenjang Doktor:\n- Program Magister Teknologi Informasi (MTI)\n- Program Magister Ilmu Komputer (MIK)\n- Program Doktor Ilmu Komputer(DIK)"
+                },
+                {
+                    "pertanyaan": "Apa saja jalur penerimaan/seleksi masuk program Pasca Sarjana?",
+                    "jawaban": "Program Pasca Sarjana Fakultas Ilmu Komputer UI hanya menerima mahasiswa melalui jalur Seleksi Masuk UI (SIMAK UI)."
+                },
+                {
+                    "pertanyaan": "Kapan biasanya masa penerimaan program pascasarjana?",
+                    "jawaban": "Penerimaan mahasiswa di program Pasca Sarjana dilakukan di tiap semester. Pendaftaran jenjang Pascasarjana dibuka tiga kali dalam 1 tahun akademik, yakni:\n\nSemester Gasal\n- Gelombang 1 pendaftaran Februari – Maret\n- Gelombang 2 pendaftaran Mei – Juni\n- Registrasi dilakukan secara online, melalui https://penerimaan.ui.ac.id\n\nSemester Genap\n- Gelombang 3 pendaftaran Oktober – November\n- Registrasi dilakukan secara online, melalui https://penerimaan.ui.ac.id"
+                },
+                {
+                    "pertanyaan": "Apa perbedaan antara program Magister Ilmu Komputer (MIK) dan Magister Teknologi Informasi (MTI)?",
+                    "jawaban": "Program Magister Ilmu Komputer (MIK) berfokus pada pengembangan keilmuan di bidang Ilmu Komputer yang meliputi juga Teknologi Informasi, Rekayasa Perangkat Lunak, serta Sistem Informasi. Program ini sangat berorientasi riset, dan setiap mahasiswa MIK akan terlibat dalam penelitian melalui proyek tesis dan terafiliasi dengan salah satu lab riset di Fasilkom UI.\n\nProgram Magister Teknologi Informasi (MTI) berorientasi pada profesi ahli Teknologi Informasi, dan membekali mahasiswa dengan ilmu teoritis maupun praktis mengenai perkembangan mutakhir di bidang Teknologi Informasi. Mayoritas tenaga pengajar memiliki pengalaman industri TI yang sangat kaya. Fokus pendidikan terletak pada pengembangan kemampuan dan kapabilitas manajerial di bidang TI, dan sangat mendukung karir di industri teknologi informasi dan komunikasi."
+                },
+                {
+                    "pertanyaan": "Berapa daya tampung penerimaan masing-masing Program Pascasarjana Fasilkom UI?",
+                    "jawaban": "Info daya tampung masing-masing program Pascasarjana dapat dilihat pada tautan berikut: https://penerimaan.ui.ac.id/id/period/program/1601"
+                },
+                {
+                    "pertanyaan": "Di mana lokasi perkuliahannya?",
+                    "jawaban": "Perkuliahan program studi Magister Ilmu Komputer (MIK) dilakukan di Depok dan program studi Magister Teknologi Informasi (MTI) di Salemba."
+                },
+                {
+                    "pertanyaan": "Apakah ditawarkan kelas eksekutif/Kelas Sabtu-Minggu?",
+                    "jawaban": "Tidak ada."
+                },
+                {
+                    "pertanyaan": "Bagaimana karir lulusan Pascasarjana Fasilkom UI?",
+                    "jawaban": "Lulusan program studi Magister Ilmu Komputer (MIK) memiliki kemampuan dan pengetahuan untuk melakukan pengembangan keilmuan di bidang TIK melalui kegiatan akademik seperti riset maupun pendidikan. Sebagian besar lulusan MIK UI menjadi dosen maupun peneliti di institusi/perguruan tinggi. Selain itu, dengan menempuh program MIK, artinya kemampuan dan track record riset sudah mulai dikembangkan, dan hal ini membuka peluang untuk meneruskan studi doktoral (S3) di berbagai institusi terkemuka di seluruh dunia.\n\nLulusan program studi Magister Teknologi Informasi (MTI) diharapkan mempunyai kemampuan dan pengetahuan dalam bidang TI, untuk membina karir sebagai manajer atau CIO (Chief Information Officer) dalam organisasi atau perusahaan yang akan memanfaatkan TI secara ekstensif. Beberapa bidang yang menjadi lapangan kerja bagi lulusan MTI UI antara lain: IT/IS auditor, IT Manajer, CIO baik untuk swasta maupun pemerintahan, Software Engineer, IT/IS consultant, dsb."
+                },
+                {
+                    "pertanyaan": "Apakah biaya pendidikan program Pascasarjana Fasilkom UI bisa dicicil?",
+                    "jawaban": "Ya, dapat dicicil dengan memberikan pernyataan dan surat permohonan cicilan kepada Pimpinan Fakultas."
+                },
+                {
+                    "pertanyaan": "Berapa lama masa studi untuk program Pascasarjana Magister Ilmu Komputer?",
+                    "jawaban": "Secara normal, lama studi untuk jenjang Magister adalah 4 semester. Masa studi tersebut bisa menjadi lebih singkat/lama tergantung dari prestasi dan jumlah SKS yang diambil setiap semesternya."
+                },
+                {
+                    "pertanyaan": "Apakah program Pascasarjana Fasilkom UI menerima mahasiswa pindahan dari perguruan tinggi lain?",
+                    "jawaban": "Tidak, setiap mahasiswa harus lulus terlebih dahulu melalui jalur masuk yang sudah ditetapkan oleh Universitas Indonesia (SIMAK UI). Mahasiswa yang sudah pernah kuliah di Perguruan Tinggi lain bisa melakukan Transfer Kredit yang jumlahnya akan ditentukan oleh Panitia yang dibentuk oleh Fakultas Ilmu Komputer UI."
+                },
+                {
+                    "pertanyaan": "Apakah program Pascasarjana Fasilkom UI ini sudah terakreditasi?",
+                    "jawaban": "Ya, program studi Magister Ilmu Komputer (MIK) telah terakreditasi Unggul oleh LAM INFOKOM. Sertifikat akreditasi dapat diunduh melalui tautan berikut: https://cs.ui.ac.id/accreditation-certificates/"
+                }
+            ]
+        }
+    }
+}

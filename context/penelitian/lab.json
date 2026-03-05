@@ -1,0 +1,246 @@
+{
+  "tautan": "https://cs.ui.ac.id/laboratorium-pusat-penelitian/",
+  "penelitian_fasilkom": {
+    "pengantar": {
+      "judul": "Penelitian Fasilkom UI",
+      "deskripsi": "Penelitian di Fasilkom UI mencakup dua bidang ilmu utama, yaitu ilmu komputer dan sistem informasi. Kegiatan penelitian pada bidang-bidang ilmu tersebut terpusat dalam tujuh laboratorium penelitian dan dua pusat penelitian."
+    },
+    "laboratorium_penelitian": [
+      {
+        "nama": "Intelligent Robotics & Socio-Interactive Systems (IRoS)",
+        "kepala_lab": "Prof. Dr.Eng. Wisnu Jatmiko",
+        "deskripsi": "Lab IRoS ini berfokus pada penelitian yang berkaitan dengan pengembangan sistem robotik cerdas. Area kajiannya mencakup sistem sensor multimodal, model-model representasi data dan analitika untuk pengambilan keputusan pada sistem robotika, serta sistem aktuator robotika dinamis.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/06/cta-akademik-10-900x500.jpg",
+        "topik_penelitian": [
+          "Tele-USG and Tele-EKG",
+          "Odor Source Localization with Swarm Robot",
+          "Wireless Sensor Network",
+          "Intelligent control and navigation for unmanned aerial vehicles"
+        ],
+        "tautan_website": "https://iros.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/wisnu-jatmiko/"
+      },
+      {
+        "nama": "Machine Learning & Computer Vision (MLCV)",
+        "kepala_lab": "Dr. Erdefi Rakun",
+        "deskripsi": "Lab MLCV memfokuskan dalam penelitian yang berkaitan dengan manipulasi, analisis, serta interpretasi data berupa citra atau gambar. Metode-metode yang digunakan sangat beragam, mulai dari metode yang mengolah informasi detil yang tersimpan pada tingkat piksel sampai metode yang secara geometris membagi citra dalam beberapa region untuk membentuk pola.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/10/ai-mlcv-research-sibi-900x500-2-900x500.jpg",
+        "topik_penelitian": [
+          "Feature Extraction and Selection (Color, Texture, Shape, Association Rules)",
+          "Image Segmentation, Clustering, and Classification",
+          "Object Matching and Recognition",
+          "Content-Based Image Retrieval System (CBIR)"
+        ],
+        "tautan_website": "http://mlcv.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/erdefi-rakun/"
+      },
+      {
+        "nama": "Information Retrieval and Natural Language Processing (IR-NLP)",
+        "kepala_lab": "Prof. Dr. Indra Budi",
+        "deskripsi": "Lab IR-NLP berupaya untuk mengeksplorasi metode dan teknik pengorganisasian, representasi, penyimpanan, dan pencarian informasi dalam bentuk tekstual dan multimedia (ucapan, gambar, dan musik). Ada banyak sub bidang yang diteliti pada lab IR, seperti Cross-language Information Retrieval (CLIR), Geographical Information Retrieval, Music Retrieval, dan Image Retrieval.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/lab-ir-featured-photo-2-900x500.jpg",
+        "topik_penelitian": [
+          "Text mining",
+          "Computational linguistics",
+          "Natural language processing",
+          "Information retrieval"
+        ],
+        "tautan_website": "http://ir.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/indra-budi/"
+      },
+      {
+        "nama": "UI AI Center for Excellence",
+        "kepala_lab": "Dr. Adila A. Krisnadhi & Dr. Fariz Darari",
+        "deskripsi": "Tokopedia-UI Artificial Intelligence (AI) Center for Excellence tidak hanya berfungsi sebagai lab penelitian, melainkan merupakan pusat kegiatan di mana peneliti dari berbagai lab penelitian di Fasilkom UI dapat bekerja sama di antara mereka sendiri maupun dengan mitra eksternal untuk menyelesaikan masalah kehidupan nyata menggunakan pendekatan AI.  Pusat penelitian ini dilengkapi dengan ruang kerja kolaboratif dan NVIDIA DGX-1, infrastruktur komputasi AI dan Deep Learning tercepat di Indonesia. Topik-topik penelitian terbaru dari AI Center antara lain:",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/lab-ir-featured-photo-2-900x500.jpg",
+        "topik_penelitian": [
+          "AI in e-commerce",
+          "AI in finance",
+          "AI in education"
+        ],
+        "tautan_website": "https://tokopedia-ai.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/adila-alfa-krisnadhi/"
+      },
+      {
+        "nama": "UI Center for Legal Informatics (Lexin)",
+        "kepala_pusat": null,
+        "deskripsi": "Universitas Indonesia Center for Legal Informatics (Lexin) adalah pusat inovasi yang berkomitmen penuh untuk mendorong kemajuan dalam teknologi hukum dan penelitian informatika hukum. Melalui kolaborasi antardisiplin ilmu dan pemanfaatan teknologi terkini, Lexin bertujuan untuk membentuk masa depan praktik hukum yang lebih efisien, transparan, dan akurat.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2025/03/thumbnail-lexin-fasilkom-ui.jpg",
+        "topik_penelitian": [
+          "Artificial Intelligence in Legal",
+          "Legal Knowledge Extraction",
+          "Legal Technology Platforms"
+        ],
+        "tautan_website": "https://lexin.cs.ui.ac.id/",
+        "tautan_profil_kepala": null
+      },
+      {
+        "nama": "Computer Systems Lab (CSL)",
+        "kepala_lab": "Muhammad Hafizhuddin Hilman, Ph.D.",
+        "deskripsi": "Lab CSL secara aktif berupaya mengembangkan protokol, algoritma, dan kerangka kerja generasi masa depan untuk Manajemen Big Data, Jaringan Komputer, Komputasi Kinerja Tinggi, dan Sistem Waktu Nyata. Kami melakukan sinkronisasi secara harmonis dengan para ahli dari berbagai bidang ilmu komputer dan ilmuwan multidisiplin untuk menciptakan aplikasi dan platform yang berkontribusi terhadap kehidupan kemanusiaan yang lebih baik.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2023/09/csl-lab-ui.jpg",
+        "topik_penelitian": [
+          "Computer networks",
+          "Cloud computing",
+          "Big data infrastructure"
+        ],
+        "tautan_website": "https://csl.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/muhammad-hafizhuddin-hilman/"
+      },
+      {
+        "nama": "Cyber Security & Cryptography Research Group (CSC-RG)",
+        "kepala_lab": "Dr. Wahyu Catur Wibowo",
+        "deskripsi": "CSC-RG berfokus pada penelitian dan pendidikan untuk memecahkan masalah keamanan siber melalui inisiatif penelitian multidisiplin dan terintegrasi. CSCC berkomitmen untuk mengembangkan pengetahuan keamanan siber dan mengupayakan kemajuan keamanan siber yang mutakhir baik dalam praktik maupun kebijakan.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/cscc-featured-photo-1-900x500.jpg",
+        "topik_penelitian": [
+          "Sistem informasi perhitungan (SITUNG) berbasis blockchain",
+          "Threat modeling",
+          "Secure computing",
+          "Large systems security"
+        ],
+        "tautan_website": "http://security.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/wahyu-catur-wibowo/"
+      },
+      {
+        "nama": "Reliable Software Engineering (RSE)",
+        "kepala_lab": "Prof. Eko K. Budiardjo",
+        "deskripsi": "Kegiatan penelitian lab RSE berfokus pada pengembangan perangkat lunak yang aman dan dapat diandalkan dari berbagai aspek, seperti requirements engineering, maintainability, testability, dan lain-lain. Pengembangan teori dalam penelitian-penelitian pada lab ini banyak dilatarbelakangi oleh logika matematis seperti formal methods.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/lab-rse-featured-photo-3-900x500.jpg",
+        "topik_penelitian": [
+          "Software Product Line Engineering (SPLE)",
+          "Theorem Prover",
+          "Program Refinement",
+          "Software Quality Assurance",
+          "Requirements engineering",
+          "Maintainability",
+          "Testability"
+        ],
+        "tautan_website": "http://rse.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/eko-kuswardono-budiardjo/"
+      },
+      {
+        "nama": "Digital Library & Distance Learning (DL2)",
+        "kepala_lab": "Prof. Dr. Harry B. Santoso",
+        "deskripsi": "Kegiatan lab DL2 pada umumnya berkisar pada pengembangan teori dan sistem informasi, khususnya dalam konteks e-learning dan pengalaman pengguna (user experience). Kegiatan penelitian pada DL2 ini juga merambah ranah bisnis digital, khusus dalam aspek user experience dari artifak-artifak organisasi bisnis digital.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/pusat-bahasa-arab-dl2-900x500.jpg",
+        "topik_penelitian": [
+          "Open Education Resources (OER)",
+          "Massive Open Online Learning (MOOC)",
+          "User Experience Design Measurements",
+          "Digital Business User Experience",
+          "E-learning",
+          "User experience"
+        ],
+        "tautan_website": "http://dl2.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/harry-budi-santoso/"
+      },
+      {
+        "nama": "E-Government & E-Business (EGB)",
+        "kepala_lab": "Prof. Ir. Dana Indra Sensuse, M.LIS., Ph.D.",
+        "deskripsi": "Lab EGB menggabungkan keahlian dan pengetahuan di bidang teknologi seperti (seperti layanan dan aplikasi web, arsitektur dan keamanan jaringan, rekayasa data dan informasi, pemodelan proses bisnis, dan interaksi manusia-komputer) yang terkait dengan pengembangan dan integrasi e-government dan e-business. Topik-topik penelitian terbaru dari lab EGB antara lain:",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/lab-egb-featured-photo-4-1-900x500.jpg",
+        "topik_penelitian": [
+          "e-Government and smart city",
+          "Digital business",
+          "Knowledge management",
+          "IS/IT adoption"
+        ],
+        "tautan_website": "http://egb.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/dana-indra-sensuse/"
+      },
+      {
+        "nama": "Information Management (IM)",
+        "kepala_lab": "Dr. Muhammad Rifki Shihab",
+        "deskripsi": "Lab IM memfokuskan kegiatan penelitiannya pada bidang manajemen sistem informasi yang luas, mulai dari manajemen strategis SI/TI seperti penyelarasan bisnis dengan TI, tata kelola TI hingga manajemen operasi SI/TI seperti manajemen layanan TI. Lab ini juga melihat dampak yang lebih luas dari komputer pada perilaku pengguna utamanya – manusia.",
+        "url_gambar": "https://cs.ui.ac.id/wp-content/uploads/2020/08/lab-im-featured-photo-2-900x500.jpg",
+        "topik_penelitian": [
+          "IS in healthcare",
+          "Business/IT alignment",
+          "IT governance",
+          "Sustainability and societal impact of IS/IT"
+        ],
+        "tautan_website": "https://im.cs.ui.ac.id/",
+        "tautan_profil_kepala": "https://cs.ui.ac.id/personnel/muhammad-rifki-shihab/"
+      }
+    ],
+    "agenda_penelitian": [
+      {
+        "judul_event": "Intelligent Robotics & Socio-Interactive Systems (IRoS)",
+        "tanggal": "01",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "Machine Learning & Computer Vision (MLCV)",
+        "tanggal": "02",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "Information Retrieval and Natural Language Processing (IR-NLP)",
+        "tanggal": "03",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "UI AI Center for Excellence (Tokopedia-UI AI Center)",
+        "tanggal": "04",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "UI Center for Legal Informatics (Lexin)",
+        "tanggal": "05",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "Computer Systems Lab (CSL)",
+        "tanggal": "06",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "Cyber Security & Cryptography Research Group (CSC-RG)",
+        "tanggal": "07",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "Reliable Software Engineering (RSE)",
+        "tanggal": "08",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "Digital Library & Distance Learning (DL2)",
+        "tanggal": "09",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "E-Government & E-Business (EGB)",
+        "tanggal": "10",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      },
+      {
+        "judul_event": "Information Management (IM)",
+        "tanggal": "11",
+        "bulan": "JAN",
+        "waktu": "08.00 - 16.00 WIB",
+        "lokasi": "Fasilkom UI, Kampus Depok"
+      }
+    ]
+  }
+}

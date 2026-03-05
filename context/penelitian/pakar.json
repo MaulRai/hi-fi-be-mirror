@@ -1,0 +1,58 @@
+{
+  "tautan": "https://cs.ui.ac.id/daftar-pakar-fasilkom-ui/",
+  "pakar_fasilkom": {
+    "judul": "Pakar Fakultas Ilmu Komputer, Universitas Indonesia",
+    "deskripsi": "Sebagai fakultas ilmu komputer dan sistem informasi terkemuka di Indonesia, Fakultas Ilmu Komputer Universitas Indonesia merupakan tempat berkumpulnya pakar yang terbaik di bidangnya masing-masing. Pada halaman ini, Anda dapat mencari pakar dengan menelusuri bidang-bidang kepakaran di bawah ini.",
+    "subjudul": "Bidang Kepakaran",
+    "daftar_kepakaran": [
+      {
+        "bidang": "IS/IT Management & Governance",
+        "tautan": "https://cs.ui.ac.id/pakar-sistem-informasi/"
+      },
+      {
+        "bidang": "E-government",
+        "tautan": "https://cs.ui.ac.id/pakar-e-government/"
+      },
+      {
+        "bidang": "E-business",
+        "tautan": "https://cs.ui.ac.id/pakar-e-business/"
+      },
+      {
+        "bidang": "E-learning",
+        "tautan": "https://cs.ui.ac.id/pakar-e-learning/"
+      },
+      {
+        "bidang": "Infrastructure & Cloud Computing",
+        "tautan": "https://cs.ui.ac.id/pakar-infrastructure-cloud-computing/"
+      },
+      {
+        "bidang": "Technology Entrepreneurship & Digital Economy",
+        "tautan": "https://cs.ui.ac.id/pakar-digital-entrepreneurship-startups/"
+      },
+      {
+        "bidang": "User Experience",
+        "tautan": "https://cs.ui.ac.id/pakar-user-experience/"
+      },
+      {
+        "bidang": "Software Engineering",
+        "tautan": "https://cs.ui.ac.id/pakar-software-engineering/"
+      },
+      {
+        "bidang": "Data Science & Analytics",
+        "tautan": "https://cs.ui.ac.id/pakar-data-science-analytics/"
+      },
+      {
+        "bidang": "Cyber Security",
+        "tautan": "https://cs.ui.ac.id/pakar-cyber-security/"
+      },
+      {
+        "bidang": "Artificial Intelligence",
+        "tautan": "https://cs.ui.ac.id/pakar-artificial-intelligence/"
+      },
+      {
+        "bidang": "Legal Tech/Reg Tech (Teknologi Hukum)",
+        "tautan": "https://cs.ui.ac.id/pakar-informatika-teknologi-hukum/"
+      }
+    ]
+  }
+}

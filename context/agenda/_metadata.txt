@@ -1,0 +1,29 @@
+==================================================
+📁 Analyzing File: context\agenda\agenda-fakultas.json
+==================================================
+Hierarki Struktur:
+├── agenda_fakultas : <list>
+  └── [List containing 27 items]
+      Sample item structure (Index 0):
+      ├── tautan_agenda : <str> = "https://cs.ui.ac.id/..."
+      ├── tautan_gambar : <str> = "https://cs.ui.ac.id/..."
+      ├── tanggal : <str> = "11"
+      ├── bulan : <str> = "FEB"
+      ├── judul_event : <str> = "Promosi Doktor Ilmu ..."
+      ├── waktu : <str> = "1:30 pm - 3:30 pm"
+      ├── lokasi : <str> = "Conference Room, 4th..."
+
+==================================================
+📁 Analyzing File: context\agenda\staff-timeline.json
+==================================================
+Hierarki Struktur:
+├── staff-timeline : <list>
+  └── [List containing 7 items]
+      Sample item structure (Index 0):
+      ├── tautan_staff_timeline : <str> = "https://cs.ui.ac.id/..."
+      ├── tautan_gambar : <str> = "https://cs.ui.ac.id/..."
+      ├── tanggal : <str> = "01"
+      ├── bulan : <str> = "MAR"
+      ├── judul_event : <str> = "Prof. Heru Suhartant..."
+      ├── waktu : <str> = "08.45 - 15.45"
+      ├── lokasi : <str> = "Virtual"

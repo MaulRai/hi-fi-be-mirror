@@ -1,0 +1,73 @@
+==================================================
+📁 Analyzing File: context\kemahasiswaan\kehidupan-kampus.json
+==================================================
+Hierarki Struktur:
+└── [List containing 25 items]
+    Sample item structure (Index 0):
+    ├── domain : <str> = "cs.ui.ac.id"
+    ├── bagian : <str> = "kemahasiswaan"
+    ├── subbagian : <str> = "kehidupan_kampus"
+    ├── jenis : <str> = "pengantar_kehidupan_..."
+    ├── judul : <str> = "Kehidupan Mahasiswa ..."
+    ├── deskripsi : <str> = "Fasilkom UI adalah k..."
+    ├── tautan : <NoneType> = None
+    ├── url_gambar : <str> = "https://cs.ui.ac.id/..."
+    ├── tampilan : <NoneType> = None
+
+==================================================
+📁 Analyzing File: context\kemahasiswaan\layanan-mahasiswa.json
+==================================================
+Hierarki Struktur:
+├── kemahasiswaan : <dict>
+  ├── layanan_mahasiswa : <dict>
+    ├── judul_seksi : <str> = "Layanan untuk Mahasi..."
+    ├── daftar_layanan : <list>
+      └── [List containing 15 items]
+          Sample item structure (Index 0):
+          ├── nama : <str> = "SIAK NG"
+          ├── deskripsi : <str> = "Sistem Informasi Aka..."
+          ├── tautan : <str> = "https://academic.ui...."
+          ├── url_gambar : <str> = "https://cs.ui.ac.id/..."
+    ├── denah_dan_virtual_tour : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── nama : <str> = "Denah Gedung Lama & ..."
+          ├── deskripsi : <str> = "Cari Ruangan di Gedu..."
+          ├── tautan : <str> = "https://tour.cs.ui.a..."
+          ├── url_gambar : <str> = "https://cs.ui.ac.id/..."
+    ├── peta_transportasi : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── nama : <str> = "Peta Transportasi Ka..."
+          ├── url_gambar : <str> = "https://cs.ui.ac.id/..."
+
+==================================================
+📁 Analyzing File: context\kemahasiswaan\prestasi-mahasiswa.json
+==================================================
+Hierarki Struktur:
+├── kemahasiswaan : <dict>
+  ├── prestasi_mahasiswa : <dict>
+    ├── pengantar : <list>
+      └── [List containing 2 items]
+          Sample item structure (Index 0):
+          ├── <str> = "Para mahasiswa Fakul..."
+    ├── arsip_prestasi : <dict>
+      ├── judul : <str> = "Berita Prestasi"
+      ├── daftar_tautan : <list>
+        └── [List containing 5 items]
+            Sample item structure (Index 0):
+            ├── tahun : <str> = "2021"
+            ├── judul : <str> = "Prestasi Mahasiswa 2..."
+            ├── tautan : <str> = "https://lumbung.cs.u..."
+    ├── pelaporan_prestasi : <dict>
+      ├── judul : <str> = "Laporkan Prestasimu"
+      ├── deskripsi : <str> = "Bagi kamu mahasiswa ..."
+      ├── tombol_aksi : <dict>
+        ├── teks : <str> = "Lapor Sekarang"
+        ├── tautan : <str> = "https://kemahasiswaa..."
+    ├── prestasi_mahasiswa_2025 : <list>
+      └── [List containing 5 items]
+          Sample item structure (Index 0):
+          ├── <str> = "https://cs.ui.ac.id/..."
+    ├── quote : <str> = "Tetaplah selalu giat..."
+    ├── quote_author : <str> = "Muhammad Ayaz Dzulfi..."

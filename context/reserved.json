@@ -1,0 +1,25 @@
+{
+    "jurusan": {
+        "sarjana": {
+            "ilmu komputer": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+            "sistem informasi": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
+            "teknologi informasi": "https://cs.ui.ac.id/sarjana-teknologi-informasi/"
+        },
+        "magister": {
+            "ilmu komputer": "https://cs.ui.ac.id/magister-ilmu-komputer/",
+            "teknologi informasi": "https://cs.ui.ac.id/magister-teknologi-informasi/"
+        },
+        "doktor": {
+            "ilmu komputer": "https://cs.ui.ac.id/doktor-ilmu-komputer/"
+        }
+    },
+
+    "beasiswa": "https://cs.ui.ac.id/beasiswa/",
+
+    "compfest": "https://cs.ui.ac.id/kehidupan-kampus/",
+    "bem": "https://cs.ui.ac.id/kehidupan-kampus/",
+    "perak": "https://cs.ui.ac.id/kehidupan-kampus/",
+    "ristek": "https://cs.ui.ac.id/kehidupan-kampus/",
+    "fuki": "https://cs.ui.ac.id/kehidupan-kampus/"
+
+}

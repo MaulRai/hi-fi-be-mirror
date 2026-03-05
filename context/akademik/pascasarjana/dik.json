@@ -1,0 +1,282 @@
+{
+  "tautan": "https://cs.ui.ac.id/doktor-ilmu-komputer/",
+  "program_studi": {
+    "nama": "Doktor Ilmu Komputer",
+    "deskripsi_umum": "Program studi Doktor Ilmu Komputer (DIK) yang dibuka pada tahun 1998 dirancang untuk mencetak lulusan yang memiliki kemampuan meneliti dalam bidang Ilmu Komputer sebagai kelanjutan jenjang magister bidang Ilmu Komputer. Perkuliahan program studi DIK diselenggarakan pada pagi dan siang hari di Kampus Fasilkom UI Depok. Program studi DIK menekankan integrasi antara pendidikan pascasarjana dan kegiatan riset. Mahasiswa diharapkan terlibat aktif dalam riset di Fakultas Ilmu Komputer UI. Kurikulum program studi DIK disusun sedemikian rupa sehingga mahasiswa mendapatkan kesempatan untuk memperoleh pengetahuan yang luas dan pengalaman meneliti dalam bidang Ilmu Komputer. Pilihan-pilihan mata kuliah diberikan supaya mahasiswa dapat menyusun program pendidikannya sesuai dengan minat risetnya. Dari segi keilmuan dan keprofesian, lulusan dari program studi ini diharapkan mempunyai kompetensi utama sebagai berikut:",
+    "kompetensi_utama": [
+      "Mampu menciptakan orisinalitas/pembaharuan dari perkembangan mutakhir state-of-the-art di bidang ilmu komputer/komputasi.",
+      "Mampu menyusun artikel ilmiah dan dipublikasikan dalam jurnal berstandar internasional yang di review oleh pakar pada bidangnya.",
+      "Mampu merekomendasikan penyelesaian permasalahan kompleks di bidang ilmu komputasi melalui pendekatan inter, multi, dan transdisipliner.",
+      "Mampu merekomendasikan penyelesaian permasalahan kompleks di bidang ilmu komputasi melalui pendekatan inter, multi, dan transdisipliner.",
+      "Mampu mengelola, memimpin, dan mengembangkan riset pada bidang ilmu komputer."
+    ],
+    "status_akreditasi": "Program Doktor Ilmu Komputer sudah terakreditasi Unggul oleh LAM INFOKOM. Sertifikat akreditasi dapat diunduh melalui tautan berikut: https://cs.ui.ac.id/accreditation-certificates/",
+    "visi_dan_misi": {
+      "visi": "",
+      "misi": [
+        "Menghasilkan pakar dalam bidang Ilmu Komputer dan Teknologi Informasi yang memiliki integritas tinggi dan handal dalam pengembangan ilmu komputer.",
+        "Menghasilkan berbagai inovasi untuk menyelesaikan masalah-masalah yang dihadapi melalui penelitian-penelitian di bidang ilmu komputer.",
+        "Berpartisipasi dalam meningkatkan daya saing bangsa melalui penelitian-penelitian dan pendidikan di bidang ilmu komputer dengan tetap berlandaskan moral, etika, dan budi pekerti."
+      ]
+    },
+    "lama_studi": {
+      "deskripsi": "Program studi Doktor Ilmu Komputer dapat diselesaikan minimal dalam 6 semester dan maksimal dalam 10 semester. Klik button “Student Journey” berikut untuk menyimak milestones yang diharapkan selama masa studi.",
+      "student_journey": [
+        {
+          "keterangan": "Student Journey (kurikulum 2020)",
+          "tautan": "https://cs.ui.ac.id/student-journey-doktor-ilmu-komputer2020/"
+        },
+        {
+          "keterangan": "Student Journey (kurikulum 2024)",
+          "tautan": "https://cs.ui.ac.id/student-journey-doktor-ilmu-komputer2024/"
+        }
+      ]
+    },
+    "kriteria_penerimaan": [
+      "Memperoleh persetujuan calon dosen pembimbing.",
+      "Lulus ujian tertulis saringan masuk Universitas yang terdiri dari TPA dan bahasa Inggris.",
+      "Lulus Ujian tertulis bidang ilmu dan ujian wawancara di tingkat Fakultas.",
+      "Kesesuaian usulan topik riset dengan kegiatan lab riset di Fasilkom UI.",
+      "Track record penelitian dan latar belakang akademik yang terkait dengan arah riset.",
+      "Komitmen waktu dan biaya untuk menyelesaikan studi DIK dengan baik."
+    ],
+    "persyaratan_pendaftaran": [
+      "Memiliki ijazah Magister (S2) pada latar belakang sebidang (ilmu komputer / informatika, sistem informasi, teknik komputer) atau yang terkait dengan topik riset yang diusulkan, dengan Indeks Prestasi Kumulatif (IPK) minimal 3.00 (pada skala 4.00).",
+      "Calon mahasiswa sudah harus mendapatkan pernyataan tertulis kesediaan calon pembimbing dari seorang dosen tetap Fasilkom UI yang telah bergelar doktor dengan Jabatan Fungsional Guru Besar atau Lektor Kepala (Promotor) dan Lektor (Kopromotor). Dalam rangka memberikan persetujuan ini, dosen yang bersangkutan dapat saja memberikan tugas mandiri untuk menguji kesesuaian dan kelayakan potensi riset calon mahasiswa, misalnya membuat rangkuman paper ilmiah, atau mempresentasikan suatu topik tertentu. Calon mahasiswa perlu menghubungi calon pembimbing jauh-jauh hari sebelum batas pendaftaran.",
+      "Calon mahasiswa, khususnya yang belum memiliki publikasi internasional, diutamakan yang telah memiliki sertifikat Academic Writing in English (minimum tingkat Elementary) atau English for Research Writing dari lembaga yang bereputasi misalnya dari Lembaga Bahasa Internasional Fakultas Ilmu Pengetahuan Budaya Universitas Indonesia atau lembaga bereputasi lainnya."
+    ],
+    "persyaratan_administrasi": {
+      "dokumen": [
+        "Ijazah magister dan ijazah sarjana yang telah dilegalisir.",
+        "Transkrip akademik magister dan sarjana yang telah dilegalisir.",
+        "Lembar Research Statement (2-3 halaman) yang berisi pernyataan minat dan motivasi riset.",
+        "Surat rekomendasi dari dua mantan dosen pembimbing atau atasan mengenai kemampuan akademik.",
+        "Surat izin dari atasan (apabila sedang bekerja).",
+        "Surat pernyataan kesanggupan untuk memenuhi kewajiban pembiayaan kuliah atau pernyataan beasiswa bila mendapatkan beasiswa dari institusi.",
+        "CV lengkap yang memperlihatkan track record terkait dengan arah riset (template)",
+        "Surat pernyataan kesediaan calon pembimbing dari salah satu dosen Fakultas Ilmu Komputer yang telah bergelar doktor (template) dengan detail ketentuan sebagai berikut: Dosen dengan jabatan fungsional Guru Besar atau Lektor Kepala sebagai calon Promotor; Dosen dengan jabatan fungsional minimal Lektor sebagai Kopromotor. Keberadaan Kopromotor bersifat opsional.",
+        "Proposal penelitian doktoral."
+      ],
+      "catatan": [
+        "Berkas tambahan harus sudah diserahkan pada saat ujian bidang dalam bentuk softcopy (via email ke sekreakademik@cs.ui.ac.id).",
+        "Kelalaian dalam mengunggah salah satu dari dokumen-dokumen di atas menyebabkan calon didiskualifikasi dalam proses pendaftaran masuk program studi DIK Fasilkom UI."
+      ],
+      "tautan_penting": [
+        {
+          "keterangan": "Rincian Berkas Tambahan (Lampiran CV)",
+          "tautan": "https://cs.ui.ac.id/wp-content/uploads/2020/10/Informasi-DIK_Lampiran-CV.pdf"
+        },
+        {
+          "keterangan": "Formulir Rekomendasi",
+          "tautan": "https://cs.ui.ac.id/wp-content/uploads/2023/07/IND-form-rekomendasi-doktor-2-page-SL-2023.pdf"
+        },
+        {
+          "keterangan": "Formulir Persetujuan Calon Pembimbing",
+          "tautan": "https://cs.ui.ac.id/wp-content/uploads/2023/07/IND-form-persetujuan-calon-pembimbing-SL-2023.pdf"
+        }
+      ]
+    },
+    "tanggal_penting": {
+      "deskripsi": "Berikut adalah informasi jadwal pelaksanaan pendaftaran SIMAK UI.",
+      "jadwal": {
+        "kegiatan": "SIMAK Gasal Gelombang 1",
+        "pendaftaran": "23 Februari – 2 April 2026",
+        "ujian": "12 April 2026",
+        "pengumuman": "Paling Lambat 01 Mei 2026",
+        "ujian_komputasi": "TBA",
+        "ujian_wawancara": "TBA"
+      },
+      "jadwal2": {
+        "kegiatan": "SIMAK Gasal Gelombang 2",
+        "pendaftaran": "4 – 30 Mei 2026",
+        "ujian": "7 Juni 2026",
+        "pengumuman": "Palin Lambat 1 Juli 2026",
+        "ujian_komputasi": "TBA",
+        "ujian_wawancara": "1 s.d. 10 Juli 2026"
+      },
+      "jadwal3": {
+        "kegiatan": "SIMAK Genap",
+        "pendaftaran": "28 September – 23  Oktober 2026 ",
+        "ujian": "01 November 2026",
+        "pengumuman": "Paling Lambat 04 Desember 2026",
+        "ujian_komputasi": "TBA",
+        "ujian_wawancara": "TBA"
+      },
+      "keterangan_ujian_dan_wawancara": [
+        "Materi ujian Dasar Bidang Ilmu Komputasi meliputi: Network and Operating Systems, Programming, Algorithms and Data Structures, Mathematics and Theory of Computations, & Information Systems.",
+        "Mohon peserta mempersiapkan PPT Presentasi (singkat) yang memaparkan tentang Research statement, proposal penelitian, dan track record pendidikan, penelitian, dan pekerjaan sebelumnya.",
+        "Waktu wawancara kurang lebih 1 (satu) jam, hari dan tanggal akan menyesuaikan dengan kesediaan waktu tim seleksi calon mahasiswa.",
+        "Tidak semua calon mahasiswa akan diundang wawancara. Kewenangan mengundang ada pada tim seleksi calon mahasiswa.",
+        "Mohon peserta melakukan konfirmasi ulang ke pihak sekretariat akademik untuk memastikan tanggal wawancara."
+      ]
+    },
+    "kurikulum": {
+      "deskripsi": "Kurikulum Program Studi Doktor Ilmu Komputer (DIK) dirancang dan disusun sedemikian rupa sehingga para mahasiswa mendapatkan kesempatan untuk memperoleh pengetahuan yang luas dan pengalaman melakukan riset dalam bidang-bidang teknologi informasi dan komunikasi (TIK) seperti ilmu komputer, sistem informasi, rekayasa perangkat lunak, dan lain-lain. Kurikulum Program Studi DIK dirancang untuk diselesaikan dalam 6 semester, dan paling lama adalah 10 semester, dilaksanakan dengan beban studi 46 SKS."
+    },
+    "semsester1": {
+      "daftar_mata_kuliah": [
+        {
+          "kode": "CSGE900980",
+          "nama_mata_kuliah": "Metodologi Penelitian",
+          "sks": "6"
+        },
+        {
+          "kode": "CSGE900979",
+          "nama_mata_kuliah": "Filsafat Ilmu, Metodologi & Etika",
+          "sks": "2"
+        },
+        {
+          "kode": "Lihat Daftar",
+          "nama_mata_kuliah": "Mata Kuliah Pilihan 1",
+          "sks": "8"
+        }
+      ]
+    },
+    "semester2": {
+      "daftar_mata_kuliah": [
+        {
+          "kode": "Lihat daftar",
+          "nama_mata_kuliah": "Mata Kuliah Pilihan 2",
+          "sks": "8"
+        },
+        {
+          "kode": "CSCM901091",
+          "nama_mata_kuliah": "Publikasi Ilmiah : Kajian Literatur Lanjut",
+          "sks": "6"
+        }
+      ]
+    },
+    "semester3": {
+      "daftar_mata_kuliah": [
+        {
+          "kode": "CSCM900981",
+          "nama_mata_kuliah": "Proposal disertasi",
+          "sks": "8"
+        },
+        {
+          "kode": "CSCM901092",
+          "nama_mata_kuliah": "Publikasi Ilmiah : Seminar atau Konferensi",
+          "sks": "6"
+        }
+      ]
+    },
+    "semester4": {
+      "daftar_mata_kuliah": [
+        {
+          "kode": "CSCM900982",
+          "nama_mata_kuliah": " Seminar Hasil Disertasi I",
+          "sks": "18"
+        }
+      ]
+    },
+    "semester5": {
+      "daftar_mata_kuliah": [
+        {
+          "kode": "CSCM900983",
+          "nama_mata_kuliah": "Seminar Hasil Disertasi II",
+          "sks": "20"
+        }
+      ]
+    },
+    "semester6": {
+      "daftar_mata_kuliah": [
+        {
+          "kode": "CSCM900984",
+          "nama_mata_kuliah": "Sidang Promosi",
+          "sks": "4"
+        }
+      ]
+    },
+    "mata_kuliah_peminatan": {
+      "deskripsi": "Mata kuliah Peminatan pada program studi Doktor dapat dipilih dari mata kuliah bidang minat yang ditawarkan pada program studi Magister Ilmu Komputer (MIK). Mahasiswa juga dapat melakukan kajian pendalaman atas topik tertentu dengan mengambil mata kuliah Studi Mandiri. Di bawah ini adalah mata kuliah bidang minat pada kurikulum MIK 2020 terbagi ke dalam dua bidang minat, yaitu: Ilmu Komputer dan Sistem Informasi.",
+      "peminatan": [
+        {
+          "nama": "Ilmu Komputer",
+          "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/peminatan-ilmu-komputer/"
+        },
+        {
+          "nama": "Sistem Informasi",
+          "tautan": "https://cs.ui.ac.id/magister-ilmu-komputer/peminatan-sistem-informasi/"
+        }
+      ]
+    },
+    "calon_dosen_pembimbing": {
+      "deskripsi": "Pembimbing atau promotor pada Program Doktor Ilmu Komputer wajib merupakan salah seorang staf pengajar tetap berpendidikan doktor dengan jabatan fungsional Guru Besar atau Lektor Kepala. Promotor juga dapat dibantu oleh seorang atau dua orang Kopromotor dengan jabatan fungsional minimal Lektor. Para calon pembimbing dapat dilihat pada halaman Daftar Dosen Pembimbing.",
+      "tautan_daftar_dosen": "https://cs.ui.ac.id/daftar-dosen-pembimbing-program-doktor-s3/"
+    },
+    "fasilitas_riset": {
+      "deskripsi": "Informasi mengenai lab riset dan pusat penelitian di Fasilkom UI dapat dilihat di Menu Penelitian pada halaman web Laboratorium dan Pusat Penelitian.",
+      "tautan_utama": "https://cs.ui.ac.id/laboratorium-pusat-penelitian/",
+      "daftar_laboratorium": [
+        {
+          "nama": "Intelligent Robots & Systems (IRoS)",
+          "tautan": "https://iros.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Computer Systems Lab (CSL)",
+          "tautan": "https://csl.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Digital Library and Distance Learning (DL2)",
+          "tautan": "http://dl2.cs.ui.ac.id/"
+        },
+        {
+          "nama": "E-Government and E-Business (EGB)",
+          "tautan": "https://egb.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Information Management (IM)",
+          "tautan": "https://im.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Information Retrieval & Natural Language Processing (IR-NLP)",
+          "tautan": "https://ir.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Machine Learning and Computer Vision (MLCV)",
+          "tautan": "https://mlcv.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Reliable Software Engineering (RSE)",
+          "tautan": "https://rse.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Cyber Security & Cryptography Research Group (CSC-RG)",
+          "tautan": "https://security.cs.ui.ac.id/"
+        }
+      ],
+      "pusat_penelitian": [
+        {
+          "nama": "UI AI Center for Excellence",
+          "tautan": "https://tokopedia-ai.cs.ui.ac.id/"
+        },
+        {
+          "nama": "Lexin: Center for Legal Informatics",
+          "tautan": "https://lexin.cs.ui.ac.id/"
+        }
+      ]
+    },
+    "frequently_asked_questions": [
+      {
+        "pertanyaan": "Apakah yang perlu dipersiapkan oleh Calon Mahasiswa untuk mendaftar dan menempuh studi Doktor Ilmu Komputer?",
+        "jawaban": "- Lakukanlah studi dan riset mandiri sebelum Anda melamar S3/Doktor. Bacalah disertasi maupun jurnal/paper internasional yang terkait dengan topik yang diminati. Melalui hal ini, Anda akan mendapatkan ide dan wawasan yang lebih matang untuk mempersiapkan proposal penelitian S3.\n- Pilih dan tentukan topik riset yang sejalan dengan passion. Pastikan Anda mempersiapkan topik yang disukai dan diminati. Studi S3 akan menempuh waktu 3–5 tahun, untuk itu pastikan Anda mengerjakan riset yang disukai sebagaimana passion yang dimiliki, serta riset yang berdaya guna bagi masyarakat."
+      },
+      {
+        "pertanyaan": "Bagaimanakah saya dapat menghubungi calon pembimbing?",
+        "jawaban": "- Daftar dosen yang dapat membimbing mahasiswa Doktor Ilmu Komputer dapat dilihat pada Tab/Menu Daftar Dosen Pembimbing.\n- Informasi mengenai lab riset di Fasilkom UI dapat dilihat di tautan berikut: https://www.cs.ui.ac.id/?page_id=165\n- Tips dalam menghubungi calon pembimbing:\n  - Perhatikan area minat/kepakaran calon pembimbing, yang juga sejalan dengan minat dan topik riset Anda.\n  - Hubungilah calon pembimbing jauh-jauh hari sebelum batas pendaftaran. Tetap berupaya dan tidak mudah menyerah bila belum mendapatkan tanggapan dari calon pembimbing terkait. Dalam rangka memberikan persetujuan, Dosen yang bersangkutan dapat memberikan tugas mandiri untuk menguji kesesuaian dan kelayakan potensi riset calon mahasiswa, misalnya membuat rangkuman paper ilmiah, atau mempresentasikan topik tertentu."
+      },
+      {
+        "pertanyaan": "Untuk Ujian Dasar Bidang Ilmu Komputer, materi apa sajakah yang diujikan?",
+        "jawaban": "Materi ujian Dasar Bidang Ilmu Komputasi meliputi: Network and Operating Systems, Programming, Algorithms and Data Structures, Mathematics and Theory of Computations, & Information Systems."
+      },
+      {
+        "pertanyaan": "Untuk Wawancara dan Presentasi Rencana Penelitian, materi apa sajakah yang perlu calon mahasiswa persiapkan?",
+        "jawaban": "Mohon peserta mempersiapkan PPT Presentasi (singkat) yang memaparkan tentang Research statement, proposal penelitian, minat penelitian dan motivasi peserta, pengalaman/track record pendidikan, penelitian, dan pekerjaan sebelumnya."
+      },
+      {
+        "pertanyaan": "Apakah program studi Doktor Ilmu Komputer sudah terakreditasi?",
+        "jawaban": "Program Doktor Ilmu Komputer sudah terakreditasi Unggul oleh LAM INFOKOM. Sertifikat akreditasi dapat diunduh melalui tautan berikut: https://cs.ui.ac.id/accreditation-certificates/"
+      }
+    ]
+  }
+}
