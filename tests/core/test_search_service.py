@@ -1,7 +1,11 @@
 import json
 from unittest.mock import MagicMock
 
-from core.schemas.search import AdvancedSearchResponse, RelatedPage
+from core.schemas.search import (
+    AdvancedSearchResponse,
+    RegularSearchResponse,
+    RelatedPage,
+)
 from core.services import search_service as search_module
 from core.services.neo4j_service import RetrievedNode
 
@@ -43,7 +47,123 @@ def _patch_intent_files(monkeypatch):
     )
 
 
+def _make_service(monkeypatch, *, vector_results=None, keyword_results=None):
+    """Return a fully-patched SearchService instance."""
+    fake_embeddings = MagicMock()
+    fake_embeddings.embed_query.return_value = [0.1, 0.2]
+
+    fake_neo4j = MagicMock()
+    fake_neo4j.vector_search.return_value = vector_results or []
+    fake_neo4j.keyword_search.return_value = keyword_results or []
+
+    monkeypatch.setattr(
+        search_module, "HuggingFaceEmbeddings", MagicMock(return_value=fake_embeddings)
+    )
+    monkeypatch.setattr(
+        search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+    )
+    monkeypatch.setattr(
+        search_module, "Neo4jService", MagicMock(return_value=fake_neo4j)
+    )
+    _patch_intent_files(monkeypatch)
+    return search_module.SearchService(), fake_neo4j
+
+
+def _node(
+    title="Page",
+    tautan="https://example.com",
+    snippet="snippet",
+    labels=None,
+    score=0.8,
+    matched_by="vector",
+):
+    return RetrievedNode(
+        title=title,
+        tautan=tautan,
+        snippet=snippet,
+        labels=labels or ["Berita"],
+        score=score,
+        matched_by=matched_by,
+    )
+
+
+def _make_nodes(specs: list[dict] | None) -> list[RetrievedNode]:
+    if not specs:
+        return []
+    return [_node(**spec) for spec in specs]
+
+
+def _run_search(
+    monkeypatch,
+    *,
+    query: str = "x",
+    top_k: int = 5,
+    include_without_tautan: bool = False,
+    vector_specs: list[dict] | None = None,
+    keyword_specs: list[dict] | None = None,
+    **filters,
+):
+    service, _ = _make_service(
+        monkeypatch,
+        vector_results=_make_nodes(vector_specs),
+        keyword_results=_make_nodes(keyword_specs),
+    )
+    return service.advanced_search(
+        query,
+        top_k=top_k,
+        include_without_tautan=include_without_tautan,
+        **filters,
+    )
+
+
 class TestSearchService:
+    def test_embeddings_initialized_lazily(self, monkeypatch):
+        embeddings_ctor = MagicMock()
+        fake_neo4j_service = MagicMock()
+        monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", embeddings_ctor)
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        search_module.SearchService()
+        assert embeddings_ctor.call_count == 0
+
+    def test_regular_search_does_not_initialize_embeddings(self, monkeypatch):
+        embeddings_ctor = MagicMock()
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.keyword_search.return_value = [
+            RetrievedNode(
+                title="Layanan Mahasiswa",
+                tautan="https://example.com/layanan",
+                snippet="layanan kampus",
+                labels=["LayananMahasiswaItem"],
+                score=0.35,
+                matched_by="keyword",
+            )
+        ]
+
+        monkeypatch.setattr(search_module, "HuggingFaceEmbeddings", embeddings_ctor)
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.regular_search(
+            "layanan", top_k=5, include_without_tautan=False
+        )
+
+        assert isinstance(response, RegularSearchResponse)
+        assert response.total == 1
+        assert embeddings_ctor.call_count == 0
+
     def test_load_json_context_non_dict_and_exceptions(self, monkeypatch):
         class DummyPath:
             def __truediv__(self, _):
@@ -213,7 +333,7 @@ class TestSearchService:
             RelatedPage(
                 title="Reserved A",
                 tautan="https://a",
-                score=2.0,
+                score=1.0,
                 labels=["ReservedIntent"],
                 snippet="a",
                 matched_by="reserved",
@@ -221,7 +341,7 @@ class TestSearchService:
             RelatedPage(
                 title="Reserved Dup",
                 tautan="https://a",
-                score=1.9,
+                score=1.0,
                 labels=["ReservedIntent"],
                 snippet="dup",
                 matched_by="reserved",
@@ -478,6 +598,60 @@ class TestSearchService:
             "https://cs.ui.ac.id/doktor-ilmu-komputer/",
         ]
 
+    def test_regular_search_uses_lexical_only(self, monkeypatch):
+        fake_embeddings = MagicMock()
+        fake_embeddings.embed_query.return_value = [0.1, 0.2]
+
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.vector_search.return_value = [
+            RetrievedNode(
+                title="Should Not Be Used",
+                tautan="https://unused",
+                snippet="unused",
+                labels=["Berita"],
+                score=0.99,
+                matched_by="vector",
+            )
+        ]
+        fake_neo4j_service.keyword_search.return_value = [
+            RetrievedNode(
+                title="Layanan Mahasiswa",
+                tautan="https://example.com/layanan",
+                snippet="layanan kampus",
+                labels=["LayananMahasiswaItem"],
+                score=0.35,
+                matched_by="keyword",
+            )
+        ]
+
+        monkeypatch.setattr(
+            search_module,
+            "HuggingFaceEmbeddings",
+            MagicMock(return_value=fake_embeddings),
+        )
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.regular_search(
+            "layanan", top_k=5, include_without_tautan=False
+        )
+
+        assert isinstance(response, RegularSearchResponse)
+        assert response.total == 1
+        assert response.results[0].title == "Layanan Mahasiswa"
+
+        fake_neo4j_service.keyword_search.assert_called_once_with(
+            query_text="layanan", limit=20
+        )
+        fake_neo4j_service.vector_search.assert_not_called()
+        fake_embeddings.embed_query.assert_not_called()
+
     def test_get_search_service_singleton(self, monkeypatch):
         monkeypatch.setattr(search_module, "_search_service", None)
         monkeypatch.setattr(
@@ -491,3 +665,704 @@ class TestSearchService:
 
         assert first is second
         assert search_module.SearchService.call_count == 1
+
+    def test_normalize_filter_values_handles_empty_and_source_url(self):
+        normalized = search_module.SearchService._normalize_filter_values(
+            labels=[" Beasiswa ", "", "   ", "Akademik"],
+            matched_by=" Keyword+Vector ",
+            min_score=0.7,
+            has_tautan=True,
+            jenjang=" S1 ",
+            source="https://CS.UI.AC.ID/path",
+        )
+
+        assert normalized["labels"] == ["Beasiswa", "Akademik"]
+        assert normalized["matched_by"] == "hybrid"
+        assert normalized["min_score"] == 0.7
+        assert normalized["has_tautan"] is True
+        assert normalized["jenjang"] == "s1"
+        assert normalized["source"] == "cs.ui.ac.id"
+
+    def test_parse_filters_maps_jenjang_label_variants(self):
+        filters = search_module.SearchService._parse_filters(
+            labels=["S1", "Akademik"],
+            matched_by="vector",
+            min_score=0.5,
+            has_tautan=None,
+            jenjang="sarjana",
+            source="cs.ui.ac.id",
+        )
+
+        assert filters.labels == {"S1", "Akademik"}
+        assert filters.matched_by == "vector"
+        assert filters.min_score == 0.5
+        assert filters.has_tautan is None
+        assert filters.jenjang_labels == {"S1", "Sarjana"}
+        assert filters.source_host == "cs.ui.ac.id"
+
+
+class TestAdvancedSearchFilters:
+    """Memastikan advanced_search menerapkan semua filter MVP dengan benar."""
+
+    def test_filter_labels_single_match(self, monkeypatch):
+        response = _run_search(
+            monkeypatch,
+            query="info",
+            top_k=5,
+            labels=["Beasiswa"],
+            vector_specs=[
+                {
+                    "title": "Beasiswa A",
+                    "tautan": "https://a",
+                    "labels": ["Beasiswa"],
+                    "score": 0.9,
+                },
+                {
+                    "title": "Berita B",
+                    "tautan": "https://b",
+                    "labels": ["Berita"],
+                    "score": 0.8,
+                },
+            ],
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "https://a" in tautans
+        assert "https://b" not in tautans
+
+    def test_filter_labels_multiple(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["Beasiswa"], score=0.9),
+                _node(tautan="https://b", labels=["Akademik"], score=0.8),
+                _node(tautan="https://c", labels=["Berita"], score=0.7),
+            ],
+        )
+        response = service.advanced_search(
+            "x", top_k=5, labels=["Beasiswa", "Akademik"]
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "https://a" in tautans
+        assert "https://b" in tautans
+        assert "https://c" not in tautans
+
+    def test_filter_labels_no_match_returns_empty(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["Berita"], score=0.9),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, labels=["Beasiswa"])
+        assert response.total == 0
+        assert response.results == []
+
+    def test_filter_matched_by_vector_only(self, monkeypatch):
+        response = _run_search(
+            monkeypatch,
+            top_k=5,
+            matched_by="vector",
+            vector_specs=[
+                {"tautan": "https://vec", "matched_by": "vector", "score": 0.9},
+            ],
+            keyword_specs=[
+                {"tautan": "https://kw", "matched_by": "keyword", "score": 0.8},
+            ],
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "https://vec" in tautans
+        assert "https://kw" not in tautans
+
+    def test_filter_matched_by_keyword_only(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://vec", matched_by="vector", score=0.9),
+            ],
+            keyword_results=[
+                _node(tautan="https://kw", matched_by="keyword", score=0.8),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, matched_by="keyword")
+        tautans = [r.tautan for r in response.results]
+        assert "https://kw" in tautans
+        assert "https://vec" not in tautans
+
+    def test_filter_matched_by_hybrid_includes_both(self, monkeypatch):
+        """matched_by='hybrid' → node yang muncul di kedua index lolos."""
+        # Node dengan tautan sama dari dua sumber → merged matched_by = "keyword+vector"
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://shared", matched_by="vector", score=0.9),
+                _node(tautan="https://veconly", matched_by="vector", score=0.7),
+            ],
+            keyword_results=[
+                _node(tautan="https://shared", matched_by="keyword", score=0.6),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, matched_by="hybrid")
+        tautans = [r.tautan for r in response.results]
+        assert "https://shared" in tautans
+        assert "https://veconly" not in tautans
+
+    def test_filter_matched_by_no_match_returns_empty(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://vec", matched_by="vector", score=0.9)
+            ],
+            keyword_results=[],
+        )
+        response = service.advanced_search("x", top_k=5, matched_by="keyword")
+        assert response.total == 0
+
+    def test_filter_min_score_basic(self, monkeypatch):
+        response = _run_search(
+            monkeypatch,
+            top_k=5,
+            min_score=0.7,
+            vector_specs=[
+                {"tautan": "https://high", "score": 0.9},
+                {"tautan": "https://low", "score": 0.4},
+            ],
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "https://high" in tautans
+        assert "https://low" not in tautans
+
+    def test_filter_min_score_boundary_inclusive(self, monkeypatch):
+        """Node dengan score == min_score harus lolos."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://exact", score=0.75),
+                _node(tautan="https://below", score=0.74),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, min_score=0.75)
+        tautans = [r.tautan for r in response.results]
+        assert "https://exact" in tautans
+        assert "https://below" not in tautans
+
+    def test_filter_min_score_very_high_returns_empty(self, monkeypatch):
+        """min_score=1.0 dengan semua node < 1.0 → hasil kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", score=0.99),
+                _node(tautan="https://b", score=0.85),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, min_score=1.0)
+        assert response.total == 0
+
+    def test_filter_min_score_zero_returns_all(self, monkeypatch):
+        """min_score=0.0 tidak membuang hasil apa pun."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", score=0.9),
+                _node(tautan="https://b", score=0.1),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, min_score=0.0)
+        assert response.total == 2
+
+    def test_filter_has_tautan_true(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", score=0.9),
+                _node(tautan="", score=0.8),
+            ],
+        )
+        response = service.advanced_search(
+            "x", top_k=5, include_without_tautan=True, has_tautan=True
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "https://a" in tautans
+        assert "" not in tautans
+
+    def test_filter_has_tautan_false(self, monkeypatch):
+        """has_tautan=False → hanya node tanpa tautan yang lolos."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", score=0.9),
+                _node(tautan="", score=0.8),
+            ],
+        )
+        response = service.advanced_search(
+            "x", top_k=5, include_without_tautan=True, has_tautan=False
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "" in tautans
+        assert "https://a" not in tautans
+
+    def test_filter_has_tautan_none_uses_include_without_tautan(self, monkeypatch):
+        """has_tautan=None → perilaku default mengikuti include_without_tautan."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", score=0.9),
+                _node(tautan="", score=0.8),
+            ],
+        )
+        # node tanpa tautan dibuang
+        resp_exclude = service.advanced_search(
+            "x", top_k=5, include_without_tautan=False, has_tautan=None
+        )
+        assert all(r.tautan for r in resp_exclude.results)
+
+        # node tanpa tautan masuk
+        resp_include = service.advanced_search(
+            "x", top_k=5, include_without_tautan=True, has_tautan=None
+        )
+        assert any(r.tautan == "" for r in resp_include.results)
+
+    def test_filter_jenjang_s1(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["S1", "Akademik"], score=0.9),
+                _node(tautan="https://b", labels=["S2", "Akademik"], score=0.8),
+                _node(tautan="https://c", labels=["Berita"], score=0.7),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, jenjang="S1")
+        tautans = [r.tautan for r in response.results]
+        assert "https://a" in tautans
+        assert "https://b" not in tautans
+        assert "https://c" not in tautans
+
+    def test_filter_jenjang_no_match_returns_empty(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["S1"], score=0.9),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, jenjang="D3")
+        assert response.total == 0
+
+    def test_filter_source_match(self, monkeypatch):
+        response = _run_search(
+            monkeypatch,
+            top_k=5,
+            source="cs.ui.ac.id",
+            vector_specs=[
+                {"tautan": "https://cs.ui.ac.id/info", "score": 0.9},
+                {"tautan": "https://other.com/info", "score": 0.8},
+            ],
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "https://cs.ui.ac.id/info" in tautans
+        assert "https://other.com/info" not in tautans
+
+    def test_filter_source_no_match_returns_empty(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://other.com/info", score=0.9),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, source="cs.ui.ac.id")
+        assert response.total == 0
+
+    def test_filter_source_partial_domain_not_matched(self, monkeypatch):
+        """'ui.ac.id' tidak boleh mencocokkan 'notui.ac.id'."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://notui.ac.id/page", score=0.9),
+                _node(tautan="https://cs.ui.ac.id/page", score=0.8),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, source="ui.ac.id")
+        tautans = [r.tautan for r in response.results]
+        assert "https://cs.ui.ac.id/page" in tautans
+
+    def test_filter_labels_and_min_score_combined(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["Beasiswa"], score=0.9),  # lolos
+                _node(
+                    tautan="https://b", labels=["Beasiswa"], score=0.5
+                ),  # score terlalu rendah
+                _node(
+                    tautan="https://c", labels=["Berita"], score=0.95
+                ),  # label tidak cocok
+            ],
+        )
+        response = service.advanced_search(
+            "x", top_k=5, labels=["Beasiswa"], min_score=0.7
+        )
+        tautans = [r.tautan for r in response.results]
+        assert tautans == ["https://a"]
+
+    def test_filter_source_and_min_score_combined(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://cs.ui.ac.id/a", score=0.9),  # lolos
+                _node(tautan="https://cs.ui.ac.id/b", score=0.4),  # score rendah
+                _node(tautan="https://other.com/c", score=0.95),  # domain salah
+            ],
+        )
+        response = service.advanced_search(
+            "x", top_k=5, source="cs.ui.ac.id", min_score=0.7
+        )
+        tautans = [r.tautan for r in response.results]
+        assert "https://cs.ui.ac.id/a" in tautans
+        assert "https://cs.ui.ac.id/b" not in tautans
+        assert "https://other.com/c" not in tautans
+
+    def test_filter_all_filters_combined_single_match(self, monkeypatch):
+        """Semua filter aktif sekaligus — hanya satu node yang memenuhi semua kriteria."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                # Satu-satunya yang lolos semua filter
+                _node(
+                    tautan="https://cs.ui.ac.id/beasiswa",
+                    labels=["Beasiswa", "S1"],
+                    score=0.88,
+                    matched_by="vector",
+                ),
+                # Gagal min_score
+                _node(
+                    tautan="https://cs.ui.ac.id/lain",
+                    labels=["Beasiswa", "S1"],
+                    score=0.60,
+                    matched_by="vector",
+                ),
+                # Gagal source
+                _node(
+                    tautan="https://other.com/beasiswa",
+                    labels=["Beasiswa", "S1"],
+                    score=0.90,
+                    matched_by="vector",
+                ),
+                # Gagal label
+                _node(
+                    tautan="https://cs.ui.ac.id/berita",
+                    labels=["Berita"],
+                    score=0.90,
+                    matched_by="vector",
+                ),
+            ],
+        )
+        response = service.advanced_search(
+            "beasiswa",
+            top_k=5,
+            labels=["Beasiswa"],
+            min_score=0.75,
+            source="cs.ui.ac.id",
+            jenjang="S1",
+            matched_by="vector",
+            has_tautan=True,
+        )
+        assert response.total == 1
+        assert response.results[0].tautan == "https://cs.ui.ac.id/beasiswa"
+
+    def test_conflicting_filters_has_tautan_true_and_include_without_tautan_false(
+        self, monkeypatch
+    ):
+        """
+        has_tautan=True dan include_without_tautan=False → sama-sama membuang
+        node tanpa tautan; tidak ada konflik, hasilnya konsisten.
+        """
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", score=0.9),
+                _node(tautan="", score=0.8),
+            ],
+        )
+        response = service.advanced_search(
+            "x", top_k=5, include_without_tautan=False, has_tautan=True
+        )
+        assert all(r.tautan for r in response.results)
+
+    def test_conflicting_labels_and_matched_by_no_overlap(self, monkeypatch):
+        """
+        labels=['Beasiswa'] tapi semua node Beasiswa datang dari 'keyword',
+        sementara matched_by='vector' → hasil kosong.
+        """
+        service, _ = _make_service(
+            monkeypatch,
+            keyword_results=[
+                _node(
+                    tautan="https://kw",
+                    labels=["Beasiswa"],
+                    score=0.9,
+                    matched_by="keyword",
+                ),
+            ],
+            vector_results=[
+                _node(
+                    tautan="https://vec",
+                    labels=["Berita"],
+                    score=0.8,
+                    matched_by="vector",
+                ),
+            ],
+        )
+        response = service.advanced_search(
+            "x", top_k=5, labels=["Beasiswa"], matched_by="vector"
+        )
+        assert response.total == 0
+
+    def test_min_score_above_all_candidates_empty(self, monkeypatch):
+        """min_score lebih tinggi dari semua node → hasil selalu kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", score=0.99),
+                _node(tautan="https://b", score=0.95),
+                _node(tautan="https://c", score=0.80),
+            ],
+        )
+        response = service.advanced_search("x", top_k=5, min_score=1.0)
+        assert response.total == 0
+        assert response.results == []
+
+    def test_topk_is_retrieval_depth_not_response_page_size(self, monkeypatch):
+        """top_k dipakai untuk depth retrieval; ukuran respons diatur oleh page/limit."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(10)
+            ],
+        )
+        response = service.advanced_search("x", top_k=3, page=1, limit=10)
+        assert response.total == 10
+        assert len(response.results) == 10
+
+    def test_all_filters_none_returns_unfiltered(self, monkeypatch):
+        """Semua filter None → tidak ada yang dibuang (hanya top_k yang membatasi)."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["Beasiswa"], score=0.9),
+                _node(tautan="https://b", labels=["Berita"], score=0.7),
+            ],
+        )
+        response = service.advanced_search(
+            "x",
+            top_k=10,
+            labels=None,
+            matched_by=None,
+            min_score=None,
+            has_tautan=None,
+            jenjang=None,
+            source=None,
+        )
+        assert response.total == 2
+
+    def test_empty_vector_and_keyword_results(self, monkeypatch):
+        """Kedua index mengembalikan kosong → response total 0."""
+        service, _ = _make_service(monkeypatch, vector_results=[], keyword_results=[])
+        response = service.advanced_search("apapun", top_k=5, min_score=0.5)
+        assert response.total == 0
+        assert response.results == []
+
+
+class TestAdvancedSearchPagination:
+    """Memastikan pagination diterapkan setelah filtering, bukan sebelumnya."""
+
+    def test_pagination_default_page1_returns_first_window(self, monkeypatch):
+        """page=1, limit=3 → hanya 3 hasil pertama."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(6)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=1, limit=3)
+        assert response.total == 3
+        assert response.results[0].tautan == "https://page0.com"
+        assert response.results[-1].tautan == "https://page2.com"
+
+    def test_pagination_page2_returns_second_window(self, monkeypatch):
+        """page=2, limit=3 → hasil index 3–5."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(6)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=2, limit=3)
+        assert response.total == 3
+        assert response.results[0].tautan == "https://page3.com"
+        assert response.results[-1].tautan == "https://page5.com"
+
+    def test_pagination_last_page_partial_window(self, monkeypatch):
+        """5 kandidat, limit=3 → page 2 hanya dapat 2 hasil."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(5)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=2, limit=3)
+        assert response.total == 2
+        assert response.results[0].tautan == "https://page3.com"
+        assert response.results[-1].tautan == "https://page4.com"
+
+    def test_pagination_page_beyond_data_returns_empty(self, monkeypatch):
+        """page jauh melebihi jumlah data → results kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(3)
+            ],
+        )
+        response = service.advanced_search("x", top_k=10, page=99, limit=10)
+        assert response.total == 0
+        assert response.results == []
+
+    def test_pagination_page1_exact_fit(self, monkeypatch):
+        """Jumlah hasil == limit → page 1 penuh, page 2 kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.05, 2))
+                for i in range(3)
+            ],
+        )
+        response_p1 = service.advanced_search("x", top_k=10, page=1, limit=3)
+        assert response_p1.total == 3
+
+        response_p2 = service.advanced_search("x", top_k=10, page=2, limit=3)
+        assert response_p2.total == 0
+        assert response_p2.results == []
+
+    def test_paginate_results_helper_basic_window(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        pages = [
+            RelatedPage(
+                title=f"P{i}",
+                tautan=f"https://p{i}.com",
+                score=0.9,
+                labels=["Berita"],
+                snippet="s",
+                matched_by="vector",
+            )
+            for i in range(6)
+        ]
+
+        page_2 = service._paginate_results(pages, page=2, limit=2)
+        assert [item.tautan for item in page_2] == ["https://p2.com", "https://p3.com"]
+
+    def test_topk_and_page_limit_semantics_combination(self, monkeypatch):
+        """top_k mengontrol retrieval call, page/limit mengontrol window respons."""
+        service, fake_neo4j = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan=f"https://page{i}.com", score=round(0.9 - i * 0.02, 2))
+                for i in range(8)
+            ],
+            keyword_results=[],
+        )
+
+        response = service.advanced_search("x", top_k=3, page=2, limit=3)
+        assert response.total == 3
+        assert [item.tautan for item in response.results] == [
+            "https://page3.com",
+            "https://page4.com",
+            "https://page5.com",
+        ]
+
+        vector_call = fake_neo4j.vector_search.call_args.kwargs
+        assert vector_call["top_k_per_index"] == 3
+        fake_neo4j.keyword_search.assert_called_once_with(query_text="x", limit=12)
+
+    def test_filter_applied_before_pagination(self, monkeypatch):
+        """
+        Filter (min_score) harus dijalankan dulu sebelum pagination.
+        Dari 6 kandidat, hanya 3 yang lolos filter → page=1&limit=2 dapat 2,
+        page=2&limit=2 dapat 1, bukan sisa dari 6 kandidat mentah.
+        """
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://high0.com", score=0.95),
+                _node(tautan="https://low0.com", score=0.40),  # terbuang
+                _node(tautan="https://high1.com", score=0.88),
+                _node(tautan="https://low1.com", score=0.30),  # terbuang
+                _node(tautan="https://high2.com", score=0.80),
+                _node(tautan="https://low2.com", score=0.20),  # terbuang
+            ],
+        )
+        response_p1 = service.advanced_search(
+            "x", top_k=10, min_score=0.75, page=1, limit=2
+        )
+        assert response_p1.total == 2
+        tautans_p1 = [r.tautan for r in response_p1.results]
+        assert "https://low0.com" not in tautans_p1
+        assert "https://low1.com" not in tautans_p1
+
+        response_p2 = service.advanced_search(
+            "x", top_k=10, min_score=0.75, page=2, limit=2
+        )
+        assert response_p2.total == 1
+        assert response_p2.results[0].tautan == "https://high2.com"
+
+    def test_labels_filter_then_paginate(self, monkeypatch):
+        """Labels filter diterapkan dulu, baru dipaginasi."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(tautan="https://a", labels=["Beasiswa"], score=0.9),
+                _node(tautan="https://b", labels=["Berita"], score=0.85),  # terbuang
+                _node(tautan="https://c", labels=["Beasiswa"], score=0.8),
+                _node(tautan="https://d", labels=["Berita"], score=0.75),  # terbuang
+                _node(tautan="https://e", labels=["Beasiswa"], score=0.7),
+            ],
+        )
+        response_p1 = service.advanced_search(
+            "x", top_k=10, labels=["Beasiswa"], page=1, limit=2
+        )
+        assert response_p1.total == 2
+        tautans = [r.tautan for r in response_p1.results]
+        assert "https://b" not in tautans
+        assert "https://d" not in tautans
+
+        response_p2 = service.advanced_search(
+            "x", top_k=10, labels=["Beasiswa"], page=2, limit=2
+        )
+        assert response_p2.total == 1
+        assert response_p2.results[0].tautan == "https://e"
+
+    def test_pagination_single_result_page1(self, monkeypatch):
+        """Hanya 1 kandidat → page=1&limit=10 dapat 1, page=2 kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[_node(tautan="https://single.com", score=0.9)],
+        )
+        response = service.advanced_search("x", top_k=10, page=1, limit=10)
+        assert response.total == 1
+
+        response_p2 = service.advanced_search("x", top_k=10, page=2, limit=10)
+        assert response_p2.total == 0
+
+    def test_pagination_with_empty_results_after_filter(self, monkeypatch):
+        """Filter membuang semua kandidat → semua page mengembalikan kosong."""
+        service, _ = _make_service(
+            monkeypatch,
+            vector_results=[_node(tautan="https://a", score=0.3)],
+        )
+        for page in (1, 2, 3):
+            response = service.advanced_search(
+                "x", top_k=10, min_score=0.9, page=page, limit=5
+            )
+            assert response.total == 0
+            assert response.results == []

@@ -2,25 +2,51 @@ import json
 import os
 import re
 from collections import defaultdict
+from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import Literal, cast
+from urllib.parse import urlparse
 
 from langchain_huggingface import HuggingFaceEmbeddings
 
 from core.database.neo4j_connection import get_neo4j_connection
-from core.schemas.search import AdvancedSearchResponse, RelatedPage
+from core.schemas.search import (
+    AdvancedSearchResponse,
+    RegularSearchResponse,
+    RelatedPage,
+)
 from core.services.neo4j_service import Neo4jService, RetrievedNode
+
+MatchedByValue = Literal["vector", "keyword", "hybrid", "reserved", "keyword+vector"]
+
+
+@dataclass(frozen=True)
+class SearchFilters:
+    labels: set[str] | None
+    matched_by: str | None
+    min_score: float | None
+    has_tautan: bool | None
+    jenjang_labels: set[str] | None
+    source_host: str | None
 
 
 class SearchService:
     _JENJANG_ORDER = ["sarjana", "magister", "doktor"]
 
     def __init__(self) -> None:
-        model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-        self.embeddings = HuggingFaceEmbeddings(model_name=model_name)
+        self._embedding_model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+        self._embeddings: HuggingFaceEmbeddings | None = None
         self.neo4j_service = Neo4jService(get_neo4j_connection())
         self._reserved_data = self._load_json_context("reserved.json")
         self._common_aliases = self._load_json_context("common.json")
+
+    def _get_embeddings(self) -> HuggingFaceEmbeddings:
+        if self._embeddings is None:
+            self._embeddings = HuggingFaceEmbeddings(
+                model_name=self._embedding_model_name
+            )
+        return self._embeddings
 
     @staticmethod
     def _load_json_context(filename: str) -> dict:
@@ -51,14 +77,11 @@ class SearchService:
         phrase_tokens = phrase_norm.split()
         window_size = len(phrase_tokens)
 
-        # Exact token-boundary phrase match.
         if window_size > 0 and len(query_tokens) >= window_size:
             for idx in range(len(query_tokens) - window_size + 1):
                 if query_tokens[idx : idx + window_size] == phrase_tokens:
                     return True
 
-        # Light typo tolerance only for single-token terms to avoid false positives
-        # on broader multi-word phrases such as "sistem informasi".
         if window_size > 1:
             return False
 
@@ -123,7 +146,7 @@ class SearchService:
                 RelatedPage(
                     title=f"{jenjang_key.title()} {major_key.title()}",
                     tautan=url,
-                    score=round(score, 4),
+                    score=min(round(score, 4), 1.0),
                     labels=["ReservedIntent", "Jurusan", jenjang_key.title()],
                     snippet=f"Intent match: {jenjang_key} {major_key}",
                     matched_by="reserved",
@@ -171,7 +194,7 @@ class SearchService:
                     RelatedPage(
                         title=key.title(),
                         tautan=url,
-                        score=1.95,
+                        score=1.0,
                         labels=["ReservedIntent"],
                         snippet=f"Intent match: {key}",
                         matched_by="reserved",
@@ -192,7 +215,7 @@ class SearchService:
         self,
         reserved: list[RelatedPage],
         hybrid: list[RelatedPage],
-        top_k: int,
+        top_k: int | None = None,
     ) -> list[RelatedPage]:
         final_results: list[RelatedPage] = []
         seen: set[str] = set()
@@ -208,7 +231,7 @@ class SearchService:
                 continue
             seen.add(key)
             final_results.append(page)
-            if len(final_results) >= top_k:
+            if top_k is not None and len(final_results) >= top_k:
                 return final_results
 
         for page in hybrid:
@@ -217,7 +240,7 @@ class SearchService:
                 continue
             seen.add(key)
             final_results.append(page)
-            if len(final_results) >= top_k:
+            if top_k is not None and len(final_results) >= top_k:
                 break
 
         return final_results
@@ -256,14 +279,22 @@ class SearchService:
             row["snippet"] = row["snippet"] or self._normalize_snippet(item.snippet)
             row["matched_by"].add(item.matched_by)
 
+        _MATCHED_BY_ORDER = {"keyword": 0, "vector": 1}
+
+        def _merged_matched_by(sources: set[str]) -> MatchedByValue:
+            # Urutkan deterministik: keyword sebelum vector → "keyword+vector"
+            ordered = sorted(sources, key=lambda s: _MATCHED_BY_ORDER.get(s, 99))
+            return cast(MatchedByValue, "+".join(ordered))
+
         pages = [
             RelatedPage(
                 title=value["title"],
-                tautan=value["tautan"] or None,
+                # Pertahankan "" agar filter has_tautan=False bisa mendeteksi
+                tautan=value["tautan"] if value["tautan"] is not None else None,
                 score=round(float(value["score"]), 4),
                 labels=sorted(value["labels"]),
                 snippet=value["snippet"],
-                matched_by="+".join(sorted(value["matched_by"])),
+                matched_by=_merged_matched_by(value["matched_by"]),
             )
             for value in by_key.values()
         ]
@@ -271,12 +302,180 @@ class SearchService:
         pages.sort(key=lambda item: item.score, reverse=True)
         return pages
 
+    @staticmethod
+    def _normalize_filter_values(
+        *,
+        labels: list[str] | None,
+        matched_by: str | None,
+        min_score: float | None,
+        has_tautan: bool | None,
+        jenjang: str | None,
+        source: str | None,
+    ) -> dict:
+        normalized_labels: list[str] | None = None
+        if labels is not None:
+            cleaned_labels = []
+            for label in labels:
+                if not isinstance(label, str):
+                    continue
+                trimmed = label.strip()
+                if trimmed:
+                    cleaned_labels.append(trimmed)
+            normalized_labels = cleaned_labels or None
+
+        normalized_matched_by = matched_by.strip().lower() if matched_by else None
+        if normalized_matched_by == "keyword+vector":
+            normalized_matched_by = "hybrid"
+
+        normalized_jenjang = jenjang.strip().lower() if jenjang else None
+
+        normalized_source = None
+        if source:
+            source_candidate = source.strip().lower()
+            if source_candidate:
+                parsed = urlparse(source_candidate)
+                if parsed.scheme:
+                    normalized_source = (parsed.hostname or "").lower() or None
+                else:
+                    normalized_source = source_candidate
+
+        return {
+            "labels": normalized_labels,
+            "matched_by": normalized_matched_by,
+            "min_score": min_score,
+            "has_tautan": has_tautan,
+            "jenjang": normalized_jenjang,
+            "source": normalized_source,
+        }
+
+    @staticmethod
+    def _parse_filters(
+        *,
+        labels: list[str] | None,
+        matched_by: str | None,
+        min_score: float | None,
+        has_tautan: bool | None,
+        jenjang: str | None,
+        source: str | None,
+    ) -> SearchFilters:
+        normalized = SearchService._normalize_filter_values(
+            labels=labels,
+            matched_by=matched_by,
+            min_score=min_score,
+            has_tautan=has_tautan,
+            jenjang=jenjang,
+            source=source,
+        )
+
+        jenjang_labels = None
+        if normalized["jenjang"] is not None:
+            jenjang_map = {
+                "s1": {"S1", "Sarjana"},
+                "sarjana": {"S1", "Sarjana"},
+                "s2": {"S2", "Magister"},
+                "magister": {"S2", "Magister"},
+                "s3": {"S3", "Doktor"},
+                "doktor": {"S3", "Doktor"},
+            }
+            jenjang_labels = jenjang_map.get(
+                normalized["jenjang"], {normalized["jenjang"].upper()}
+            )
+
+        return SearchFilters(
+            labels=set(normalized["labels"])
+            if normalized["labels"] is not None
+            else None,
+            matched_by=normalized["matched_by"],
+            min_score=normalized["min_score"],
+            has_tautan=normalized["has_tautan"],
+            jenjang_labels=jenjang_labels,
+            source_host=normalized["source"],
+        )
+
+    @staticmethod
+    def _apply_filters(
+        pages: list[RelatedPage], filters: SearchFilters
+    ) -> list[RelatedPage]:
+        result = pages
+
+        if filters.labels is not None:
+            result = [p for p in result if filters.labels.intersection(p.labels)]
+
+        if filters.matched_by is not None:
+            if filters.matched_by == "hybrid":
+                # hybrid = node yang matched_by mengandung "+" (muncul di keduanya)
+                result = [p for p in result if "+" in (p.matched_by or "")]
+            else:
+                result = [p for p in result if p.matched_by == filters.matched_by]
+
+        if filters.min_score is not None:
+            result = [p for p in result if p.score >= filters.min_score]
+
+        if filters.has_tautan is True:
+            result = [p for p in result if p.tautan]
+        elif filters.has_tautan is False:
+            result = [p for p in result if not p.tautan]
+
+        if filters.jenjang_labels is not None:
+            result = [
+                p
+                for p in result
+                if filters.jenjang_labels.intersection(set(p.labels or []))
+            ]
+
+        if filters.source_host is not None:
+
+            def _matches_source(page: RelatedPage) -> bool:
+                if not page.tautan:
+                    return False
+                try:
+                    host = (urlparse(page.tautan).hostname or "").lower()
+                except Exception:
+                    return False
+                # cocokkan domain atau subdomain: "cs.ui.ac.id" cocok dengan
+                # "cs.ui.ac.id" dan "sub.cs.ui.ac.id" tapi bukan "notcs.ui.ac.id"
+                return host == filters.source_host or host.endswith(
+                    f".{filters.source_host}"
+                )
+
+            result = [p for p in result if _matches_source(p)]
+
+        return result
+
+    @staticmethod
+    def _paginate_results(
+        items: list[RelatedPage], page: int, limit: int
+    ) -> list[RelatedPage]:
+        start = (page - 1) * limit
+        end = start + limit
+        return items[start:end]
+
     def advanced_search(
-        self, query: str, top_k: int = 5, include_without_tautan: bool = False
+        self,
+        query: str,
+        top_k: int = 5,
+        include_without_tautan: bool = False,
+        labels: list[str] | None = None,
+        matched_by: str | None = None,
+        min_score: float | None = None,
+        has_tautan: bool | None = None,
+        jenjang: str | None = None,
+        source: str | None = None,
+        page: int = 1,
+        limit: int = 10,
     ) -> AdvancedSearchResponse:
+        filters = self._parse_filters(
+            labels=labels,
+            matched_by=matched_by,
+            min_score=min_score,
+            has_tautan=has_tautan,
+            jenjang=jenjang,
+            source=source,
+        )
+
         reserved_results = self._match_reserved(query)
 
-        query_embedding = self.embeddings.embed_query(query)
+        query_embedding = self._get_embeddings().embed_query(query)
 
         vector_results = self.neo4j_service.vector_search(
             embedding=query_embedding,
@@ -286,8 +485,41 @@ class SearchService:
             query_text=query, limit=top_k * 4
         )
 
+        # 1. Merge candidates → satu list RelatedPage terdedup, sorted by score
         merged = self._merge_candidates(
             candidates=[*vector_results, *keyword_results],
+            include_without_tautan=include_without_tautan,
+        )
+
+        # 2. Combine reserved (priority) + hybrid
+        if reserved_results:
+            combined = self._combine_reserved_and_hybrid(
+                reserved=reserved_results,
+                hybrid=merged,
+            )
+        else:
+            combined = merged
+
+        # 3. Apply filters post-merge
+        filtered = self._apply_filters(combined, filters)
+
+        # 4. Pagination window: `limit` adalah ukuran halaman API.
+        paginated = self._paginate_results(filtered, page=page, limit=limit)
+
+        return AdvancedSearchResponse(
+            query=query, total=len(paginated), results=paginated
+        )
+
+    def regular_search(
+        self, query: str, top_k: int = 5, include_without_tautan: bool = False
+    ) -> RegularSearchResponse:
+        reserved_results = self._match_reserved(query)
+
+        keyword_results = self.neo4j_service.keyword_search(
+            query_text=query, limit=top_k * 4
+        )
+        merged = self._merge_candidates(
+            candidates=keyword_results,
             include_without_tautan=include_without_tautan,
         )
 
@@ -299,7 +531,8 @@ class SearchService:
             )
         else:
             limited = merged[:top_k]
-        return AdvancedSearchResponse(query=query, total=len(limited), results=limited)
+
+        return RegularSearchResponse(query=query, total=len(limited), results=limited)
 
 
 _search_service: SearchService | None = None

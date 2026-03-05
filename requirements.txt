@@ -18,3 +18,4 @@ mypy
 bandit
 types-requests
 pre-commit
+fastapi[standard]

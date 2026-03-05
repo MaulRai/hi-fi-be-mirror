@@ -20,10 +20,8 @@ def test_chat_service_initialization():
 
 def test_returns_response_without_context():
     async def _run_test():
-        # search kosong
         mock_search_result = MagicMock()
         mock_search_result.results = []
-
         mock_search_service = MagicMock()
         mock_search_service.advanced_search.return_value = mock_search_result
 

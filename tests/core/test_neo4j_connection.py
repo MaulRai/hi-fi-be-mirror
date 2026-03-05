@@ -1,3 +1,5 @@
+# ruff: noqa: E501
+
 from unittest.mock import MagicMock
 
 import pytest
