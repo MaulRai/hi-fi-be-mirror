@@ -116,7 +116,47 @@ def _run_search(
     )
 
 
+def test_patch_intent_files_unknown_filename_returns_empty(monkeypatch):
+    _patch_intent_files(monkeypatch)
+    assert search_module.SearchService._load_json_context("unknown.json") == {}
+
+
 class TestSearchService:
+    def test_load_json_context_returns_dict(self, monkeypatch):
+        class DictPath:
+            def __truediv__(self, _):
+                return self
+
+            def open(self, *args, **kwargs):
+                class Ctx:
+                    def __enter__(self_inner):
+                        return self_inner
+
+                    def __exit__(self_inner, exc_type, exc_val, exc_tb):
+                        return False
+
+                return Ctx()
+
+        monkeypatch.setattr(
+            search_module,
+            "Path",
+            type(
+                "FakePathDict",
+                (),
+                {
+                    "__init__": lambda self, *a, **k: None,
+                    "resolve": lambda self: type(
+                        "R", (), {"parents": [None, None, DictPath()]}
+                    )(),
+                },
+            ),
+        )
+        monkeypatch.setattr(search_module.json, "load", lambda *_: {"ok": True})
+
+        assert search_module.SearchService._load_json_context("reserved.json") == {
+            "ok": True
+        }
+
     def test_embeddings_initialized_lazily(self, monkeypatch):
         embeddings_ctor = MagicMock()
         fake_neo4j_service = MagicMock()
@@ -227,6 +267,10 @@ class TestSearchService:
                 },
             ),
         )
+
+        # json.JSONDecodeError via real json.load on invalid JSON
+        assert search_module.SearchService._load_json_context("bad-real.json") == {}
+
         original_json_load = search_module.json.load
         monkeypatch.setattr(
             search_module.json,
@@ -279,6 +323,10 @@ class TestSearchService:
         assert svc._contains_phrase_or_typo("informasi laboratorium", "si") is False
         assert svc._contains_phrase_or_typo("magiste ilmu komputer", "magister") is True
 
+    def test_contains_phrase_or_typo_query_shorter_than_phrase(self):
+        svc = search_module.SearchService
+        assert svc._contains_phrase_or_typo("", "beasiswa") is False
+
     def test_get_aliases_for_major_list_and_str(self):
         service = search_module.SearchService.__new__(search_module.SearchService)
         service._common_aliases = {
@@ -324,6 +372,27 @@ class TestSearchService:
 
         # non-dict jurusan branch
         service._reserved_data = {"jurusan": "invalid"}
+        assert service._match_reserved_jurusan("sarjana") == []
+
+    def test_match_reserved_jurusan_skips_non_dict_jenjang_and_non_str_major(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._common_aliases = {"ilmu komputer": ["ik"]}
+        service._reserved_data = {
+            "jurusan": {
+                "sarjana": "invalid-map",
+                "magister": {123: "https://bad-major-type", "ilmu komputer": ""},
+            }
+        }
+
+        # Hits continue branches for non-dict jenjang map and non-string major key.
+        assert service._match_reserved_jurusan("ilmu komputer") == []
+
+    def test_match_reserved_jurusan_jenjang_branch_skips_non_dict_major_map(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._common_aliases = COMMON_FIXTURE
+        service._reserved_data = {"jurusan": {"sarjana": "invalid-map"}}
+
+        # query "sarjana" makes matched_jenjang true and triggers non-dict continue.
         assert service._match_reserved_jurusan("sarjana") == []
 
     def test_combine_reserved_and_hybrid_dedup_and_topk(self):
@@ -372,6 +441,35 @@ class TestSearchService:
         assert len(result) == 2
         assert result[0].tautan == "https://a"
         assert result[1].tautan == "https://b"
+
+    def test_combine_reserved_and_hybrid_returns_early_when_topk_hit(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        reserved = [
+            RelatedPage(
+                title="Reserved A",
+                tautan="https://a",
+                score=1.0,
+                labels=["ReservedIntent"],
+                snippet="a",
+                matched_by="reserved",
+            )
+        ]
+        hybrid = [
+            RelatedPage(
+                title="Hybrid B",
+                tautan="https://b",
+                score=0.9,
+                labels=["Berita"],
+                snippet="b",
+                matched_by="vector",
+            )
+        ]
+
+        result = service._combine_reserved_and_hybrid(
+            reserved=reserved, hybrid=hybrid, top_k=1
+        )
+        assert len(result) == 1
+        assert result[0].tautan == "https://a"
 
     def test_contains_phrase_or_typo_short_window_false(self):
         svc = search_module.SearchService
@@ -683,6 +781,17 @@ class TestSearchService:
         assert normalized["jenjang"] == "s1"
         assert normalized["source"] == "cs.ui.ac.id"
 
+    def test_normalize_filter_values_skips_non_string_labels(self):
+        normalized = search_module.SearchService._normalize_filter_values(
+            labels=["Beasiswa", 123, " Akademik "],
+            matched_by=None,
+            min_score=None,
+            has_tautan=None,
+            jenjang=None,
+            source=None,
+        )
+        assert normalized["labels"] == ["Beasiswa", "Akademik"]
+
     def test_parse_filters_maps_jenjang_label_variants(self):
         filters = search_module.SearchService._parse_filters(
             labels=["S1", "Akademik"],
@@ -983,6 +1092,53 @@ class TestAdvancedSearchFilters:
         tautans = [r.tautan for r in response.results]
         assert "https://cs.ui.ac.id/page" in tautans
 
+    def test_filter_source_ignores_pages_without_tautan(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        pages = [
+            RelatedPage(
+                title="No Link",
+                tautan=None,
+                score=0.9,
+                labels=["Berita"],
+                snippet="x",
+                matched_by="vector",
+            )
+        ]
+        filters = search_module.SearchFilters(
+            labels=None,
+            matched_by=None,
+            min_score=None,
+            has_tautan=None,
+            jenjang_labels=None,
+            source_host="cs.ui.ac.id",
+        )
+        assert service._apply_filters(pages, filters) == []
+
+    def test_filter_source_invalid_url_parsing_is_handled(self, monkeypatch):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        page = RelatedPage(
+            title="Bad URL",
+            tautan="https://cs.ui.ac.id/path",
+            score=0.9,
+            labels=["Berita"],
+            snippet="x",
+            matched_by="vector",
+        )
+        filters = search_module.SearchFilters(
+            labels=None,
+            matched_by=None,
+            min_score=None,
+            has_tautan=None,
+            jenjang_labels=None,
+            source_host="cs.ui.ac.id",
+        )
+        monkeypatch.setattr(
+            search_module,
+            "urlparse",
+            lambda *_: (_ for _ in ()).throw(ValueError("bad")),
+        )
+        assert service._apply_filters([page], filters) == []
+
     def test_filter_labels_and_min_score_combined(self, monkeypatch):
         service, _ = _make_service(
             monkeypatch,
@@ -1129,8 +1285,8 @@ class TestAdvancedSearchFilters:
         assert response.total == 0
         assert response.results == []
 
-    def test_topk_is_retrieval_depth_not_response_page_size(self, monkeypatch):
-        """top_k dipakai untuk depth retrieval; ukuran respons diatur oleh page/limit."""
+    def test_topk_applied_before_limit_in_advanced_search(self, monkeypatch):
+        """advanced_search membatasi top_k dulu, lalu page/limit memotong window dari top_k tersebut."""
         service, _ = _make_service(
             monkeypatch,
             vector_results=[
@@ -1139,8 +1295,8 @@ class TestAdvancedSearchFilters:
             ],
         )
         response = service.advanced_search("x", top_k=3, page=1, limit=10)
-        assert response.total == 10
-        assert len(response.results) == 10
+        assert response.total == 3
+        assert len(response.results) == 3
 
     def test_all_filters_none_returns_unfiltered(self, monkeypatch):
         """Semua filter None → tidak ada yang dibuang (hanya top_k yang membatasi)."""
@@ -1169,6 +1325,19 @@ class TestAdvancedSearchFilters:
         response = service.advanced_search("apapun", top_k=5, min_score=0.5)
         assert response.total == 0
         assert response.results == []
+
+    def test_regular_search_reserved_branch_combines_and_limits(self, monkeypatch):
+        service, _ = _make_service(
+            monkeypatch,
+            keyword_results=[
+                _node(tautan="https://other.com/1", matched_by="keyword", score=0.6),
+                _node(tautan="https://other.com/2", matched_by="keyword", score=0.5),
+            ],
+        )
+
+        response = service.regular_search("beasiswa", top_k=1)
+        assert response.total == 1
+        assert response.results[0].matched_by == "reserved"
 
 
 class TestAdvancedSearchPagination:
@@ -1263,7 +1432,7 @@ class TestAdvancedSearchPagination:
         assert [item.tautan for item in page_2] == ["https://p2.com", "https://p3.com"]
 
     def test_topk_and_page_limit_semantics_combination(self, monkeypatch):
-        """top_k mengontrol retrieval call, page/limit mengontrol window respons."""
+        """top_k membatasi kandidat final dulu; page/limit bekerja di atas window top_k."""
         service, fake_neo4j = _make_service(
             monkeypatch,
             vector_results=[
@@ -1274,12 +1443,8 @@ class TestAdvancedSearchPagination:
         )
 
         response = service.advanced_search("x", top_k=3, page=2, limit=3)
-        assert response.total == 3
-        assert [item.tautan for item in response.results] == [
-            "https://page3.com",
-            "https://page4.com",
-            "https://page5.com",
-        ]
+        assert response.total == 0
+        assert response.results == []
 
         vector_call = fake_neo4j.vector_search.call_args.kwargs
         assert vector_call["top_k_per_index"] == 3

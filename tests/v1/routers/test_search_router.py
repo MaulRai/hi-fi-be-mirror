@@ -55,6 +55,32 @@ class FakeSearchService:
             ],
         )
 
+    def regular_search(
+        self,
+        query: str,
+        top_k: int,
+        include_without_tautan: bool,
+    ) -> AdvancedSearchResponse:
+        self.last_call = {
+            "query": query,
+            "top_k": top_k,
+            "include_without_tautan": include_without_tautan,
+        }
+        return AdvancedSearchResponse(
+            query=query,
+            total=1,
+            results=[
+                RelatedPage(
+                    title="Hasil Regular",
+                    tautan="https://example.com/regular",
+                    score=0.77,
+                    labels=["Berita"],
+                    snippet="Ringkas Regular",
+                    matched_by="keyword",
+                )
+            ],
+        )
+
 
 def _make_client(fake_service: FakeSearchService) -> TestClient:
     app = FastAPI()
@@ -84,6 +110,32 @@ def test_search_advanced_endpoint_validation_error():
     client = _make_client(fake)
 
     response = client.post("/search/advanced", json={"query": "a"})
+
+    assert response.status_code == 422
+
+
+def test_search_regular_endpoint_success():
+    fake = FakeSearchService()
+    client = _make_client(fake)
+
+    response = client.post(
+        "/search/regular",
+        json={"query": "beasiswa", "top_k": 5, "include_without_tautan": False},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["query"] == "beasiswa"
+    assert payload["total"] == 1
+    assert payload["results"][0]["title"] == "Hasil Regular"
+    assert fake.last_call["query"] == "beasiswa"
+
+
+def test_search_regular_endpoint_validation_error():
+    fake = FakeSearchService()
+    client = _make_client(fake)
+
+    response = client.post("/search/regular", json={"query": "a"})
 
     assert response.status_code == 422
 

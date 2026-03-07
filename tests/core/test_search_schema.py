@@ -11,6 +11,14 @@ from core.schemas.search import (
 
 
 class TestSearchSchema:
+    def test_advanced_search_request_labels_explicit_none(self):
+        payload = AdvancedSearchRequest(query="fasilkom", labels=None)
+        assert payload.labels is None
+
+    def test_advanced_search_request_source_explicit_none(self):
+        payload = AdvancedSearchRequest(query="fasilkom", source=None)
+        assert payload.source is None
+
     def test_advanced_search_request_defaults(self):
         payload = AdvancedSearchRequest(query="fasilkom")
 
