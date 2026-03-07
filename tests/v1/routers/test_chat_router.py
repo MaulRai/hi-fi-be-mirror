@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -7,6 +9,7 @@ from v1.routers.chat import get_chat_service, router
 
 class FakeChatService:
     async def get_chat_response(self, request: ChatRequest) -> ChatResponse:
+        await asyncio.sleep(0)
         return ChatResponse(
             response="Ini balasan mock dari AI", sources=["https://example.com/mock"]
         )

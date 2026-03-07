@@ -33,7 +33,7 @@ class ChatService:
             # Implementasi SCRUM-95: Mengolah history ke format API Gemini
             contents = []
             for msg in request.history:
-                # Memastikan role hanya 'user' atau 'model' sesuai dokumentasi Google
+                # Memastikan role hanya 'user' atau 'model'
                 role = "model" if msg.role == "assistant" else "user"
                 contents.append({"role": role, "parts": [msg.content]})
 

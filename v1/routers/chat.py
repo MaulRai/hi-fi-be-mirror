@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
 
 from core.schemas.chat import ChatRequest, ChatResponse
@@ -15,9 +17,9 @@ def get_chat_service() -> ChatService:
     return _chat_service
 
 
-@router.post("", response_model=ChatResponse)
+@router.post("")
 async def chat_endpoint(
     payload: ChatRequest,
-    service: ChatService = Depends(get_chat_service),
+    service: Annotated[ChatService, Depends(get_chat_service)],
 ) -> ChatResponse:
     return await service.get_chat_response(payload)
