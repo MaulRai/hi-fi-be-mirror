@@ -1285,8 +1285,8 @@ class TestAdvancedSearchFilters:
         assert response.total == 0
         assert response.results == []
 
-    def test_topk_is_retrieval_depth_not_response_page_size(self, monkeypatch):
-        """top_k dipakai untuk depth retrieval; ukuran respons diatur oleh page/limit."""
+    def test_topk_applied_before_limit_in_advanced_search(self, monkeypatch):
+        """advanced_search membatasi top_k dulu, lalu page/limit memotong window dari top_k tersebut."""
         service, _ = _make_service(
             monkeypatch,
             vector_results=[
@@ -1295,8 +1295,8 @@ class TestAdvancedSearchFilters:
             ],
         )
         response = service.advanced_search("x", top_k=3, page=1, limit=10)
-        assert response.total == 10
-        assert len(response.results) == 10
+        assert response.total == 3
+        assert len(response.results) == 3
 
     def test_all_filters_none_returns_unfiltered(self, monkeypatch):
         """Semua filter None → tidak ada yang dibuang (hanya top_k yang membatasi)."""
@@ -1432,7 +1432,7 @@ class TestAdvancedSearchPagination:
         assert [item.tautan for item in page_2] == ["https://p2.com", "https://p3.com"]
 
     def test_topk_and_page_limit_semantics_combination(self, monkeypatch):
-        """top_k mengontrol retrieval call, page/limit mengontrol window respons."""
+        """top_k membatasi kandidat final dulu; page/limit bekerja di atas window top_k."""
         service, fake_neo4j = _make_service(
             monkeypatch,
             vector_results=[
@@ -1443,12 +1443,8 @@ class TestAdvancedSearchPagination:
         )
 
         response = service.advanced_search("x", top_k=3, page=2, limit=3)
-        assert response.total == 3
-        assert [item.tautan for item in response.results] == [
-            "https://page3.com",
-            "https://page4.com",
-            "https://page5.com",
-        ]
+        assert response.total == 0
+        assert response.results == []
 
         vector_call = fake_neo4j.vector_search.call_args.kwargs
         assert vector_call["top_k_per_index"] == 3
