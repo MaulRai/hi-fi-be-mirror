@@ -7,21 +7,17 @@ from core.services.chat_service import ChatService
 from core.services.rag_chat_adapter_service import RagChatContext
 
 
-def test_chat_service_initialization():
+@patch("core.services.chat_service.RagChatAdapterService")
+@patch("core.services.chat_service.genai.GenerativeModel")
+def test_chat_service_initialization(mock_genai, mock_rag_adapter):
     mock_model = MagicMock()
+    mock_genai.return_value = mock_model
+    service = ChatService()
 
-    with (
-        patch(
-            "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
-        ),
-        patch("core.services.chat_service.RagChatAdapterService"),
-    ):
-        service = ChatService()
-
-        assert service.system_instruction is not None
-        assert math.isclose(service.generation_config["temperature"], 0.2)
-        assert service.generation_config["max_output_tokens"] == 1024
-        assert service.rag_adapter is not None
+    assert service.system_instruction is not None
+    assert math.isclose(service.generation_config["temperature"], 0.2)
+    assert service.generation_config["max_output_tokens"] == 1024
+    assert service.rag_adapter is not None
 
 
 def test_returns_response_without_context():

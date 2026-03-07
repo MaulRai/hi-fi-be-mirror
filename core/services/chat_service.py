@@ -1,8 +1,12 @@
+import logging
+
 import google.generativeai as genai
 
 from core.config import GEMINI_MODEL_NAME
 from core.schemas.chat import ChatRequest, ChatResponse
 from core.services.rag_chat_adapter_service import RagChatAdapterService
+
+logger = logging.getLogger(__name__)
 
 
 class ChatService:
@@ -57,7 +61,7 @@ class ChatService:
 
         except Exception as e:
             # Implementasi SCRUM-97: Fallback response jika terjadi gangguan teknis
-            print(f"Error in ChatService: {str(e)}")
+            logger.error("Error in ChatService: %s", str(e))
             return ChatResponse(
                 response="Maaf, saya sedang mengalami kendala teknis. Silakan coba lagi nanti atau hubungi Humas Fasilkom UI.",
                 sources=[],
