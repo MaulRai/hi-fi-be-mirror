@@ -101,20 +101,82 @@
     {
         "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
         "tags": [
-            "Kurikulum Semester",
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
             "Mata Kuliah Dasar",
-            "Program Studi Sarjana Ilmu Komputer"
+            "Semester 1"
         ],
-        "chunk": "Pada semester 1 hingga 4, mahasiswa diwajibkan mengambil mata kuliah dasar dan fondasi ilmu komputer. Semester 1 mencakup MPK Agama, Bahasa Inggris, Kalkulus 1, Matematika Diskret 1, Dasar-Dasar Pemrograman 1, dan Pengantar Sistem Digital. Semester 2 berisi MPK Terintegrasi, Matematika Diskret 2, Dasar-Dasar Pemrograman 2, POK, dan Kalkulus 2. Semester 3 berlanjut dengan Pemrograman Berbasis Platform, Struktur Data & Algoritma, Aljabar Linier, Sistem Operasi, dan Statistika Probabilitas. Semester 4 meliputi Basis Data, Sistem Interaksi, Pengantar Keamanan Perangkat Lunak, Teori Bahasa & Automata, serta Pemrograman Lanjut."
+        "chunk": "Kurikulum Semester 1 Program Studi Sarjana Ilmu Komputer mencakup mata kuliah: MPK Agama (MPKA), MPK B. Inggris (MPKBI), Kalkulus 1 (KALKULUS1), Matematika Diskret 1 (MD1), Dasar-Dasar Pemrograman 1 (DDP1), dan Pengantar Sistem Digital (PSD)."
     },
     {
         "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
         "tags": [
-            "Kurikulum Lanjutan",
-            "Proyek Perangkat Lunak",
-            "Program Studi Sarjana Ilmu Komputer"
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
+            "Mata Kuliah Dasar",
+            "Semester 2"
         ],
-        "chunk": "Memasuki semester 5 hingga 8, mata kuliah menjadi lebih spesifik dan berfokus pada penerapan keilmuan. Semester 5 mencakup Kecerdasan Artifisial & Sains Data Dasar, Jaringan Komputer, Analisis Numerik, Desain & Analisis Algoritma, serta Rekayasa Perangkat Lunak. Semester 6 memfokuskan pada Metodologi Penelitian dan Penulisan Ilmiah (MPPI) serta Proyek Perangkat Lunak (PPL). Semester 7 mewajibkan Komputer & Masyarakat (KOMAS) dan Kerja Praktik (KP). Di semester 8, mahasiswa mengerjakan Tugas Akhir Individu (TA) atau Tugas Akhir Proyek Kelompok, dikombinasikan dengan berbagai mata kuliah pilihan."
+        "chunk": "Kurikulum Semester 2 Program Studi Sarjana Ilmu Komputer mencakup mata kuliah: MPK Terintegrasi (MPKT), Matematika Diskret 2 (MD2), Dasar-Dasar Pemrograman 2 (DDP2), Pengantar Organisasi Komputer (POK), dan Kalkulus 2 (KALKULUS2)."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 3"
+        ],
+        "chunk": "Kurikulum Semester 3 Program Studi Sarjana Ilmu Komputer mencakup mata kuliah: Pemrograman Berbasis Platform (PBP), Struktur Data & Algoritma (SDA), Aljabar Linier (ALIN), Sistem Operasi (OS), dan Statistika & Probabilitas (STATPROB)."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 4"
+        ],
+        "chunk": "Kurikulum Semester 4 Program Studi Sarjana Ilmu Komputer mencakup mata kuliah: Basis Data (BASDAT), Sistem Interaksi (SISTER), Pengantar Keamanan Perangkat Lunak (PKPL), Teori Bahasa & Automata (TBA), dan Pemrograman Lanjut (PROGJUT)."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 5"
+        ],
+        "chunk": "Kurikulum Semester 5 Program Studi Sarjana Ilmu Komputer mencakup mata kuliah: Kecerdasan Artifisial & Sains Data Dasar (KASDAT), Jaringan Komputer (JARKOM), Analisis Numerik (ANUM), Desain & Analisis Algoritma (DAA), dan Rekayasa Perangkat Lunak (RPL)."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 6"
+        ],
+        "chunk": "Kurikulum Semester 6 Program Studi Sarjana Ilmu Komputer mencakup mata kuliah: Metodologi Penelitian dan Penulisan Ilmiah (MPPI), Proyek Perangkat Lunak (PPL), serta slot untuk mata kuliah Pilihan."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 7"
+        ],
+        "chunk": "Kurikulum Semester 7 Program Studi Sarjana Ilmu Komputer difokuskan pada penerapan ilmu dan etika melalui mata kuliah: Komputer & Masyarakat (KOMAS), Kerja Praktik (KP), serta slot untuk mata kuliah Pilihan."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer",
+            "Kurikulum",
+            "Tugas Akhir",
+            "Semester 8"
+        ],
+        "chunk": "Kurikulum Semester 8 Program Studi Sarjana Ilmu Komputer difokuskan pada penyelesaian studi. Mahasiswa mengambil mata kuliah Pilihan dan diwajibkan menyelesaikan Tugas Akhir. Terdapat dua jalur yang dapat dipilih, yaitu Tugas Akhir Individu (TA) ATAU Tugas Akhir Proyek Kelompok (TA KELOMPOK)."
     },
     {
         "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer/",
@@ -190,11 +252,62 @@
     {
         "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
         "tags": [
-            "Program Studi Sarjana Ilmu Komputer (Kelas Internasional)",
+            "Program Studi Sarjana Ilmu Komputer Kelas Internasional",
             "Kurikulum",
-            "Mata Kuliah"
+            "Mata Kuliah Dasar",
+            "Semester 1"
         ],
-        "chunk": "Struktur kurikulum semester 1 hingga 5 mencakup mata kuliah inti seperti Kalkulus, Aljabar Linear, Matematika Diskrit, Dasar-Dasar Pemrograman, Struktur Data & Algoritma, Sistem Operasi, Basis Data, Rekayasa Perangkat Lunak, hingga Kecerdasan Artifisial dan Metode Penelitian. Semester 6 hingga 8 akan diselesaikan di universitas mitra di luar negeri."
+        "chunk": "Kurikulum Semester 1 Program Studi Sarjana Ilmu Komputer Kelas Internasional mencakup mata kuliah: Calculus 1, Linear Algebra, Discrete Mathematics 1, Foundation of Programming 1, dan Introduction to Digital Systems."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer Kelas Internasional",
+            "Kurikulum",
+            "Mata Kuliah Dasar",
+            "Semester 2"
+        ],
+        "chunk": "Kurikulum Semester 2 Program Studi Sarjana Ilmu Komputer Kelas Internasional mencakup mata kuliah: Calculus 2, Discrete Mathematics 2, Foundation of Programming 2, Introduction to Computer Organization, dan Data Structures & Algorithms."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer Kelas Internasional",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 3"
+        ],
+        "chunk": "Kurikulum Semester 3 Program Studi Sarjana Ilmu Komputer Kelas Internasional mencakup mata kuliah: Operating Systems, Statistics & Probability, Platform-based Development, Databases, dan Automata & Theory of Languages."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer Kelas Internasional",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 4"
+        ],
+        "chunk": "Kurikulum Semester 4 Program Studi Sarjana Ilmu Komputer Kelas Internasional mencakup mata kuliah: Design and Analysis of Algorithms, Advanced Programming, Intro. to AI & Data Science, Computer Networks & Security, dan Software Engineering."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer Kelas Internasional",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 5"
+        ],
+        "chunk": "Kurikulum Semester 5 Program Studi Sarjana Ilmu Komputer Kelas Internasional mencakup mata kuliah: Human-Computer Interaction, Scientific Writing & Research Methodology, Numerical Analysis, Software Engineering Projects, dan Computer & Society."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
+        "tags": [
+            "Program Studi Sarjana Ilmu Komputer Kelas Internasional",
+            "Kurikulum",
+            "Overseas Study",
+            "Semester 6, 7, 8"
+        ],
+        "chunk": "Kurikulum Semester 6, 7, dan 8 Program Studi Sarjana Ilmu Komputer Kelas Internasional difokuskan pada penyelesaian studi di universitas mitra di luar negeri (Courses Overseas Study)."
     },
     {
         "link": "https://cs.ui.ac.id/sarjana-ilmu-komputer-kelas-internasional/",
@@ -304,9 +417,9 @@
             "Program Studi Sarjana Sistem Informasi",
             "Kurikulum",
             "Mata Kuliah Dasar",
-            "Semester 1-2"
+            "Semester 1"
         ],
-        "chunk": "Mata kuliah Semester 1 meliputi: MPK Agama, MPK B. Inggris, Kalkulus, Matematika Diskret 1, Dasar-dasar Pemrograman 1, Manajemen Bisnis, serta Komunikasi Bisnis dan Teknis. Semester 2 mencakup: MPKT, Dasar-dasar Pemrograman 2, Matematika Diskret 2, Dasar-dasar Arsitektur Komputer, dan Prinsip-Prinsip Sistem Informasi."
+        "chunk": "Kurikulum Semester 1 Program Studi Sarjana Sistem Informasi mencakup mata kuliah: MPK Agama, MPK B. Inggris, Kalkulus (KALKULUS), Matematika Diskret 1 (MD1), Dasar-dasar Pemrograman 1 (DDP1), Manajemen Bisnis (MANBIS), serta Komunikasi Bisnis dan Teknis (KOMBISTEK)."
     },
     {
         "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
@@ -314,19 +427,69 @@
             "Program Studi Sarjana Sistem Informasi",
             "Kurikulum",
             "Mata Kuliah Dasar",
-            "Semester 3-4"
+            "Semester 2"
         ],
-        "chunk": "Mata kuliah Semester 3 meliputi: Pemrograman Berbasis Platform, Struktur Data & Algoritma, Aljabar Linier, Pengantar Sistem Operasi, dan Pengantar Statistika. Semester 4 mencakup: Pengantar Keamanan Perangkat Lunak, Sistem Interaksi, Basis Data, Sistem Informasi Perusahaan dan Akuntansi, serta Manajemen Proyek TI."
+        "chunk": "Kurikulum Semester 2 Program Studi Sarjana Sistem Informasi mencakup mata kuliah: MPKT (MPKT), Dasar-dasar Pemrograman 2 (DDP2), Matematika Diskret 2 (MD2), Dasar-dasar Arsitektur Komputer (DDAK), dan Prinsip-Prinsip Sistem Informasi (PPSI)."
     },
     {
         "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
         "tags": [
             "Program Studi Sarjana Sistem Informasi",
-            "Tugas Akhir",
-            "Kerja Praktik",
-            "Semester 5-8"
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 3"
         ],
-        "chunk": "Memasuki semester akhir, mahasiswa mengambil mata kuliah seperti Analisis & Perancangan Sistem Informasi, Manajemen Sistem Informasi, Jaringan Komunikasi dan Data (Smt 5), Proyek Pengembangan Sistem Informasi (PROPENSI), Kecerdasan Artifisial & Sains Data Dasar (Smt 6), Kerja Praktik (Smt 7), dan diakhiri dengan Tugas Akhir (TA) baik melalui jalur Penelitian Individu maupun Proyek Kelompok pada Semester 8."
+        "chunk": "Kurikulum Semester 3 Program Studi Sarjana Sistem Informasi mencakup mata kuliah: Pemrograman Berbasis Platform (PBP), Struktur Data & Algoritma (SDA), Aljabar Linier (ALIN), Pengantar Sistem Operasi (PSO), dan Pengantar Statistika (STAT)."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
+        "tags": [
+            "Program Studi Sarjana Sistem Informasi",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 4"
+        ],
+        "chunk": "Kurikulum Semester 4 Program Studi Sarjana Sistem Informasi mencakup mata kuliah: Pengantar Keamanan Perangkat Lunak (PKPL), Sistem Interaksi (SISTER), Basis Data (BASDAT), Sistem Informasi Perusahaan dan Akuntansi (SIPA), serta Manajemen Proyek Teknologi Informasi (MANPRO)."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
+        "tags": [
+            "Program Studi Sarjana Sistem Informasi",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 5"
+        ],
+        "chunk": "Kurikulum Semester 5 Program Studi Sarjana Sistem Informasi mencakup mata kuliah: Arsitektur & Pemrograman Aplikasi Perusahaan (APAP), Analisis & Perancangan Sistem Informasi (ANAPERANCIS), Manajemen Sistem Informasi (MSI), Jaringan Komunikasi dan Data (JARKOMDAT), serta slot untuk mata kuliah Pilihan."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
+        "tags": [
+            "Program Studi Sarjana Sistem Informasi",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 6"
+        ],
+        "chunk": "Kurikulum Semester 6 Program Studi Sarjana Sistem Informasi mencakup mata kuliah: Proyek Pengembangan Sistem Informasi (PROPENSI), Metodologi Penelitian & Penulisan Ilmiah (MPPI), Kecerdasan Artificial & Sains Data Dasar (KASDD), serta slot untuk mata kuliah Pilihan."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
+        "tags": [
+            "Program Studi Sarjana Sistem Informasi",
+            "Kurikulum",
+            "Mata Kuliah Wajib",
+            "Semester 7"
+        ],
+        "chunk": "Kurikulum Semester 7 Program Studi Sarjana Sistem Informasi difokuskan pada penerapan ilmu dan etika melalui mata kuliah: Komputer & Masyarakat (KOMAS), Kerja Praktik, serta slot untuk mata kuliah Pilihan."
+    },
+    {
+        "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",
+        "tags": [
+            "Program Studi Sarjana Sistem Informasi",
+            "Kurikulum",
+            "Tugas Akhir",
+            "Semester 8"
+        ],
+        "chunk": "Kurikulum Semester 8 Program Studi Sarjana Sistem Informasi difokuskan pada penyelesaian studi. Mahasiswa mengambil mata kuliah Pilihan dan diwajibkan menyelesaikan Tugas Akhir (TA). Terdapat dua jalur yang dapat dipilih, yaitu Tugas Akhir (TA) Penelitian Individu ATAU Tugas Akhir (TA) Proyek Kelompok."
     },
     {
         "link": "https://cs.ui.ac.id/sarjana-sistem-informasi/",

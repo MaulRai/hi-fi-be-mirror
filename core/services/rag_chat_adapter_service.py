@@ -1,6 +1,7 @@
 from dataclasses import dataclass
+from typing import Any
 
-from core.services.search_service import SearchService, get_search_service
+from core.database.neo4j_connection import Neo4jConnection, get_neo4j_connection
 
 
 @dataclass(frozen=True)
@@ -18,26 +19,69 @@ class RagChatAdapterService:
     """
 
     def __init__(
-        self, search_service: SearchService | None = None, default_top_k: int = 15
+        self, neo4j_connection: Neo4jConnection | None = None, default_top_k: int = 15
     ):
-        self.search_service = search_service or get_search_service()
+        self.neo4j_connection = neo4j_connection or get_neo4j_connection()
         self.default_top_k = default_top_k
+
+    def _retrieve_chunk_rows(self, query: str, top_k: int) -> list[dict[str, Any]]:
+        # Query exclusively the Chat* graph (ChatChunk/ChatTag/ChatSource).
+        query_cypher = """
+        CALL {
+            CALL db.index.fulltext.queryNodes('chat_chunk_text_idx', $query_text)
+            YIELD node, score
+            WITH node, score
+            WHERE node:ChatChunk
+            RETURN node AS c, score AS score
+
+            UNION
+
+            CALL db.index.fulltext.queryNodes('chat_tag_text_idx', $query_text)
+            YIELD node, score
+            WITH node, score
+            WHERE node:ChatTag
+            MATCH (c:ChatChunk)-[:HAS_TAG]->(node)
+            RETURN c AS c, score AS score
+        }
+        WITH c, max(score) AS rank_score
+        OPTIONAL MATCH (c)-[:FROM_SOURCE]->(s:ChatSource)
+        OPTIONAL MATCH (c)-[:HAS_TAG]->(t:ChatTag)
+        RETURN
+            coalesce(c.chunk_id, '') AS chunk_id,
+            coalesce(c.chunk, '') AS chunk,
+            coalesce(s.link, c.link, '') AS link,
+            [tag IN collect(DISTINCT coalesce(t.display_name, t.name, '')) WHERE tag <> ''] AS tags,
+            rank_score AS score
+        ORDER BY rank_score DESC
+        LIMIT $limit
+        """
+        return self.neo4j_connection.run_query(
+            query_cypher,
+            {"query_text": query, "limit": top_k},
+        )
 
     def build_context_block(
         self, query: str, top_k: int | None = None
     ) -> tuple[str, list[str]]:
-        search_result = self.search_service.advanced_search(
-            query=query,
-            top_k=top_k if top_k is not None else self.default_top_k,
-        )
+        effective_top_k = top_k if top_k is not None else self.default_top_k
+        rows = self._retrieve_chunk_rows(query=query, top_k=effective_top_k)
 
         context_texts: list[str] = []
         sources: list[str] = []
 
-        for item in search_result.results:
-            context_texts.append(f"Judul: {item.title}\nInfo: {item.snippet}")
-            if item.tautan and item.tautan not in sources:
-                sources.append(item.tautan)
+        for row in rows:
+            chunk_text = str(row.get("chunk", "")).strip()
+            if not chunk_text:
+                continue
+
+            tags = row.get("tags", [])
+            first_tag = tags[0] if isinstance(tags, list) and tags else "Chat Chunk"
+            context_texts.append(f"Judul: {first_tag}\nInfo: {chunk_text}")
+
+            raw_link = row.get("link")
+            source_link = raw_link.strip() if isinstance(raw_link, str) else ""
+            if source_link and source_link not in sources:
+                sources.append(source_link)
 
         return "\n\n".join(context_texts), sources
 
