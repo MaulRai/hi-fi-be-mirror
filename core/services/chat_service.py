@@ -59,9 +59,9 @@ class ChatService:
 
             return ChatResponse(response=response.text, sources=rag_context.sources)
 
-        except Exception as e:
+        except Exception:  # NOSONAR
             # Implementasi SCRUM-97: Fallback response jika terjadi gangguan teknis
-            logger.error("Error in ChatService: %s", str(e))
+            logger.exception("Error in ChatService")
             return ChatResponse(
                 response="Maaf, saya sedang mengalami kendala teknis. Silakan coba lagi nanti atau hubungi Humas Fasilkom UI.",
                 sources=[],
