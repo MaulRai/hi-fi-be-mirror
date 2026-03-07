@@ -165,7 +165,7 @@ def test_returns_fallback_when_exception_occurs():
                 "core.services.chat_service.RagChatAdapterService",
                 return_value=mock_rag_adapter,
             ),
-            patch("core.services.chat_service.genai.GenerativeModel")
+            patch("core.services.chat_service.genai.GenerativeModel"),
         ):
             service = ChatService()
 
@@ -177,4 +177,3 @@ def test_returns_fallback_when_exception_occurs():
             assert response.sources == []
 
     asyncio.run(_run_test())
-
