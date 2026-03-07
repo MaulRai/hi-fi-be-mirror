@@ -25,8 +25,8 @@ def test_cors_preflight_allows_frontend():
         "Origin": "http://localhost:3000",
         "Access-Control-Request-Method": "POST",
     }
-    
+
     response = client.options("/v1/chat", headers=headers)
-    
+
     assert response.status_code == 200
     assert response.headers.get("access-control-allow-origin") == "http://localhost:3000"
