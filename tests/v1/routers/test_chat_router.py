@@ -50,11 +50,16 @@ def test_chat_endpoint_validation_error():
 def test_get_chat_service_instantiation():
     import v1.routers.chat as chat_module
     from v1.routers.chat import get_chat_service
+    from unittest.mock import patch
 
     chat_module._chat_service = None
 
-    service1 = get_chat_service()
-    assert service1 is not None
+    with (
+        patch("core.services.chat_service.genai.GenerativeModel"), 
+        patch("core.services.chat_service.RagChatAdapterService")
+    ):
+        service1 = get_chat_service()
+        assert service1 is not None
 
-    service2 = get_chat_service()
-    assert service1 is service2
+        service2 = get_chat_service()
+        assert service1 is service2

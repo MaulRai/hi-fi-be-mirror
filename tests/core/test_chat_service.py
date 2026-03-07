@@ -10,8 +10,11 @@ from core.services.rag_chat_adapter_service import RagChatContext
 def test_chat_service_initialization():
     mock_model = MagicMock()
 
-    with patch(
-        "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
+    with (
+        patch(
+            "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
+        ),
+        patch("core.services.chat_service.RagChatAdapterService")
     ):
         service = ChatService()
 
