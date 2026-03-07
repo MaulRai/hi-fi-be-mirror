@@ -14,7 +14,7 @@ def test_chat_service_initialization():
         patch(
             "core.services.chat_service.genai.GenerativeModel", return_value=mock_model
         ),
-        patch("core.services.chat_service.RagChatAdapterService")
+        patch("core.services.chat_service.RagChatAdapterService"),
     ):
         service = ChatService()
 
