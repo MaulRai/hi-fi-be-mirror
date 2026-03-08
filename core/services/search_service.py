@@ -503,8 +503,11 @@ class SearchService:
         # 3. Apply filters post-merge
         filtered = self._apply_filters(combined, filters)
 
-        # 4. Pagination window: `limit` adalah ukuran halaman API.
-        paginated = self._paginate_results(filtered, page=page, limit=limit)
+        # 4. top_k membatasi jumlah kandidat final terlebih dahulu.
+        topk_limited = filtered[:top_k]
+
+        # 5. Pagination window: `limit` adalah ukuran halaman API.
+        paginated = self._paginate_results(topk_limited, page=page, limit=limit)
 
         return AdvancedSearchResponse(
             query=query, total=len(paginated), results=paginated
