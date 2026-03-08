@@ -1,3 +1,6 @@
+import asyncio
+from unittest.mock import patch
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -7,6 +10,7 @@ from v1.routers.chat import get_chat_service, router
 
 class FakeChatService:
     async def get_chat_response(self, request: ChatRequest) -> ChatResponse:
+        await asyncio.sleep(0)
         return ChatResponse(
             response="Ini balasan mock dari AI", sources=["https://example.com/mock"]
         )
@@ -44,7 +48,9 @@ def test_chat_endpoint_validation_error():
     assert response.status_code == 422
 
 
-def test_get_chat_service_instantiation():
+@patch("core.services.chat_service.RagChatAdapterService")
+@patch("core.services.chat_service.genai.GenerativeModel")
+def test_get_chat_service_instantiation(mock_genai, mock_rag):
     import v1.routers.chat as chat_module
     from v1.routers.chat import get_chat_service
 
