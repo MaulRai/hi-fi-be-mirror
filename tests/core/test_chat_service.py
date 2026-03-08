@@ -15,16 +15,16 @@ def test_chat_service_initialization(mock_genai, mock_rag_adapter):
     service = ChatService()
 
     assert service.system_instruction is not None
-    
+
     # 1. Scope & Intent Filtering
     assert "Fasilkom UI" in service.system_instruction
     assert "tolak dengan halus" in service.system_instruction
-    
+
     # 2. Response Quality
     assert "ringkas, jelas" in service.system_instruction
     assert "bahasa Indonesia" in service.system_instruction
     assert "mintalah klarifikasi" in service.system_instruction
-    
+
     # 3. Safety & Policy (Mencegah LLM01: Prompt Injection & LLM06: Sensitive Information Disclosure)
     assert "DILARANG KERAS memberikan" in service.system_instruction
     assert "konten berbahaya" in service.system_instruction
