@@ -71,8 +71,11 @@ def test_returns_response_without_context():
 
             response = await service.get_chat_response(request)
 
-            assert response.response == "Jawaban sederhana"
+            assert "tidak ditemukan" in response.response.lower()
+            assert "basis pengetahuan" in response.response.lower()
             assert response.sources == []
+            mock_model.start_chat.assert_not_called()
+            mock_chat_session.send_message_async.assert_not_called()
 
     asyncio.run(_run_test())
 
@@ -121,7 +124,7 @@ def test_context_is_injected_when_search_exists():
 def test_history_is_processed_correctly():
     async def _run_test():
         mock_rag_context = RagChatContext(
-            context_block="",
+            context_block="Judul: A\nInfo: B",
             sources=[],
             enriched_message="Pertanyaan baru",
         )

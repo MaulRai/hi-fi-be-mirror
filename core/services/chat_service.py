@@ -51,6 +51,18 @@ class ChatService:
                 user_message=request.message, top_k=15
             )
 
+            # Strict domain fallback: jika tidak ada konteks relevan, jangan panggil LLM.
+            if not rag_context.context_block.strip():
+                return ChatResponse(
+                    response=(
+                        "Maaf, informasi tersebut tidak ditemukan dalam basis pengetahuan "
+                        "Fasilkom UI yang tersedia saat ini. Saya dapat membantu topik "
+                        "seputar akademik, beasiswa, kemahasiswaan, penelitian, agenda, "
+                        "dan berita Fasilkom UI."
+                    ),
+                    sources=[],
+                )
+
             contents.append({"role": "user", "parts": [rag_context.enriched_message]})
 
             # Memulai chat session dengan history yang ada
