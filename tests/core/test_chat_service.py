@@ -191,3 +191,84 @@ def test_returns_fallback_when_exception_occurs():
             assert response.sources == []
 
     asyncio.run(_run_test())
+
+
+def test_returns_strict_domain_fallback_when_no_relevant_context():
+    async def _run_test():
+        mock_rag_context = RagChatContext(
+            context_block="",
+            sources=[],
+            enriched_message="Apa cuaca hari ini?",
+        )
+
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.return_value = mock_rag_context
+
+        mock_chat_session = MagicMock()
+        mock_chat_session.send_message_async = AsyncMock(
+            return_value=MagicMock(text="Ini seharusnya tidak dipakai")
+        )
+
+        mock_model = MagicMock()
+        mock_model.start_chat.return_value = mock_chat_session
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch(
+                "core.services.chat_service.genai.GenerativeModel",
+                return_value=mock_model,
+            ),
+        ):
+            service = ChatService()
+            request = ChatRequest(message="Apa cuaca hari ini?", history=[])
+
+            response = await service.get_chat_response(request)
+
+            assert "tidak ditemukan" in response.response.lower()
+            assert "basis pengetahuan" in response.response.lower()
+            assert response.sources == []
+
+    asyncio.run(_run_test())
+
+
+def test_does_not_call_llm_when_no_relevant_context():
+    async def _run_test():
+        mock_rag_context = RagChatContext(
+            context_block="",
+            sources=[],
+            enriched_message="Pertanyaan di luar domain",
+        )
+
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.return_value = mock_rag_context
+
+        mock_chat_session = MagicMock()
+        mock_chat_session.send_message_async = AsyncMock(
+            return_value=MagicMock(text="Ini seharusnya tidak dipakai")
+        )
+
+        mock_model = MagicMock()
+        mock_model.start_chat.return_value = mock_chat_session
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch(
+                "core.services.chat_service.genai.GenerativeModel",
+                return_value=mock_model,
+            ),
+        ):
+            service = ChatService()
+            request = ChatRequest(message="Pertanyaan di luar domain", history=[])
+
+            await service.get_chat_response(request)
+
+            mock_model.start_chat.assert_not_called()
+            mock_chat_session.send_message_async.assert_not_called()
+
+    asyncio.run(_run_test())
