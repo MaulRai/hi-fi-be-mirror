@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+from core.config import RAG_CHAT_MAX_CONTEXT_CHARS, RAG_CHAT_MIN_SCORE
 from core.database.neo4j_connection import Neo4jConnection, get_neo4j_connection
 
 
@@ -19,10 +20,23 @@ class RagChatAdapterService:
     """
 
     def __init__(
-        self, neo4j_connection: Neo4jConnection | None = None, default_top_k: int = 15
+        self,
+        neo4j_connection: Neo4jConnection | None = None,
+        default_top_k: int = 15,
+        min_relevance_score: float = RAG_CHAT_MIN_SCORE,
+        max_context_chars: int = RAG_CHAT_MAX_CONTEXT_CHARS,
     ):
         self.neo4j_connection = neo4j_connection or get_neo4j_connection()
         self.default_top_k = default_top_k
+        self.min_relevance_score = min_relevance_score
+        self.max_context_chars = max_context_chars
+
+    @staticmethod
+    def _row_score(row: dict[str, Any]) -> float:
+        try:
+            return float(row.get("score", 0.0))
+        except (TypeError, ValueError):
+            return 0.0
 
     def _retrieve_chunk_rows(self, query: str, top_k: int) -> list[dict[str, Any]]:
         # Query exclusively the Chat* graph (ChatChunk/ChatTag/ChatSource).
@@ -68,20 +82,40 @@ class RagChatAdapterService:
 
         context_texts: list[str] = []
         sources: list[str] = []
+        current_length = 0
 
-        for row in rows:
+        sorted_rows = sorted(rows, key=self._row_score, reverse=True)
+
+        for row in sorted_rows:
+            if self._row_score(row) < self.min_relevance_score:
+                continue
+
             chunk_text = str(row.get("chunk", "")).strip()
             if not chunk_text:
                 continue
 
             tags = row.get("tags", [])
             first_tag = tags[0] if isinstance(tags, list) and tags else "Chat Chunk"
-            context_texts.append(f"Judul: {first_tag}\nInfo: {chunk_text}")
+            section_text = f"Judul: {first_tag}\nInfo: {chunk_text}"
+
+            # Tambahkan separator antar section bila sudah ada konteks sebelumnya.
+            projected_length = current_length + len(section_text)
+            if context_texts:
+                projected_length += 2
+
+            if projected_length > self.max_context_chars:
+                break
+
+            context_texts.append(section_text)
+            current_length = projected_length
 
             raw_link = row.get("link")
             source_link = raw_link.strip() if isinstance(raw_link, str) else ""
             if source_link and source_link not in sources:
                 sources.append(source_link)
+
+            if len(context_texts) >= effective_top_k:
+                break
 
         return "\n\n".join(context_texts), sources
 
