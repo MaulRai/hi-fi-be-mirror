@@ -83,3 +83,88 @@ class TestRagChatAdapterService:
         assert payload.context_block == "Judul: Semester 6\nInfo: Info A"
         assert payload.sources == ["https://a"]
         assert "Pertanyaan User: Pertanyaan" in payload.enriched_message
+
+    def test_build_context_block_filters_by_min_score(self):
+        fake_conn = MagicMock()
+        fake_conn.run_query.return_value = [
+            {
+                "chunk_id": "id-1",
+                "chunk": "Info relevan",
+                "link": "https://rel",
+                "tags": ["Beasiswa"],
+                "score": 0.92,
+            },
+            {
+                "chunk_id": "id-2",
+                "chunk": "Info tidak relevan",
+                "link": "https://irrel",
+                "tags": ["Lainnya"],
+                "score": 0.31,
+            },
+        ]
+
+        svc = RagChatAdapterService(neo4j_connection=fake_conn, default_top_k=15)
+        context_block, sources = svc.build_context_block(query="beasiswa")
+
+        assert "Info relevan" in context_block
+        assert "Info tidak relevan" not in context_block
+        assert sources == ["https://rel"]
+
+    def test_build_context_block_returns_empty_when_all_below_threshold(self):
+        fake_conn = MagicMock()
+        fake_conn.run_query.return_value = [
+            {
+                "chunk_id": "id-1",
+                "chunk": "Noise A",
+                "link": "https://noise-a",
+                "tags": ["Noise"],
+                "score": 0.22,
+            },
+            {
+                "chunk_id": "id-2",
+                "chunk": "Noise B",
+                "link": "https://noise-b",
+                "tags": ["Noise"],
+                "score": 0.27,
+            },
+        ]
+
+        svc = RagChatAdapterService(neo4j_connection=fake_conn, default_top_k=15)
+        context_block, sources = svc.build_context_block(query="hal di luar domain")
+
+        assert context_block == ""
+        assert sources == []
+
+    def test_build_context_block_prunes_to_top_k_relevant_chunks(self):
+        fake_conn = MagicMock()
+        fake_conn.run_query.return_value = [
+            {
+                "chunk_id": "id-1",
+                "chunk": "Info 1",
+                "link": "https://1",
+                "tags": ["Tag 1"],
+                "score": 0.95,
+            },
+            {
+                "chunk_id": "id-2",
+                "chunk": "Info 2",
+                "link": "https://2",
+                "tags": ["Tag 2"],
+                "score": 0.90,
+            },
+            {
+                "chunk_id": "id-3",
+                "chunk": "Info 3",
+                "link": "https://3",
+                "tags": ["Tag 3"],
+                "score": 0.88,
+            },
+        ]
+
+        svc = RagChatAdapterService(neo4j_connection=fake_conn, default_top_k=15)
+        context_block, sources = svc.build_context_block(query="akademik", top_k=2)
+
+        assert "Info 1" in context_block
+        assert "Info 2" in context_block
+        assert "Info 3" not in context_block
+        assert sources == ["https://1", "https://2"]
