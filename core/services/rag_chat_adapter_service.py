@@ -38,6 +38,43 @@ class RagChatAdapterService:
         except (TypeError, ValueError):
             return 0.0
 
+    def _is_relevant_row(self, row: dict[str, Any]) -> bool:
+        return self._row_score(row) >= self.min_relevance_score
+
+    @staticmethod
+    def _build_section_text(row: dict[str, Any]) -> str:
+        chunk_text = str(row.get("chunk", "")).strip()
+        if not chunk_text:
+            return ""
+
+        tags = row.get("tags", [])
+        first_tag = tags[0] if isinstance(tags, list) and tags else "Chat Chunk"
+        return f"Judul: {first_tag}\nInfo: {chunk_text}"
+
+    def _append_context_if_fit(
+        self,
+        context_texts: list[str],
+        section_text: str,
+        current_length: int,
+    ) -> tuple[bool, int]:
+        if not section_text:
+            return False, current_length
+
+        projected_length = current_length + len(section_text)
+        if context_texts:
+            projected_length += 2
+
+        if projected_length > self.max_context_chars:
+            return False, current_length
+
+        context_texts.append(section_text)
+        return True, projected_length
+
+    @staticmethod
+    def _extract_source_link(row: dict[str, Any]) -> str:
+        raw_link = row.get("link")
+        return raw_link.strip() if isinstance(raw_link, str) else ""
+
     def _retrieve_chunk_rows(self, query: str, top_k: int) -> list[dict[str, Any]]:
         # Query exclusively the Chat* graph (ChatChunk/ChatTag/ChatSource).
         query_cypher = """
@@ -87,30 +124,23 @@ class RagChatAdapterService:
         sorted_rows = sorted(rows, key=self._row_score, reverse=True)
 
         for row in sorted_rows:
-            if self._row_score(row) < self.min_relevance_score:
+            if not self._is_relevant_row(row):
                 continue
 
-            chunk_text = str(row.get("chunk", "")).strip()
-            if not chunk_text:
+            section_text = self._build_section_text(row)
+            appended, next_length = self._append_context_if_fit(
+                context_texts=context_texts,
+                section_text=section_text,
+                current_length=current_length,
+            )
+            if not section_text:
                 continue
-
-            tags = row.get("tags", [])
-            first_tag = tags[0] if isinstance(tags, list) and tags else "Chat Chunk"
-            section_text = f"Judul: {first_tag}\nInfo: {chunk_text}"
-
-            # Tambahkan separator antar section bila sudah ada konteks sebelumnya.
-            projected_length = current_length + len(section_text)
-            if context_texts:
-                projected_length += 2
-
-            if projected_length > self.max_context_chars:
+            if not appended:
                 break
 
-            context_texts.append(section_text)
-            current_length = projected_length
+            current_length = next_length
 
-            raw_link = row.get("link")
-            source_link = raw_link.strip() if isinstance(raw_link, str) else ""
+            source_link = self._extract_source_link(row)
             if source_link and source_link not in sources:
                 sources.append(source_link)
 
