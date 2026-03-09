@@ -206,7 +206,9 @@ def test_irrelevant_question_is_rejected():
 
         mock_chat_session = MagicMock()
         mock_chat_session.send_message_async = AsyncMock(
-            return_value=MagicMock(text="Maaf, saya hanya dapat menjawab pertanyaan seputar Fasilkom UI. Silakan hubungi Humas Fasilkom UI.")
+            return_value=MagicMock(
+                text="Maaf, saya hanya dapat menjawab pertanyaan seputar Fasilkom UI. Silakan hubungi Humas Fasilkom UI."
+            )
         )
 
         mock_model = MagicMock()
