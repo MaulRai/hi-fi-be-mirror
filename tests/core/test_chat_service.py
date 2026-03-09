@@ -275,3 +275,20 @@ def test_does_not_call_llm_when_no_relevant_context():
             mock_chat_session.send_message_async.assert_not_called()
 
     asyncio.run(_run_test())
+
+
+@patch("core.services.chat_service.RagChatAdapterService")
+@patch("core.services.chat_service.genai.GenerativeModel")
+def test_system_instruction_enforces_strict_domain_and_no_fabrication(
+    mock_genai, mock_rag_adapter
+):
+    mock_model = MagicMock()
+    mock_genai.return_value = mock_model
+
+    service = ChatService()
+    instruction = service.system_instruction.lower()
+
+    assert "hanya" in instruction and "fasilkom ui" in instruction
+    assert "konteks relevan" in instruction
+    assert "tidak tersedia" in instruction
+    assert "jangan mengarang" in instruction
