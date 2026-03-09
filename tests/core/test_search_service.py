@@ -1531,3 +1531,183 @@ class TestAdvancedSearchPagination:
             )
             assert response.total == 0
             assert response.results == []
+
+
+class TestSearchRobustnessWeirdInputs:
+    """Test robustness terhadap input tidak normal."""
+
+    def test_advanced_search_special_characters_only(self, monkeypatch):
+        service, _ = _make_service(monkeypatch)
+
+        response = service.advanced_search(
+            "%%%###@@@!!!",
+            top_k=5,
+            include_without_tautan=True,
+        )
+
+        assert isinstance(response, AdvancedSearchResponse)
+        assert isinstance(response.results, list)
+        assert response.total >= 0
+
+    def test_advanced_search_injection_like_input(self, monkeypatch):
+        service, fake_neo4j = _make_service(
+            monkeypatch,
+            vector_results=[
+                _node(
+                    tautan="https://cs.ui.ac.id/safe",
+                    labels=["Berita"],
+                    score=0.9,
+                    matched_by="vector",
+                )
+            ],
+            keyword_results=[],
+        )
+
+        query = '" MATCH (n) DETACH DELETE n //'
+        response = service.advanced_search(
+            query,
+            top_k=5,
+            include_without_tautan=True,
+        )
+
+        assert isinstance(response, AdvancedSearchResponse)
+        assert isinstance(response.results, list)
+        fake_neo4j.keyword_search.assert_called_once_with(query_text=query, limit=20)
+
+    def test_advanced_search_long_input_no_crash(self, monkeypatch):
+        service, fake_neo4j = _make_service(monkeypatch)
+
+        long_query = "abc123--" * 20000
+        response = service.advanced_search(
+            long_query,
+            top_k=5,
+            include_without_tautan=True,
+        )
+
+        assert isinstance(response, AdvancedSearchResponse)
+        assert isinstance(response.results, list)
+        fake_neo4j.keyword_search.assert_called_once_with(
+            query_text=long_query,
+            limit=20,
+        )
+
+    def test_advanced_search_unicode_and_emoji_input(self, monkeypatch):
+        service, _ = _make_service(monkeypatch)
+
+        response = service.advanced_search(
+            "🔥 beasiswa 🎓 sistem informasi something 中文 something العربية",
+            top_k=5,
+            include_without_tautan=True,
+        )
+
+        assert isinstance(response, AdvancedSearchResponse)
+        assert isinstance(response.results, list)
+        assert response.total >= 0
+
+    def test_advanced_search_control_whitespace_input(self, monkeypatch):
+        service, _ = _make_service(monkeypatch)
+
+        response = service.advanced_search(
+            "\n\t  beasiswa \r\n\t ",
+            top_k=5,
+            include_without_tautan=True,
+        )
+
+        assert isinstance(response, AdvancedSearchResponse)
+        assert isinstance(response.results, list)
+
+    def test_regular_search_special_characters_only(self, monkeypatch):
+        service, fake_neo4j = _make_service(monkeypatch)
+
+        query = "<<<>>>[]{}|||\\\\"
+        response = service.regular_search(
+            query,
+            top_k=5,
+            include_without_tautan=True,
+        )
+
+        assert isinstance(response, RegularSearchResponse)
+        assert isinstance(response.results, list)
+        fake_neo4j.keyword_search.assert_called_once_with(query_text=query, limit=20)
+
+    def test_regular_search_long_input_no_crash(self, monkeypatch):
+        service, fake_neo4j = _make_service(monkeypatch)
+
+        long_query = "searchterm" * 3000
+        response = service.regular_search(
+            long_query,
+            top_k=5,
+            include_without_tautan=True,
+        )
+
+        assert isinstance(response, RegularSearchResponse)
+        assert isinstance(response.results, list)
+        fake_neo4j.keyword_search.assert_called_once_with(
+            query_text=long_query,
+            limit=20,
+        )
+
+    def test_normalize_text_handles_special_symbols(self):
+        normalized = search_module.SearchService._normalize_text(
+            "  %%%Beasiswa!!!@@@ S1??? ### "
+        )
+        assert isinstance(normalized, str)
+        assert "beasiswa" in normalized
+        assert "s1" in normalized
+
+    def test_contains_phrase_or_typo_with_symbol_noise(self):
+        svc = search_module.SearchService
+        normalized_query = svc._normalize_text("%%% ilmu ### komputer !!!")
+        normalized_phrase = svc._normalize_text("ilmu komputer")
+
+        assert (
+            svc._contains_phrase_or_typo(
+                normalized_query,
+                normalized_phrase,
+            )
+            is True
+        )
+
+    def test_match_reserved_with_symbol_noise(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._reserved_data = RESERVED_FIXTURE
+        service._common_aliases = COMMON_FIXTURE
+
+        results = service._match_reserved("!!! beasiswa ???")
+        assert isinstance(results, list)
+        assert len(results) == 1
+        assert results[0].tautan == "https://cs.ui.ac.id/beasiswa/"
+
+    def test_match_reserved_with_very_long_input(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._reserved_data = RESERVED_FIXTURE
+        service._common_aliases = COMMON_FIXTURE
+
+        long_query = ("ilmu komputer " * 1000).strip()
+        results = service._match_reserved(long_query)
+
+        assert isinstance(results, list)
+
+    def test_source_filter_with_malformed_tautan_does_not_crash(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        pages = [
+            RelatedPage(
+                title="Malformed URL",
+                tautan="http://[invalid-url",
+                score=0.8,
+                labels=["Berita"],
+                snippet="snippet",
+                matched_by="vector",
+            )
+        ]
+        filters = search_module.SearchFilters(
+            labels=None,
+            matched_by=None,
+            min_score=None,
+            has_tautan=None,
+            jenjang_labels=None,
+            source_host="cs.ui.ac.id",
+        )
+
+        result = service._apply_filters(pages, filters)
+        assert result == []
