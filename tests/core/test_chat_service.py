@@ -2,6 +2,8 @@ import asyncio
 import math
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
 from core.schemas.chat import ChatMessage, ChatRequest
 from core.services.chat_service import ChatService
 from core.services.rag_chat_adapter_service import RagChatContext
@@ -292,3 +294,61 @@ def test_system_instruction_enforces_strict_domain_and_no_fabrication(
     assert "konteks relevan" in instruction
     assert "tidak tersedia" in instruction
     assert "jangan mengarang" in instruction
+
+
+@pytest.mark.parametrize(
+    "ood_query",
+    [
+        "Bagaimana cuaca di Jakarta hari ini?",
+        "Harga saham BBCA hari ini berapa?",
+        "Siapa pemenang Piala Dunia 2022?",
+        "Buatkan resep nasi goreng seafood.",
+        "Siapa presiden Amerika Serikat saat ini?",
+        "Prediksi skor pertandingan MU vs Liverpool.",
+        "Kapan Bitcoin mencapai all-time high terbaru?",
+        "Ringkas teori relativitas Einstein.",
+        "Cara memperbaiki mesin mobil yang overheat.",
+        "Rekomendasi destinasi wisata di Jepang.",
+    ],
+)
+def test_ood_queries_return_fallback_without_llm_call(ood_query: str):
+    async def _run_test():
+        mock_rag_context = RagChatContext(
+            context_block="",
+            sources=[],
+            enriched_message=ood_query,
+        )
+
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.return_value = mock_rag_context
+
+        mock_chat_session = MagicMock()
+        mock_chat_session.send_message_async = AsyncMock(
+            return_value=MagicMock(text="Ini seharusnya tidak dipakai")
+        )
+
+        mock_model = MagicMock()
+        mock_model.start_chat.return_value = mock_chat_session
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch(
+                "core.services.chat_service.genai.GenerativeModel",
+                return_value=mock_model,
+            ),
+        ):
+            service = ChatService()
+            response = await service.get_chat_response(
+                ChatRequest(message=ood_query, history=[])
+            )
+
+            assert "tidak ditemukan" in response.response.lower()
+            assert "basis pengetahuan" in response.response.lower()
+            assert response.sources == []
+            mock_model.start_chat.assert_not_called()
+            mock_chat_session.send_message_async.assert_not_called()
+
+    asyncio.run(_run_test())
