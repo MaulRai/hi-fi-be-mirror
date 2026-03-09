@@ -191,3 +191,44 @@ def test_returns_fallback_when_exception_occurs():
             assert response.sources == []
 
     asyncio.run(_run_test())
+
+
+def test_irrelevant_question_is_rejected():
+    async def _run_test():
+        mock_rag_context = RagChatContext(
+            context_block="",
+            sources=[],
+            enriched_message="Cara membuat kue?",
+        )
+
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.return_value = mock_rag_context
+
+        mock_chat_session = MagicMock()
+        mock_chat_session.send_message_async = AsyncMock(
+            return_value=MagicMock(text="Maaf, saya hanya dapat menjawab pertanyaan seputar Fasilkom UI. Silakan hubungi Humas Fasilkom UI.")
+        )
+
+        mock_model = MagicMock()
+        mock_model.start_chat.return_value = mock_chat_session
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch(
+                "core.services.chat_service.genai.GenerativeModel",
+                return_value=mock_model,
+            ),
+        ):
+            service = ChatService()
+
+            request = ChatRequest(message="Cara membuat kue?", history=[])
+
+            response = await service.get_chat_response(request)
+
+            assert "Humas Fasilkom UI" in response.response
+            assert response.sources == []
+
+    asyncio.run(_run_test())
