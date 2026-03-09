@@ -189,7 +189,9 @@ def test_returns_fallback_when_exception_occurs():
 def test_irrelevant_question_is_rejected():
     async def _run_test():
         mock_rag_context = RagChatContext(
-            context_block="dummy context", sources=[], enriched_message="Cara membuat kue?"
+            context_block="dummy context",
+            sources=[],
+            enriched_message="Cara membuat kue?",
         )
         service, _, p1, p2 = _setup_service_with_mocks(
             mock_rag_context,
