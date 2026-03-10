@@ -42,3 +42,17 @@ def test_owasp_a03_injection_validation():
         assert fake_service.last_call["query"] == '" MATCH (n) DETACH DELETE n //'
     finally:
         app.dependency_overrides.clear()
+
+
+def test_owasp_a04_resource_consumption():
+    """A04: Resource consumption bounded by top_k<=20 and limit<=100."""
+    client = TestClient(app)
+
+    payload = {
+        "query": "beasiswa",
+        "top_k": 999,
+        "limit": 1000,
+        "include_without_tautan": False,
+    }
+    response = client.post("/search/advanced", json=payload)
+    assert response.status_code == 422
