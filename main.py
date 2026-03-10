@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 
 from v1.routers.chat import router as chat_router
 from v1.routers.chat_admin import router as chat_admin_router
@@ -26,6 +27,13 @@ app.include_router(chat_router)
 app.include_router(chat_admin_router)
 app.include_router(context_playground_router)
 app.include_router(chatbot_context_playground_router)
+
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next) -> Response:
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @app.get("/")
