@@ -1,7 +1,9 @@
 from typing import Any
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from core.middleware.rate_limiter import RateLimitMiddleware
 from main import app
 
 
@@ -82,3 +84,18 @@ def test_owasp_a05_security_headers():
     response = client.get("/")
     assert response.status_code == 200
     assert response.headers.get("x-content-type-options") == "nosniff"
+
+
+def test_owasp_rate_limiting():
+    """API4: Rate limiting returns HTTP 429 after threshold."""
+    rate_limited_app = FastAPI()
+    rate_limited_app.add_middleware(RateLimitMiddleware)
+
+    @rate_limited_app.get("/ping")
+    def ping():
+        return {"ok": True}
+
+    client = TestClient(rate_limited_app)
+    for _ in range(5):
+        assert client.get("/ping").status_code == 200
+    assert client.get("/ping").status_code == 429
