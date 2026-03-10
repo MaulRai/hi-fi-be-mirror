@@ -74,3 +74,11 @@ def test_owasp_mass_assignment():
         assert "is_admin" not in fake_service.last_call
     finally:
         app.dependency_overrides.clear()
+
+
+def test_owasp_a05_security_headers():
+    client = TestClient(app)
+
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers.get("x-content-type-options") == "nosniff"
