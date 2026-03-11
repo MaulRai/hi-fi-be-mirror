@@ -46,16 +46,23 @@ def test_owasp_a03_injection_validation():
 
 
 def test_owasp_a04_resource_consumption():
-    client = TestClient(app)
+    from v1.routers.search import get_search_service
 
-    payload = {
-        "query": "beasiswa",
-        "top_k": 999,
-        "limit": 1000,
-        "include_without_tautan": False,
-    }
-    response = client.post("/search/advanced", json=payload)
-    assert response.status_code == 422
+    fake_service = _FakeSearchService()
+    client = TestClient(app)
+    app.dependency_overrides[get_search_service] = lambda: fake_service
+
+    try:
+        payload = {
+            "query": "beasiswa",
+            "top_k": 999,
+            "limit": 1000,
+            "include_without_tautan": False,
+        }
+        response = client.post("/search/advanced", json=payload)
+        assert response.status_code == 422
+    finally:
+        app.dependency_overrides.clear()
 
 
 def test_owasp_mass_assignment():
