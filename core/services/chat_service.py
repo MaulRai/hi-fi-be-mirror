@@ -1,17 +1,23 @@
 import logging
+import time
 
 import google.generativeai as genai
 
 from core.config import GEMINI_MODEL_NAME
 from core.schemas.chat import ChatRequest, ChatResponse
+from core.services.chatbot_log_service import ChatbotLogService
+from core.services.chatbot_toggle_service import ChatbotToggleService
 from core.services.rag_chat_adapter_service import RagChatAdapterService
 
 logger = logging.getLogger(__name__)
 
 
 class ChatService:
-    def __init__(self):
-        # Implementasi SCRUM-94 & SCRUM-103: System Instruction yang spesifik
+    def __init__(
+        self,
+        toggle_service: ChatbotToggleService | None = None,
+        log_service: ChatbotLogService | None = None,
+    ):
         self.system_instruction = (
             "Kamu adalah HI-FI Bot, asisten virtual resmi Humas Fasilkom UI. "
             "Tugasmu adalah memberikan informasi faktual mengenai jalur masuk, akademik, beasiswa, dan riset. "
@@ -19,11 +25,10 @@ class ChatService:
             "informasi tidak ditemukan, arahkan user untuk menghubungi Humas Fasilkom UI."
         )
 
-        # Implementasi SCRUM-96: Mengatur batas token dan kreativitas
         self.generation_config = {
-            "temperature": 0.2,  # Rendah agar jawaban lebih konsisten dan faktual
+            "temperature": 0.2,
             "top_p": 0.95,
-            "max_output_tokens": 1024,  # Batasi panjang respons untuk hemat kuota API
+            "max_output_tokens": 1024,
         }
 
         self.model = genai.GenerativeModel(
@@ -32,37 +37,74 @@ class ChatService:
             generation_config=self.generation_config,
         )
         self.rag_adapter = RagChatAdapterService()
+        self.toggle_service = toggle_service
+        self.log_service = log_service
 
-    async def get_chat_response(self, request: ChatRequest) -> ChatResponse:
+    async def get_chat_response(
+        self,
+        request: ChatRequest,
+        client_ip: str = "unknown",
+    ) -> ChatResponse:
+        start_time = time.monotonic()
+        session_id = request.session_id or "anonymous"
+
+        # Kill switch guard (SCRUM-183)
+        if self.toggle_service and not self.toggle_service.is_enabled():
+            elapsed = (time.monotonic() - start_time) * 1000
+            if self.log_service:
+                self.log_service.record(
+                    session_id=session_id,
+                    client_ip=client_ip,
+                    query=request.message,
+                    status="disabled",
+                    response_time_ms=elapsed,
+                )
+            return ChatResponse(
+                response="Maaf, layanan chatbot sedang tidak aktif. Silakan coba lagi nanti.",
+                sources=[],
+            )
+
         try:
-            # Implementasi SCRUM-95: Mengolah history ke format API Gemini
             contents = []
             for msg in request.history:
-                # Memastikan role hanya 'user' atau 'model'
                 role = "model" if msg.role == "assistant" else "user"
                 contents.append({"role": role, "parts": [msg.content]})
 
-            # Ambil informasi dari Neo4j via RagChatAdapterService
             rag_context = self.rag_adapter.prepare_rag_context(
                 user_message=request.message, top_k=15
             )
 
             contents.append({"role": "user", "parts": [rag_context.enriched_message]})
 
-            # Memulai chat session dengan history yang ada
-            chat_session = self.model.start_chat(
-                history=contents[:-1]
-            )  # history dikirim tanpa prompt user yg terakhir
+            chat_session = self.model.start_chat(history=contents[:-1])
 
-            # Panggil API secara Asinkron dengan menyodorkan prompt user yg terakhir
             response = await chat_session.send_message_async(contents[-1]["parts"][0])
+
+            elapsed = (time.monotonic() - start_time) * 1000
+            if self.log_service:
+                self.log_service.record(
+                    session_id=session_id,
+                    client_ip=client_ip,
+                    query=request.message,
+                    status="success",
+                    response_time_ms=elapsed,
+                )
 
             return ChatResponse(response=response.text, sources=rag_context.sources)
 
         except Exception:  # NOSONAR
-            # Implementasi SCRUM-97: Fallback response jika terjadi gangguan teknis
             logger.exception("Error in ChatService")
+            elapsed = (time.monotonic() - start_time) * 1000
+            if self.log_service:
+                self.log_service.record(
+                    session_id=session_id,
+                    client_ip=client_ip,
+                    query=request.message,
+                    status="error",
+                    response_time_ms=elapsed,
+                )
             return ChatResponse(
                 response="Maaf, saya sedang mengalami kendala teknis. Silakan coba lagi nanti atau hubungi Humas Fasilkom UI.",
                 sources=[],
             )
+
