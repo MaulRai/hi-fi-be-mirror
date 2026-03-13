@@ -176,3 +176,175 @@ def test_returns_fallback_when_exception_occurs():
             assert response.sources == []
 
     asyncio.run(_run_test())
+
+
+# ──────────────────────────────────────────────
+# Kill Switch & Logging Integration Tests (SCRUM-183)
+# ──────────────────────────────────────────────
+def test_returns_503_when_bot_disabled():
+    async def _run_test():
+        mock_toggle_service = MagicMock()
+        mock_toggle_service.is_enabled.return_value = False
+
+        mock_log_service = MagicMock()
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+            ),
+            patch("core.services.chat_service.genai.GenerativeModel"),
+        ):
+            service = ChatService(
+                toggle_service=mock_toggle_service,
+                log_service=mock_log_service,
+            )
+
+            request = ChatRequest(message="Halo", history=[], session_id="sess-test")
+
+            response = await service.get_chat_response(request, client_ip="127.0.0.1")
+
+            assert "sedang tidak aktif" in response.response
+            assert response.sources == []
+
+            mock_log_service.record.assert_called_once()
+            call_kwargs = mock_log_service.record.call_args
+            assert call_kwargs[1]["status"] == "disabled"
+
+    asyncio.run(_run_test())
+
+
+def test_chat_records_log_on_success():
+    async def _run_test():
+        mock_rag_context = RagChatContext(
+            context_block="Info",
+            sources=["link-a"],
+            enriched_message="Enriched",
+        )
+
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.return_value = mock_rag_context
+
+        mock_chat_session = MagicMock()
+        mock_chat_session.send_message_async = AsyncMock(
+            return_value=MagicMock(text="Jawaban")
+        )
+
+        mock_model = MagicMock()
+        mock_model.start_chat.return_value = mock_chat_session
+
+        mock_toggle_service = MagicMock()
+        mock_toggle_service.is_enabled.return_value = True
+
+        mock_log_service = MagicMock()
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch(
+                "core.services.chat_service.genai.GenerativeModel",
+                return_value=mock_model,
+            ),
+        ):
+            service = ChatService(
+                toggle_service=mock_toggle_service,
+                log_service=mock_log_service,
+            )
+
+            request = ChatRequest(
+                message="Apa beasiswa?",
+                history=[],
+                session_id="sess-log-ok",
+            )
+
+            response = await service.get_chat_response(request, client_ip="10.0.0.1")
+
+            assert response.response == "Jawaban"
+
+            mock_log_service.record.assert_called_once()
+            call_kwargs = mock_log_service.record.call_args[1]
+            assert call_kwargs["session_id"] == "sess-log-ok"
+            assert call_kwargs["client_ip"] == "10.0.0.1"
+            assert call_kwargs["query"] == "Apa beasiswa?"
+            assert call_kwargs["status"] == "success"
+            assert call_kwargs["response_time_ms"] >= 0
+
+    asyncio.run(_run_test())
+
+
+def test_chat_records_log_on_error():
+    async def _run_test():
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.side_effect = Exception("Boom")
+
+        mock_toggle_service = MagicMock()
+        mock_toggle_service.is_enabled.return_value = True
+
+        mock_log_service = MagicMock()
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch("core.services.chat_service.genai.GenerativeModel"),
+        ):
+            service = ChatService(
+                toggle_service=mock_toggle_service,
+                log_service=mock_log_service,
+            )
+
+            request = ChatRequest(message="Gagal", history=[], session_id="sess-err")
+
+            response = await service.get_chat_response(request, client_ip="192.168.1.1")
+
+            assert "kendala teknis" in response.response
+
+            mock_log_service.record.assert_called_once()
+            call_kwargs = mock_log_service.record.call_args[1]
+            assert call_kwargs["status"] == "error"
+
+    asyncio.run(_run_test())
+
+
+def test_chat_uses_default_services_when_none_provided():
+    """ChatService harus tetap bekerja tanpa toggle/log service (backward compatible)."""
+
+    async def _run_test():
+        mock_rag_context = RagChatContext(
+            context_block="",
+            sources=[],
+            enriched_message="Test",
+        )
+
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.return_value = mock_rag_context
+
+        mock_chat_session = MagicMock()
+        mock_chat_session.send_message_async = AsyncMock(
+            return_value=MagicMock(text="OK")
+        )
+
+        mock_model = MagicMock()
+        mock_model.start_chat.return_value = mock_chat_session
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch(
+                "core.services.chat_service.genai.GenerativeModel",
+                return_value=mock_model,
+            ),
+        ):
+            service = ChatService()
+
+            request = ChatRequest(message="Test", history=[])
+
+            response = await service.get_chat_response(request)
+
+            assert response.response == "OK"
+
+    asyncio.run(_run_test())
