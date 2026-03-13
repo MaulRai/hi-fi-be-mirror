@@ -1,5 +1,3 @@
-"""Unit tests for Chat Admin Router — SCRUM-183."""
-
 from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 
@@ -32,9 +30,6 @@ def setup_dependencies():
     app.dependency_overrides.clear()
 
 
-# ──────────────────────────────────────────────
-# Toggle Endpoints
-# ──────────────────────────────────────────────
 class TestAdminToggleEndpoints:
     def test_toggle_chat_success(self):
         now = datetime.now(timezone.utc)
@@ -61,9 +56,6 @@ class TestAdminToggleEndpoints:
         mock_toggle_svc.get_status.assert_called_once()
 
 
-# ──────────────────────────────────────────────
-# Logging Endpoints
-# ──────────────────────────────────────────────
 class TestAdminLogEndpoints:
     def test_get_logs_paginated_success(self):
         mock_log_svc.get_logs.return_value = LogListResponse(
@@ -97,9 +89,6 @@ class TestAdminLogEndpoints:
         assert response.status_code == 422
 
 
-# ──────────────────────────────────────────────
-# Coverage Support (Direct Function Calls)
-# ──────────────────────────────────────────────
 class TestAdminRouterServiceGetters:
     def test_get_services_directly(self):
         """Panggil langsung untuk 100% coverage (karena di-override di test lain)."""
@@ -110,9 +99,6 @@ class TestAdminRouterServiceGetters:
         assert isinstance(get_log_service(), ChatbotLogService)
 
 
-# ──────────────────────────────────────────────
-# Authentication Check (Integration)
-# ──────────────────────────────────────────────
 class TestAdminAuthIntegration:
     def test_endpoint_fails_without_auth_header(self):
         # Clear specific override to test real auth dependency
