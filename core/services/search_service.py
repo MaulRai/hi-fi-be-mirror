@@ -36,10 +36,37 @@ class SearchService:
 
     def __init__(self) -> None:
         self._embedding_model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+        self._search_rag_source = os.getenv("SEARCH_RAG_SOURCE", "GRAPH").upper()
         self._embeddings: HuggingFaceEmbeddings | None = None
         self.neo4j_service = Neo4jService(get_neo4j_connection())
         self._reserved_data = self._load_json_context("reserved.json")
         self._common_aliases = self._load_json_context("common.json")
+
+    def _is_chunks_mode(self) -> bool:
+        return self._search_rag_source == "CHUNKS"
+
+    @staticmethod
+    def _normalize_chunk_score(raw_score: float) -> float:
+        if raw_score <= 0:
+            return 0.0
+        return raw_score / (raw_score + 1.0)
+
+    def _normalize_chunk_candidates(
+        self, candidates: list[RetrievedNode]
+    ) -> list[RetrievedNode]:
+        normalized: list[RetrievedNode] = []
+        for item in candidates:
+            normalized.append(
+                RetrievedNode(
+                    title=item.title,
+                    tautan=item.tautan,
+                    snippet=item.snippet,
+                    labels=item.labels,
+                    score=self._normalize_chunk_score(item.score),
+                    matched_by=item.matched_by,
+                )
+            )
+        return normalized
 
     def _get_embeddings(self) -> HuggingFaceEmbeddings:
         if self._embeddings is None:
@@ -263,6 +290,7 @@ class SearchService:
                 "labels": set(),
                 "snippet": "",
                 "matched_by": set(),
+                "has_best": False,
             }
         )
 
@@ -272,11 +300,14 @@ class SearchService:
                 continue
 
             row = by_key[key]
-            row["title"] = row["title"] or item.title
-            row["tautan"] = row["tautan"] or item.tautan
-            row["score"] = max(row["score"], item.score)
-            row["labels"].update(item.labels)
-            row["snippet"] = row["snippet"] or self._normalize_snippet(item.snippet)
+            is_better = (not row["has_best"]) or (item.score > row["score"])
+            if is_better:
+                row["title"] = item.title
+                row["tautan"] = item.tautan
+                row["score"] = item.score
+                row["labels"] = set(item.labels)
+                row["snippet"] = self._normalize_snippet(item.snippet)
+                row["has_best"] = True
             row["matched_by"].add(item.matched_by)
 
         _MATCHED_BY_ORDER = {"keyword": 0, "vector": 1}
@@ -475,15 +506,25 @@ class SearchService:
 
         reserved_results = self._match_reserved(query)
 
-        query_embedding = self._get_embeddings().embed_query(query)
-
-        vector_results = self.neo4j_service.vector_search(
-            embedding=query_embedding,
-            top_k_per_index=min(max(top_k, 3), 10),
-        )
-        keyword_results = self.neo4j_service.keyword_search(
-            query_text=query, limit=top_k * 4
-        )
+        if self._is_chunks_mode():
+            query_embedding = self._get_embeddings().embed_query(query)
+            vector_results = self.neo4j_service.vector_search_chunks(
+                embedding=query_embedding,
+                top_k_per_index=min(max(top_k, 3), 10),
+            )
+            raw_keyword_results = self.neo4j_service.keyword_search_chunks(
+                query_text=query, limit=top_k * 4
+            )
+            keyword_results = self._normalize_chunk_candidates(raw_keyword_results)
+        else:
+            query_embedding = self._get_embeddings().embed_query(query)
+            vector_results = self.neo4j_service.vector_search(
+                embedding=query_embedding,
+                top_k_per_index=min(max(top_k, 3), 10),
+            )
+            keyword_results = self.neo4j_service.keyword_search(
+                query_text=query, limit=top_k * 4
+            )
 
         # 1. Merge candidates → satu list RelatedPage terdedup, sorted by score
         merged = self._merge_candidates(
@@ -517,10 +558,15 @@ class SearchService:
         self, query: str, top_k: int = 5, include_without_tautan: bool = False
     ) -> RegularSearchResponse:
         reserved_results = self._match_reserved(query)
-
-        keyword_results = self.neo4j_service.keyword_search(
-            query_text=query, limit=top_k * 4
-        )
+        if self._is_chunks_mode():
+            raw_keyword_results = self.neo4j_service.keyword_search_chunks(
+                query_text=query, limit=top_k * 4
+            )
+            keyword_results = self._normalize_chunk_candidates(raw_keyword_results)
+        else:
+            keyword_results = self.neo4j_service.keyword_search(
+                query_text=query, limit=top_k * 4
+            )
         merged = self._merge_candidates(
             candidates=keyword_results,
             include_without_tautan=include_without_tautan,
