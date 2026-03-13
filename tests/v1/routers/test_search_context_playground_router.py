@@ -113,7 +113,7 @@ def test_context_playground_raw_success_and_counts():
     client = _make_client(fake)
 
     response = client.post(
-        "/context-playground/raw",
+        "/search-context-playground/raw",
         json={
             "query": "info beasiswa",
             "top_k": 5,
@@ -147,7 +147,7 @@ def test_context_playground_raw_forwards_filter_and_query_params():
     client = _make_client(fake)
 
     response = client.post(
-        "/context-playground/raw",
+        "/search-context-playground/raw",
         json={
             "query": "beasiswa fasilkom",
             "top_k": 7,
@@ -184,7 +184,7 @@ def test_context_playground_raw_validation_error():
     client = _make_client(fake)
 
     response = client.post(
-        "/context-playground/raw",
+        "/search-context-playground/raw",
         json={"query": "a"},
     )
 
@@ -196,7 +196,7 @@ def test_context_playground_raw_without_reserved_results():
     client = _make_client(fake)
 
     response = client.post(
-        "/context-playground/raw",
+        "/search-context-playground/raw",
         json={
             "query": "info akademik",
             "top_k": 5,
