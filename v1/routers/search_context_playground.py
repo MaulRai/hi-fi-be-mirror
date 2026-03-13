@@ -5,7 +5,9 @@ from fastapi import APIRouter, Depends
 from core.schemas.search import AdvancedSearchRequest
 from core.services.search_service import SearchService, get_search_service
 
-router = APIRouter(prefix="/context-playground", tags=["Context Playground"])
+router = APIRouter(
+    prefix="/search-context-playground", tags=["Search Context Playground"]
+)
 
 
 def _serialize_related_pages(pages: list) -> list[dict]:
