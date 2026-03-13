@@ -25,7 +25,7 @@ class ChatService:
             "informasi tidak ditemukan, arahkan user untuk menghubungi Humas Fasilkom UI."
         )
 
-        self.generation_config = {
+        self.generation_config: dict = {
             "temperature": 0.2,
             "top_p": 0.95,
             "max_output_tokens": 1024,
@@ -34,7 +34,7 @@ class ChatService:
         self.model = genai.GenerativeModel(
             model_name=GEMINI_MODEL_NAME,
             system_instruction=self.system_instruction,
-            generation_config=self.generation_config,
+            generation_config=self.generation_config,  # type: ignore[arg-type]
         )
         self.rag_adapter = RagChatAdapterService()
         self.toggle_service = toggle_service
@@ -76,7 +76,7 @@ class ChatService:
 
             contents.append({"role": "user", "parts": [rag_context.enriched_message]})
 
-            chat_session = self.model.start_chat(history=contents[:-1])
+            chat_session = self.model.start_chat(history=contents[:-1])  # type: ignore[arg-type]
 
             response = await chat_session.send_message_async(contents[-1]["parts"][0])
 
@@ -107,4 +107,3 @@ class ChatService:
                 response="Maaf, saya sedang mengalami kendala teknis. Silakan coba lagi nanti atau hubungi Humas Fasilkom UI.",
                 sources=[],
             )
-
