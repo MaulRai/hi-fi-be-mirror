@@ -1858,3 +1858,134 @@ class TestSearchRobustnessWeirdInputs:
 
         result = service._apply_filters(pages, filters)
         assert result == []
+
+
+class TestSearchModuleHelperCoverage:
+    def test_search_service_wrapper_delegations_are_exercised(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._common_aliases = {"ilmu komputer": ["ik"]}
+
+        matched_jenjang = service._get_matched_jenjang("informasi sarjana")
+        assert "sarjana" in matched_jenjang
+
+        jurusan = {
+            "sarjana": {"ilmu komputer": "https://cs.ui.ac.id/sarjana-ilmu-komputer/"}
+        }
+        matched_majors = service._get_matched_majors("ik", jurusan)
+        assert matched_majors == ["ilmu komputer"]
+
+        direct_results: list[RelatedPage] = []
+        direct_used_urls: set[str] = set()
+        service._push_reserved_jurusan_result(
+            results=direct_results,
+            used_urls=direct_used_urls,
+            jenjang_key="sarjana",
+            major_key="ilmu komputer",
+            url="https://cs.ui.ac.id/sarjana-ilmu-komputer/",
+            score=0.95,
+        )
+        assert len(direct_results) == 1
+
+        append_major_results: list[RelatedPage] = []
+        service._append_major_reserved_results(
+            jurusan=jurusan,
+            matched_majors=["ilmu komputer"],
+            matched_jenjang=["sarjana"],
+            results=append_major_results,
+            used_urls=set(),
+        )
+        assert len(append_major_results) == 1
+
+        append_jenjang_results: list[RelatedPage] = []
+        service._append_jenjang_reserved_results(
+            jurusan=jurusan,
+            matched_jenjang=["sarjana"],
+            results=append_jenjang_results,
+            used_urls=set(),
+        )
+        assert len(append_jenjang_results) == 1
+
+    def test_search_service_normalize_wrapper_methods(self):
+        assert search_module.SearchService._normalize_labels_input(
+            [" A ", 123, ""]
+        ) == ["A"]
+        assert (
+            search_module.SearchService._normalize_matched_by_input("keyword+vector")
+            == "hybrid"
+        )
+        assert (
+            search_module.SearchService._normalize_source_input("cs.ui.ac.id")
+            == "cs.ui.ac.id"
+        )
+
+    def test_filter_helper_apply_filters_and_source_helpers(self):
+        passing_page = RelatedPage(
+            title="Pass",
+            tautan="https://cs.ui.ac.id/info",
+            score=0.9,
+            labels=["Beasiswa", "S1"],
+            snippet="x",
+            matched_by="keyword+vector",
+        )
+        failing_page = RelatedPage(
+            title="Fail",
+            tautan="https://other.com/info",
+            score=0.5,
+            labels=["Berita"],
+            snippet="y",
+            matched_by="vector",
+        )
+        filters = search_module.SearchFilters(
+            labels={"Beasiswa"},
+            matched_by="hybrid",
+            min_score=0.7,
+            has_tautan=True,
+            jenjang_labels={"S1"},
+            source_host="cs.ui.ac.id",
+        )
+
+        filtered = search_module.SearchFilterHelper.apply_filters(
+            [passing_page, failing_page], filters
+        )
+        assert filtered == [passing_page]
+
+        assert search_module.SearchFilterHelper.filter_by_source_host(
+            [passing_page], None
+        ) == [passing_page]
+        assert search_module.SearchFilterHelper.filter_by_source_host(
+            [passing_page, failing_page], "cs.ui.ac.id"
+        ) == [passing_page]
+
+    def test_filter_helper_matches_source_host_edge_cases(self):
+        no_link_page = RelatedPage(
+            title="No Link",
+            tautan=None,
+            score=0.7,
+            labels=["Berita"],
+            snippet="x",
+            matched_by="vector",
+        )
+        malformed_page = RelatedPage(
+            title="Malformed",
+            tautan="http://[invalid-url",
+            score=0.8,
+            labels=["Berita"],
+            snippet="x",
+            matched_by="vector",
+        )
+
+        assert (
+            search_module.SearchFilterHelper.matches_source_host(
+                no_link_page, "cs.ui.ac.id"
+            )
+            is False
+        )
+        assert (
+            search_module.SearchFilterHelper.matches_source_host(
+                malformed_page, "cs.ui.ac.id"
+            )
+            is False
+        )
+
+    def test_normalize_helper_source_empty_candidate(self):
+        assert search_module.SearchNormalizeHelper.normalize_source_input("   ") is None
