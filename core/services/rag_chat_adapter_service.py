@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+from core.config import RAG_CHAT_MAX_CONTEXT_CHARS, RAG_CHAT_MIN_SCORE
 from core.database.neo4j_connection import Neo4jConnection, get_neo4j_connection
 
 
@@ -19,10 +20,60 @@ class RagChatAdapterService:
     """
 
     def __init__(
-        self, neo4j_connection: Neo4jConnection | None = None, default_top_k: int = 15
+        self,
+        neo4j_connection: Neo4jConnection | None = None,
+        default_top_k: int = 15,
+        min_relevance_score: float = RAG_CHAT_MIN_SCORE,
+        max_context_chars: int = RAG_CHAT_MAX_CONTEXT_CHARS,
     ):
         self.neo4j_connection = neo4j_connection or get_neo4j_connection()
         self.default_top_k = default_top_k
+        self.min_relevance_score = min_relevance_score
+        self.max_context_chars = max_context_chars
+
+    @staticmethod
+    def _row_score(row: dict[str, Any]) -> float:
+        try:
+            return float(row.get("score", 0.0))
+        except (TypeError, ValueError):
+            return 0.0
+
+    def _is_relevant_row(self, row: dict[str, Any]) -> bool:
+        return self._row_score(row) >= self.min_relevance_score
+
+    @staticmethod
+    def _build_section_text(row: dict[str, Any]) -> str:
+        chunk_text = str(row.get("chunk", "")).strip()
+        if not chunk_text:
+            return ""
+
+        tags = row.get("tags", [])
+        first_tag = tags[0] if isinstance(tags, list) and tags else "Chat Chunk"
+        return f"Judul: {first_tag}\nInfo: {chunk_text}"
+
+    def _append_context_if_fit(
+        self,
+        context_texts: list[str],
+        section_text: str,
+        current_length: int,
+    ) -> tuple[bool, int]:
+        if not section_text:
+            return False, current_length
+
+        projected_length = current_length + len(section_text)
+        if context_texts:
+            projected_length += 2
+
+        if projected_length > self.max_context_chars:
+            return False, current_length
+
+        context_texts.append(section_text)
+        return True, projected_length
+
+    @staticmethod
+    def _extract_source_link(row: dict[str, Any]) -> str:
+        raw_link = row.get("link")
+        return raw_link.strip() if isinstance(raw_link, str) else ""
 
     def _retrieve_chunk_rows(self, query: str, top_k: int) -> list[dict[str, Any]]:
         # Query exclusively the Chat* graph (ChatChunk/ChatTag/ChatSource).
@@ -68,20 +119,33 @@ class RagChatAdapterService:
 
         context_texts: list[str] = []
         sources: list[str] = []
+        current_length = 0
 
-        for row in rows:
-            chunk_text = str(row.get("chunk", "")).strip()
-            if not chunk_text:
+        sorted_rows = sorted(rows, key=self._row_score, reverse=True)
+
+        for row in sorted_rows:
+            if not self._is_relevant_row(row):
                 continue
 
-            tags = row.get("tags", [])
-            first_tag = tags[0] if isinstance(tags, list) and tags else "Chat Chunk"
-            context_texts.append(f"Judul: {first_tag}\nInfo: {chunk_text}")
+            section_text = self._build_section_text(row)
+            appended, next_length = self._append_context_if_fit(
+                context_texts=context_texts,
+                section_text=section_text,
+                current_length=current_length,
+            )
+            if not section_text:
+                continue
+            if not appended:
+                break
 
-            raw_link = row.get("link")
-            source_link = raw_link.strip() if isinstance(raw_link, str) else ""
+            current_length = next_length
+
+            source_link = self._extract_source_link(row)
             if source_link and source_link not in sources:
                 sources.append(source_link)
+
+            if len(context_texts) >= effective_top_k:
+                break
 
         return "\n\n".join(context_texts), sources
 
