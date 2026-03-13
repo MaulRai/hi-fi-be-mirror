@@ -1,4 +1,5 @@
 from dataclasses import asdict
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
@@ -21,7 +22,7 @@ def _serialize_retrieved_nodes(nodes: list) -> list[dict]:
 @router.post("/raw")
 def raw_context(
     payload: AdvancedSearchRequest,
-    service: SearchService = Depends(get_search_service),
+    service: Annotated[SearchService, Depends(get_search_service)],
 ) -> dict:
     filters = service._parse_filters(
         labels=payload.labels,

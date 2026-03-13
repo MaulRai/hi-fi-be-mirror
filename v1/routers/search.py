@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
 
 from core.schemas.search import (
@@ -11,10 +13,10 @@ from core.services.search_service import SearchService, get_search_service
 router = APIRouter(prefix="/search", tags=["Advanced Search"])
 
 
-@router.post("/advanced", response_model=AdvancedSearchResponse)
+@router.post("/advanced")
 def advanced_search(
     payload: AdvancedSearchRequest,
-    service: SearchService = Depends(get_search_service),
+    service: Annotated[SearchService, Depends(get_search_service)],
 ) -> AdvancedSearchResponse:
     return service.advanced_search(
         query=payload.query,
@@ -31,10 +33,10 @@ def advanced_search(
     )
 
 
-@router.post("/regular", response_model=RegularSearchResponse)
+@router.post("/regular")
 def regular_search(
     payload: RegularSearchRequest,
-    service: SearchService = Depends(get_search_service),
+    service: Annotated[SearchService, Depends(get_search_service)],
 ) -> RegularSearchResponse:
     return service.regular_search(
         query=payload.query,
