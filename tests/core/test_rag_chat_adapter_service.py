@@ -14,6 +14,10 @@ def _row(chunk: str, link: str | None, tags: list[str] | None = None) -> dict:
 
 
 class TestRagChatAdapterService:
+    def test_row_score_invalid_returns_zero(self):
+        assert RagChatAdapterService._row_score({"score": "bad-number"}) == 0.0
+        assert RagChatAdapterService._row_score({"score": object()}) == 0.0
+
     def test_build_context_block_and_sources(self):
         fake_conn = MagicMock()
         fake_conn.run_query.return_value = [
@@ -168,3 +172,34 @@ class TestRagChatAdapterService:
         assert "Info 2" in context_block
         assert "Info 3" not in context_block
         assert sources == ["https://1", "https://2"]
+
+    def test_append_context_if_fit_returns_false_when_exceeds_max_chars(self):
+        svc = RagChatAdapterService(
+            neo4j_connection=MagicMock(),
+            max_context_chars=10,
+        )
+
+        appended, next_length = svc._append_context_if_fit(
+            context_texts=["existing"],
+            section_text="this is too long",
+            current_length=8,
+        )
+
+        assert appended is False
+        assert next_length == 8
+
+    def test_build_context_block_breaks_when_section_does_not_fit(self):
+        fake_conn = MagicMock()
+        fake_conn.run_query.return_value = [
+            _row("AAAA", "https://a", ["Tag A"]),
+            _row("BBBBBBBBBBBB", "https://b", ["Tag B"]),
+        ]
+
+        svc = RagChatAdapterService(
+            neo4j_connection=fake_conn,
+            max_context_chars=32,
+        )
+        context_block, sources = svc.build_context_block(query="x", top_k=5)
+
+        assert context_block == "Judul: Tag A\nInfo: AAAA"
+        assert sources == ["https://a"]
