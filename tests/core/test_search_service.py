@@ -1,6 +1,8 @@
 import json
 from unittest.mock import MagicMock
 
+import pytest
+
 from core.schemas.search import (
     AdvancedSearchResponse,
     RegularSearchResponse,
@@ -49,12 +51,16 @@ def _patch_intent_files(monkeypatch):
 
 def _make_service(monkeypatch, *, vector_results=None, keyword_results=None):
     """Return a fully-patched SearchService instance."""
+    monkeypatch.setenv("SEARCH_RAG_SOURCE", "GRAPH")
+
     fake_embeddings = MagicMock()
     fake_embeddings.embed_query.return_value = [0.1, 0.2]
 
     fake_neo4j = MagicMock()
     fake_neo4j.vector_search.return_value = vector_results or []
     fake_neo4j.keyword_search.return_value = keyword_results or []
+    fake_neo4j.vector_search_chunks.return_value = vector_results or []
+    fake_neo4j.keyword_search_chunks.return_value = keyword_results or []
 
     monkeypatch.setattr(
         search_module, "HuggingFaceEmbeddings", MagicMock(return_value=fake_embeddings)
@@ -173,6 +179,7 @@ class TestSearchService:
         assert embeddings_ctor.call_count == 0
 
     def test_regular_search_does_not_initialize_embeddings(self, monkeypatch):
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "GRAPH")
         embeddings_ctor = MagicMock()
         fake_neo4j_service = MagicMock()
         fake_neo4j_service.keyword_search.return_value = [
@@ -566,7 +573,37 @@ class TestSearchService:
         )
         assert len(merged_with_empty) == 2
 
+    def test_merge_candidates_uses_best_node_title_and_labels_per_link(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+
+        candidates = [
+            RetrievedNode(
+                title="Low Rank Title",
+                tautan="https://same-link",
+                snippet="low snippet",
+                labels=["LowTag", "KeepOut"],
+                score=0.4,
+                matched_by="keyword",
+            ),
+            RetrievedNode(
+                title="Best Rank Title",
+                tautan="https://same-link",
+                snippet="best snippet",
+                labels=["BestTag"],
+                score=0.9,
+                matched_by="vector",
+            ),
+        ]
+
+        merged = service._merge_candidates(candidates, include_without_tautan=False)
+
+        assert len(merged) == 1
+        assert merged[0].title == "Best Rank Title"
+        assert merged[0].labels == ["BestTag"]
+        assert merged[0].matched_by == "keyword+vector"
+
     def test_advanced_search_orchestration(self, monkeypatch):
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "GRAPH")
         fake_embeddings = MagicMock()
         fake_embeddings.embed_query.return_value = [0.1, 0.2]
 
@@ -697,6 +734,7 @@ class TestSearchService:
         ]
 
     def test_regular_search_uses_lexical_only(self, monkeypatch):
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "GRAPH")
         fake_embeddings = MagicMock()
         fake_embeddings.embed_query.return_value = [0.1, 0.2]
 
@@ -749,6 +787,115 @@ class TestSearchService:
         )
         fake_neo4j_service.vector_search.assert_not_called()
         fake_embeddings.embed_query.assert_not_called()
+
+    def test_advanced_search_chunks_mode_routes_to_chunks_methods(self, monkeypatch):
+        fake_embeddings = MagicMock()
+        fake_embeddings.embed_query.return_value = [0.1, 0.2]
+
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.vector_search.return_value = []
+        fake_neo4j_service.keyword_search.return_value = []
+        fake_neo4j_service.vector_search_chunks.return_value = [
+            RetrievedNode(
+                title="chunk-1",
+                tautan="https://chunk-source",
+                snippet="chunk text",
+                labels=["Semester6"],
+                score=0.85,
+                matched_by="vector",
+            )
+        ]
+        fake_neo4j_service.keyword_search_chunks.return_value = [
+            RetrievedNode(
+                title="chunk-1",
+                tautan="https://chunk-source",
+                snippet="chunk text",
+                labels=["Semester6"],
+                score=1.8,
+                matched_by="keyword",
+            )
+        ]
+
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "CHUNKS")
+        monkeypatch.setattr(
+            search_module,
+            "HuggingFaceEmbeddings",
+            MagicMock(return_value=fake_embeddings),
+        )
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.advanced_search("semester 6", top_k=5)
+
+        assert response.total == 1
+        fake_neo4j_service.vector_search_chunks.assert_called_once()
+        fake_neo4j_service.keyword_search_chunks.assert_called_once_with(
+            query_text="semester 6", limit=20
+        )
+        fake_neo4j_service.vector_search.assert_not_called()
+        fake_neo4j_service.keyword_search.assert_not_called()
+
+    def test_regular_search_chunks_mode_normalizes_keyword_scores(self, monkeypatch):
+        fake_embeddings = MagicMock()
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.vector_search.return_value = []
+        fake_neo4j_service.keyword_search.return_value = []
+        fake_neo4j_service.keyword_search_chunks.return_value = [
+            RetrievedNode(
+                title="chunk-high",
+                tautan="https://chunk-high",
+                snippet="high",
+                labels=["Tag"],
+                score=3.0,
+                matched_by="keyword",
+            ),
+            RetrievedNode(
+                title="chunk-low",
+                tautan="https://chunk-low",
+                snippet="low",
+                labels=["Tag"],
+                score=1.0,
+                matched_by="keyword",
+            ),
+        ]
+
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "CHUNKS")
+        monkeypatch.setattr(
+            search_module,
+            "HuggingFaceEmbeddings",
+            MagicMock(return_value=fake_embeddings),
+        )
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.regular_search("topik umum", top_k=5)
+
+        fake_neo4j_service.keyword_search_chunks.assert_called_once_with(
+            query_text="topik umum", limit=20
+        )
+        fake_neo4j_service.keyword_search.assert_not_called()
+
+        assert response.total == 2
+        assert response.results[0].score == pytest.approx(0.75)
+        assert response.results[1].score == pytest.approx(0.5)
+
+    def test_normalize_chunk_score_bounded(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        assert service._normalize_chunk_score(-1.0) == pytest.approx(0.0)
+        assert service._normalize_chunk_score(0.0) == pytest.approx(0.0)
+        assert service._normalize_chunk_score(1.0) == pytest.approx(0.5)
 
     def test_get_search_service_singleton(self, monkeypatch):
         monkeypatch.setattr(search_module, "_search_service", None)
