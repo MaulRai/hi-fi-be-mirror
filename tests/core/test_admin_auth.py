@@ -1,8 +1,9 @@
 from unittest.mock import patch
 
 import pytest
-from core.middleware.admin_auth import verify_admin
 from fastapi import HTTPException
+
+from core.middleware.admin_auth import verify_admin
 
 
 class TestVerifyAdminPositive:
