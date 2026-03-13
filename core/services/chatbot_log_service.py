@@ -3,7 +3,7 @@ import io
 import json
 from datetime import datetime, timezone
 
-from core.schemas.admin import LogEntry, LogExportResponse, LogListResponse
+from core.schemas.admin import LogEntry, LogExportResponse, LogListResponse, LogStatus
 
 
 class ChatbotLogService:
@@ -17,7 +17,7 @@ class ChatbotLogService:
         session_id: str,
         client_ip: str,
         query: str,
-        status: str,
+        status: LogStatus,
         response_time_ms: float,
     ) -> None:
         entry = LogEntry(
