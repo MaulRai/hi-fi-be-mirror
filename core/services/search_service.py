@@ -85,7 +85,7 @@ class SearchService:
                 if isinstance(data, dict):
                     return data
                 return {}
-        except (FileNotFoundError, json.JSONDecodeError, OSError):
+        except (json.JSONDecodeError, OSError):
             return {}
 
     @staticmethod
@@ -130,26 +130,22 @@ class SearchService:
             aliases.append(aliases_raw)
         return aliases
 
-    def _match_reserved_jurusan(self, query_norm: str) -> list[RelatedPage]:
-        jurusan = self._reserved_data.get("jurusan", {})
-        if not isinstance(jurusan, dict):
-            return []
-
-        matched_jenjang = [
+    def _get_matched_jenjang(self, query_norm: str) -> list[str]:
+        return [
             jenjang
             for jenjang in self._JENJANG_ORDER
             if self._contains_phrase_or_typo(query_norm, jenjang)
         ]
 
+    def _get_matched_majors(self, query_norm: str, jurusan: dict) -> list[str]:
         matched_majors: list[str] = []
         majors_seen: set[str] = set()
+
         for jenjang_map in jurusan.values():
             if not isinstance(jenjang_map, dict):
                 continue
             for major in jenjang_map.keys():
-                if not isinstance(major, str):
-                    continue
-                if major in majors_seen:
+                if not isinstance(major, str) or major in majors_seen:
                     continue
                 aliases = self._get_aliases_for_major(major)
                 aliases_norm = [self._normalize_text(alias) for alias in aliases]
@@ -160,52 +156,108 @@ class SearchService:
                     matched_majors.append(major)
                     majors_seen.add(major)
 
-        results: list[RelatedPage] = []
-        used_urls: set[str] = set()
+        return matched_majors
 
-        def push_result(
-            jenjang_key: str, major_key: str, url: str, score: float
-        ) -> None:
-            if not url or url in used_urls:
-                return
-            used_urls.add(url)
-            results.append(
-                RelatedPage(
-                    title=f"{jenjang_key.title()} {major_key.title()}",
-                    tautan=url,
-                    score=min(round(score, 4), 1.0),
-                    labels=["ReservedIntent", "Jurusan", jenjang_key.title()],
-                    snippet=f"Intent match: {jenjang_key} {major_key}",
-                    matched_by="reserved",
-                )
+    @staticmethod
+    def _push_reserved_jurusan_result(
+        results: list[RelatedPage],
+        used_urls: set[str],
+        jenjang_key: str,
+        major_key: str,
+        url: str,
+        score: float,
+    ) -> None:
+        if not url or url in used_urls:
+            return
+
+        used_urls.add(url)
+        results.append(
+            RelatedPage(
+                title=f"{jenjang_key.title()} {major_key.title()}",
+                tautan=url,
+                score=min(round(score, 4), 1.0),
+                labels=["ReservedIntent", "Jurusan", jenjang_key.title()],
+                snippet=f"Intent match: {jenjang_key} {major_key}",
+                matched_by="reserved",
             )
+        )
 
-        if matched_majors:
-            for major in matched_majors:
-                if matched_jenjang:
-                    for idx, jenjang in enumerate(matched_jenjang):
-                        major_map = jurusan.get(jenjang, {})
-                        if isinstance(major_map, dict):
-                            url = major_map.get(major, "")
-                            push_result(jenjang, major, url, 2.0 - (idx * 0.01))
-                else:
-                    for idx, jenjang in enumerate(self._JENJANG_ORDER):
-                        major_map = jurusan.get(jenjang, {})
-                        if isinstance(major_map, dict):
-                            url = major_map.get(major, "")
-                            push_result(jenjang, major, url, 2.0 - (idx * 0.01))
-            return results
-
-        if matched_jenjang:
-            for jenjang in matched_jenjang:
+    def _append_major_reserved_results(
+        self,
+        jurusan: dict,
+        matched_majors: list[str],
+        matched_jenjang: list[str],
+        results: list[RelatedPage],
+        used_urls: set[str],
+    ) -> None:
+        jenjang_targets = matched_jenjang or self._JENJANG_ORDER
+        for major in matched_majors:
+            for idx, jenjang in enumerate(jenjang_targets):
                 major_map = jurusan.get(jenjang, {})
                 if not isinstance(major_map, dict):
                     continue
-                score = 1.98
-                for major, url in major_map.items():
-                    if isinstance(major, str) and isinstance(url, str):
-                        push_result(jenjang, major, url, score)
-                        score -= 0.001
+                url = major_map.get(major, "")
+                self._push_reserved_jurusan_result(
+                    results=results,
+                    used_urls=used_urls,
+                    jenjang_key=jenjang,
+                    major_key=major,
+                    url=url,
+                    score=2.0 - (idx * 0.01),
+                )
+
+    def _append_jenjang_reserved_results(
+        self,
+        jurusan: dict,
+        matched_jenjang: list[str],
+        results: list[RelatedPage],
+        used_urls: set[str],
+    ) -> None:
+        for jenjang in matched_jenjang:
+            major_map = jurusan.get(jenjang, {})
+            if not isinstance(major_map, dict):
+                continue
+            score = 1.98
+            for major, url in major_map.items():
+                if isinstance(major, str) and isinstance(url, str):
+                    self._push_reserved_jurusan_result(
+                        results=results,
+                        used_urls=used_urls,
+                        jenjang_key=jenjang,
+                        major_key=major,
+                        url=url,
+                        score=score,
+                    )
+                    score -= 0.001
+
+    def _match_reserved_jurusan(self, query_norm: str) -> list[RelatedPage]:
+        jurusan = self._reserved_data.get("jurusan", {})
+        if not isinstance(jurusan, dict):
+            return []
+
+        matched_jenjang = self._get_matched_jenjang(query_norm)
+        matched_majors = self._get_matched_majors(query_norm, jurusan)
+
+        results: list[RelatedPage] = []
+        used_urls: set[str] = set()
+
+        if matched_majors:
+            self._append_major_reserved_results(
+                jurusan=jurusan,
+                matched_majors=matched_majors,
+                matched_jenjang=matched_jenjang,
+                results=results,
+                used_urls=used_urls,
+            )
+            return results
+
+        if matched_jenjang:
+            self._append_jenjang_reserved_results(
+                jurusan=jurusan,
+                matched_jenjang=matched_jenjang,
+                results=results,
+                used_urls=used_urls,
+            )
         return results
 
     def _match_reserved_general(self, query_norm: str) -> list[RelatedPage]:
@@ -343,32 +395,10 @@ class SearchService:
         jenjang: str | None,
         source: str | None,
     ) -> dict:
-        normalized_labels: list[str] | None = None
-        if labels is not None:
-            cleaned_labels = []
-            for label in labels:
-                if not isinstance(label, str):
-                    continue
-                trimmed = label.strip()
-                if trimmed:
-                    cleaned_labels.append(trimmed)
-            normalized_labels = cleaned_labels or None
-
-        normalized_matched_by = matched_by.strip().lower() if matched_by else None
-        if normalized_matched_by == "keyword+vector":
-            normalized_matched_by = "hybrid"
-
+        normalized_labels = SearchService._normalize_labels_input(labels)
+        normalized_matched_by = SearchService._normalize_matched_by_input(matched_by)
         normalized_jenjang = jenjang.strip().lower() if jenjang else None
-
-        normalized_source = None
-        if source:
-            source_candidate = source.strip().lower()
-            if source_candidate:
-                parsed = urlparse(source_candidate)
-                if parsed.scheme:
-                    normalized_source = (parsed.hostname or "").lower() or None
-                else:
-                    normalized_source = source_candidate
+        normalized_source = SearchService._normalize_source_input(source)
 
         return {
             "labels": normalized_labels,
@@ -378,6 +408,42 @@ class SearchService:
             "jenjang": normalized_jenjang,
             "source": normalized_source,
         }
+
+    @staticmethod
+    def _normalize_labels_input(labels: list[str] | None) -> list[str] | None:
+        if labels is None:
+            return None
+
+        cleaned_labels = []
+        for label in labels:
+            if not isinstance(label, str):
+                continue
+            trimmed = label.strip()
+            if trimmed:
+                cleaned_labels.append(trimmed)
+
+        return cleaned_labels or None
+
+    @staticmethod
+    def _normalize_matched_by_input(matched_by: str | None) -> str | None:
+        normalized_matched_by = matched_by.strip().lower() if matched_by else None
+        if normalized_matched_by == "keyword+vector":
+            normalized_matched_by = "hybrid"
+        return normalized_matched_by
+
+    @staticmethod
+    def _normalize_source_input(source: str | None) -> str | None:
+        if not source:
+            return None
+
+        source_candidate = source.strip().lower()
+        if not source_candidate:
+            return None
+
+        parsed = urlparse(source_candidate)
+        if parsed.scheme:
+            return (parsed.hostname or "").lower() or None
+        return source_candidate
 
     @staticmethod
     def _parse_filters(
@@ -427,51 +493,75 @@ class SearchService:
     def _apply_filters(
         pages: list[RelatedPage], filters: SearchFilters
     ) -> list[RelatedPage]:
-        result = pages
-
-        if filters.labels is not None:
-            result = [p for p in result if filters.labels.intersection(p.labels)]
-
-        if filters.matched_by is not None:
-            if filters.matched_by == "hybrid":
-                # hybrid = node yang matched_by mengandung "+" (muncul di keduanya)
-                result = [p for p in result if "+" in (p.matched_by or "")]
-            else:
-                result = [p for p in result if p.matched_by == filters.matched_by]
-
-        if filters.min_score is not None:
-            result = [p for p in result if p.score >= filters.min_score]
-
-        if filters.has_tautan is True:
-            result = [p for p in result if p.tautan]
-        elif filters.has_tautan is False:
-            result = [p for p in result if not p.tautan]
-
-        if filters.jenjang_labels is not None:
-            result = [
-                p
-                for p in result
-                if filters.jenjang_labels.intersection(set(p.labels or []))
-            ]
-
-        if filters.source_host is not None:
-
-            def _matches_source(page: RelatedPage) -> bool:
-                if not page.tautan:
-                    return False
-                try:
-                    host = (urlparse(page.tautan).hostname or "").lower()
-                except Exception:
-                    return False
-                # cocokkan domain atau subdomain: "cs.ui.ac.id" cocok dengan
-                # "cs.ui.ac.id" dan "sub.cs.ui.ac.id" tapi bukan "notcs.ui.ac.id"
-                return host == filters.source_host or host.endswith(
-                    f".{filters.source_host}"
-                )
-
-            result = [p for p in result if _matches_source(p)]
-
+        result = SearchService._filter_by_labels(pages, filters.labels)
+        result = SearchService._filter_by_matched_by(result, filters.matched_by)
+        result = SearchService._filter_by_min_score(result, filters.min_score)
+        result = SearchService._filter_by_has_tautan(result, filters.has_tautan)
+        result = SearchService._filter_by_jenjang_labels(result, filters.jenjang_labels)
+        result = SearchService._filter_by_source_host(result, filters.source_host)
         return result
+
+    @staticmethod
+    def _filter_by_labels(
+        pages: list[RelatedPage], labels: set[str] | None
+    ) -> list[RelatedPage]:
+        if labels is None:
+            return pages
+        return [p for p in pages if labels.intersection(p.labels)]
+
+    @staticmethod
+    def _filter_by_matched_by(
+        pages: list[RelatedPage], matched_by: str | None
+    ) -> list[RelatedPage]:
+        if matched_by is None:
+            return pages
+        if matched_by == "hybrid":
+            return [p for p in pages if "+" in (p.matched_by or "")]
+        return [p for p in pages if p.matched_by == matched_by]
+
+    @staticmethod
+    def _filter_by_min_score(
+        pages: list[RelatedPage], min_score: float | None
+    ) -> list[RelatedPage]:
+        if min_score is None:
+            return pages
+        return [p for p in pages if p.score >= min_score]
+
+    @staticmethod
+    def _filter_by_has_tautan(
+        pages: list[RelatedPage], has_tautan: bool | None
+    ) -> list[RelatedPage]:
+        if has_tautan is True:
+            return [p for p in pages if p.tautan]
+        if has_tautan is False:
+            return [p for p in pages if not p.tautan]
+        return pages
+
+    @staticmethod
+    def _filter_by_jenjang_labels(
+        pages: list[RelatedPage], jenjang_labels: set[str] | None
+    ) -> list[RelatedPage]:
+        if jenjang_labels is None:
+            return pages
+        return [p for p in pages if jenjang_labels.intersection(set(p.labels or []))]
+
+    @staticmethod
+    def _matches_source_host(page: RelatedPage, source_host: str) -> bool:
+        if not page.tautan:
+            return False
+        try:
+            host = (urlparse(page.tautan).hostname or "").lower()
+        except Exception:
+            return False
+        return host == source_host or host.endswith(f".{source_host}")
+
+    @staticmethod
+    def _filter_by_source_host(
+        pages: list[RelatedPage], source_host: str | None
+    ) -> list[RelatedPage]:
+        if source_host is None:
+            return pages
+        return [p for p in pages if SearchService._matches_source_host(p, source_host)]
 
     @staticmethod
     def _paginate_results(
