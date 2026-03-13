@@ -1,11 +1,12 @@
 import os
+from typing import Annotated
 
 from fastapi import Header, HTTPException
 
 ADMIN_API_KEY: str | None = os.getenv("ADMIN_API_KEY")
 
 
-def verify_admin(x_admin_key: str = Header(default="")) -> bool:
+def verify_admin(x_admin_key: Annotated[str, Header()] = "") -> bool:
     """FastAPI dependency untuk memvalidasi admin API key.
 
     Raises:
