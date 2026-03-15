@@ -24,6 +24,9 @@ VECTOR_INDEXES = [
     "pakar_kepakaran_vektor",
 ]
 FULLTEXT_INDEX_NAME = "search_fulltext_idx"
+CHAT_CHUNK_EMBEDDING_INDEX = "chat_chunk_embedding_idx"
+CHAT_CHUNK_TEXT_INDEX = "chat_chunk_text_idx"
+CHAT_TAG_TEXT_INDEX = "chat_tag_text_idx"
 
 
 @dataclass
@@ -130,6 +133,142 @@ class Neo4jService:
                 snippet=row.get("snippet", ""),
                 labels=row.get("labels", []),
                 score=float(row.get("score", 0.35)),
+                matched_by="keyword",
+            )
+            for row in rows
+        ]
+
+    def vector_search_chunks(
+        self,
+        embedding: list[float],
+        top_k_per_index: int = 5,
+        labels: list[str] | None = None,
+        min_score: float | None = None,
+        source: str | None = None,
+        jenjang: str | None = None,
+    ) -> list[RetrievedNode]:
+        query = """
+        CALL db.index.vector.queryNodes($index_name, $top_k, $embedding)
+        YIELD node AS c, score
+        OPTIONAL MATCH (c)-[:FROM_SOURCE]->(s:ChatSource)
+        OPTIONAL MATCH (c)-[:HAS_TAG]->(t:ChatTag)
+        WITH
+            c,
+            score,
+            coalesce(s.link, c.link, '') AS tautan,
+            [tag IN collect(DISTINCT coalesce(t.display_name, t.name, '')) WHERE tag <> ''] AS labels
+        RETURN
+            coalesce(
+                head(labels),
+                c.title,
+                c.heading,
+                substring(coalesce(c.chunk, ''), 0, 80),
+                'Informasi Fasilkom UI'
+            ) AS title,
+            tautan AS tautan,
+            coalesce(c.chunk, '') AS snippet,
+            labels AS labels,
+            score AS score
+        ORDER BY score DESC
+        LIMIT $top_k
+        """
+
+        rows = self.connection.run_query(
+            query,
+            {
+                "index_name": CHAT_CHUNK_EMBEDDING_INDEX,
+                "top_k": top_k_per_index,
+                "embedding": embedding,
+                "labels": labels,
+                "min_score": min_score,
+                "source": source,
+                "jenjang": jenjang,
+            },
+        )
+
+        return [
+            RetrievedNode(
+                title=row.get("title", "chunk-unknown"),
+                tautan=row.get("tautan", ""),
+                snippet=row.get("snippet", ""),
+                labels=row.get("labels", []),
+                score=float(row.get("score", 0.0)),
+                matched_by="vector",
+            )
+            for row in rows
+        ]
+
+    def keyword_search_chunks(
+        self,
+        query_text: str,
+        limit: int = 20,
+        labels: list[str] | None = None,
+        min_score: float | None = None,
+        source: str | None = None,
+        jenjang: str | None = None,
+    ) -> list[RetrievedNode]:
+        query = """
+        CALL {
+            CALL db.index.fulltext.queryNodes($chunk_index, $query_text)
+            YIELD node, score
+            WITH node, score
+            WHERE node:ChatChunk
+            RETURN node AS c, score AS rank_score
+
+            UNION
+
+            CALL db.index.fulltext.queryNodes($tag_index, $query_text)
+            YIELD node, score
+            WITH node, score
+            WHERE node:ChatTag
+            MATCH (c:ChatChunk)-[:HAS_TAG]->(node)
+            RETURN c AS c, score AS rank_score
+        }
+        WITH c, max(rank_score) AS rank_score
+        OPTIONAL MATCH (c)-[:FROM_SOURCE]->(s:ChatSource)
+        OPTIONAL MATCH (c)-[:HAS_TAG]->(t:ChatTag)
+        WITH
+            c,
+            rank_score,
+            coalesce(s.link, c.link, '') AS tautan,
+            [tag IN collect(DISTINCT coalesce(t.display_name, t.name, '')) WHERE tag <> ''] AS labels
+        RETURN
+            coalesce(
+                head(labels),
+                c.title,
+                c.heading,
+                substring(coalesce(c.chunk, ''), 0, 80),
+                'Informasi Fasilkom UI'
+            ) AS title,
+            tautan AS tautan,
+            coalesce(c.chunk, '') AS snippet,
+            labels AS labels,
+            rank_score AS score
+        ORDER BY rank_score DESC
+        LIMIT $limit
+        """
+
+        rows = self.connection.run_query(
+            query,
+            {
+                "chunk_index": CHAT_CHUNK_TEXT_INDEX,
+                "tag_index": CHAT_TAG_TEXT_INDEX,
+                "query_text": query_text,
+                "limit": limit,
+                "labels": labels,
+                "min_score": min_score,
+                "source": source,
+                "jenjang": jenjang,
+            },
+        )
+
+        return [
+            RetrievedNode(
+                title=row.get("title", "chunk-unknown"),
+                tautan=row.get("tautan", ""),
+                snippet=row.get("snippet", ""),
+                labels=row.get("labels", []),
+                score=float(row.get("score", 0.0)),
                 matched_by="keyword",
             )
             for row in rows

@@ -1,3 +1,4 @@
+import math
 from unittest.mock import MagicMock
 
 from core.services.rag_chat_adapter_service import RagChatAdapterService
@@ -14,6 +15,12 @@ def _row(chunk: str, link: str | None, tags: list[str] | None = None) -> dict:
 
 
 class TestRagChatAdapterService:
+    def test_row_score_invalid_returns_zero(self):
+        assert math.isclose(
+            RagChatAdapterService._row_score({"score": "bad-number"}), 0.0
+        )
+        assert math.isclose(RagChatAdapterService._row_score({"score": object()}), 0.0)
+
     def test_build_context_block_and_sources(self):
         fake_conn = MagicMock()
         fake_conn.run_query.return_value = [
@@ -169,36 +176,33 @@ class TestRagChatAdapterService:
         assert "Info 3" not in context_block
         assert sources == ["https://1", "https://2"]
 
-    def test_row_score_handles_invalid_types(self):
-        import math
+    def test_append_context_if_fit_returns_false_when_exceeds_max_chars(self):
+        svc = RagChatAdapterService(
+            neo4j_connection=MagicMock(),
+            max_context_chars=10,
+        )
 
-        svc = RagChatAdapterService(neo4j_connection=MagicMock())
-        # ValueError
-        assert math.isclose(svc._row_score({"score": "abc"}), 0.0)
-        # TypeError
-        assert math.isclose(svc._row_score({"score": []}), 0.0)
+        appended, next_length = svc._append_context_if_fit(
+            context_texts=["existing"],
+            section_text="this is too long",
+            current_length=8,
+        )
 
-    def test_build_context_block_obeys_max_chars_limit(self):
+        assert appended is False
+        assert next_length == 8
+
+    def test_build_context_block_breaks_when_section_does_not_fit(self):
         fake_conn = MagicMock()
         fake_conn.run_query.return_value = [
-            {
-                "chunk": "Info A",
-                "score": 1.0,
-                "tags": ["Tag A"],
-                "link": "https://a",
-            },
-            {
-                "chunk": "Info B yang sangat panjang",
-                "score": 0.9,
-                "tags": ["Tag B"],
-                "link": "https://b",
-            },
+            _row("AAAA", "https://a", ["Tag A"]),
+            _row("BBBBBBBBBBBB", "https://b", ["Tag B"]),
         ]
-        # Limit 50 agar Info A muat (25 chars), tapi A + B tidak muat
-        svc = RagChatAdapterService(neo4j_connection=fake_conn, max_context_chars=50)
-        context_block, sources = svc.build_context_block("test")
 
-        assert "Info A" in context_block
-        assert "Info B" not in context_block
-        assert "https://a" in sources
-        assert "https://b" not in sources
+        svc = RagChatAdapterService(
+            neo4j_connection=fake_conn,
+            max_context_chars=32,
+        )
+        context_block, sources = svc.build_context_block(query="x", top_k=5)
+
+        assert context_block == "Judul: Tag A\nInfo: AAAA"
+        assert sources == ["https://a"]
