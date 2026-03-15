@@ -20,6 +20,10 @@ class TestRagChatAdapterService:
             RagChatAdapterService._row_score({"score": "bad-number"}), 0.0
         )
         assert math.isclose(RagChatAdapterService._row_score({"score": object()}), 0.0)
+        assert math.isclose(
+            RagChatAdapterService._row_score({"score": "bad-number"}), 0.0
+        )
+        assert math.isclose(RagChatAdapterService._row_score({"score": object()}), 0.0)
 
     def test_build_context_block_and_sources(self):
         fake_conn = MagicMock()
