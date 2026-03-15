@@ -14,7 +14,12 @@ class TestScrum194Integration:
 
     @pytest.fixture
     def chat_service(self):
-        return ChatService()
+        # Patch RagChatAdapterService and get_neo4j_connection to avoid env validation in CI
+        with patch(
+            "core.services.rag_chat_adapter_service.get_neo4j_connection",
+            return_value=MagicMock(),
+        ):
+            return ChatService()
 
     @pytest.mark.asyncio
     async def test_full_chat_flow_english_to_indonesian_rag(self, chat_service):

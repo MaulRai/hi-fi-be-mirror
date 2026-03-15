@@ -82,7 +82,8 @@ class TestRagChatAdapterService:
 
     def test_build_enriched_message_multilingual(self):
         # AC (4): Support for original language response
-        adapter = RagChatAdapterService()
+        # Pass a mock connection to avoid Neo4j env validation in CI
+        adapter = RagChatAdapterService(neo4j_connection=MagicMock())
         result = adapter.build_enriched_message(
             user_message="Translated",
             context_block="Context",
