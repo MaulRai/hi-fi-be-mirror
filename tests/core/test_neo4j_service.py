@@ -360,3 +360,120 @@ class TestNeo4jServiceKeywordSearchFilters:
 
         assert all(r.matched_by == "vector" for r in results)
         assert any(r.title == "Akademik S2" for r in results)
+
+
+class TestNeo4jServiceChunksSearch:
+    def test_vector_search_chunks_maps_rows_and_passes_params(self):
+        service, connection = _make_service(
+            rows=[
+                {
+                    "title": "Akreditasi",
+                    "tautan": "https://example.com/a",
+                    "snippet": "snippet a",
+                    "labels": ["Akreditasi"],
+                    "score": 0.87,
+                }
+            ]
+        )
+
+        results = service.vector_search_chunks(
+            embedding=[0.3, 0.4],
+            top_k_per_index=6,
+            labels=["Akreditasi"],
+            min_score=0.5,
+            source="cs.ui.ac.id",
+            jenjang="S1",
+        )
+
+        assert len(results) == 1
+        assert results[0].title == "Akreditasi"
+        assert results[0].tautan == "https://example.com/a"
+        assert results[0].snippet == "snippet a"
+        assert results[0].labels == ["Akreditasi"]
+        assert results[0].score == 0.87
+        assert results[0].matched_by == "vector"
+
+        connection.run_query.assert_called_once()
+        params = connection.run_query.call_args.args[1]
+        assert params["index_name"] == "chat_chunk_embedding_idx"
+        assert params["top_k"] == 6
+        assert params["embedding"] == [0.3, 0.4]
+        assert params["labels"] == ["Akreditasi"]
+        assert params["min_score"] == 0.5
+        assert params["source"] == "cs.ui.ac.id"
+        assert params["jenjang"] == "S1"
+
+        query = connection.run_query.call_args.args[0]
+        assert "FROM_SOURCE" in query
+        assert "HAS_TAG" in query
+
+    def test_vector_search_chunks_row_defaults_when_fields_missing(self):
+        service, _ = _make_service(rows=[{}])
+
+        results = service.vector_search_chunks(embedding=[0.1], top_k_per_index=3)
+
+        assert len(results) == 1
+        assert results[0].title == "chunk-unknown"
+        assert results[0].tautan == ""
+        assert results[0].snippet == ""
+        assert results[0].labels == []
+        assert results[0].score == 0.0
+        assert results[0].matched_by == "vector"
+
+    def test_keyword_search_chunks_maps_rows_and_passes_params(self):
+        service, connection = _make_service(
+            rows=[
+                {
+                    "title": "Beasiswa",
+                    "tautan": "https://example.com/b",
+                    "snippet": "snippet b",
+                    "labels": ["Beasiswa"],
+                    "score": 2.4,
+                }
+            ]
+        )
+
+        results = service.keyword_search_chunks(
+            query_text="beasiswa",
+            limit=9,
+            labels=["Beasiswa"],
+            min_score=0.2,
+            source="fasilkom.ui.ac.id",
+            jenjang="S2",
+        )
+
+        assert len(results) == 1
+        assert results[0].title == "Beasiswa"
+        assert results[0].tautan == "https://example.com/b"
+        assert results[0].snippet == "snippet b"
+        assert results[0].labels == ["Beasiswa"]
+        assert results[0].score == 2.4
+        assert results[0].matched_by == "keyword"
+
+        connection.run_query.assert_called_once()
+        params = connection.run_query.call_args.args[1]
+        assert params["chunk_index"] == "chat_chunk_text_idx"
+        assert params["tag_index"] == "chat_tag_text_idx"
+        assert params["query_text"] == "beasiswa"
+        assert params["limit"] == 9
+        assert params["labels"] == ["Beasiswa"]
+        assert params["min_score"] == 0.2
+        assert params["source"] == "fasilkom.ui.ac.id"
+        assert params["jenjang"] == "S2"
+
+        query = connection.run_query.call_args.args[0]
+        assert "UNION" in query
+        assert "chat_chunk_text_idx" not in query
+
+    def test_keyword_search_chunks_row_defaults_when_fields_missing(self):
+        service, _ = _make_service(rows=[{}])
+
+        results = service.keyword_search_chunks(query_text="x", limit=4)
+
+        assert len(results) == 1
+        assert results[0].title == "chunk-unknown"
+        assert results[0].tautan == ""
+        assert results[0].snippet == ""
+        assert results[0].labels == []
+        assert results[0].score == 0.0
+        assert results[0].matched_by == "keyword"
