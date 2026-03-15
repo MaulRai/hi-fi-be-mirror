@@ -31,5 +31,44 @@ class TranslationService:
         Security (A04: Insecure Design): Implements a robust fallback to Indonesian
         if translation fails or is not required.
         """
-        # Stub for RED phase
-        raise NotImplementedError("Service not yet implemented")
+        stripped_text = text.strip()
+        if not stripped_text:
+            return "", "Indonesian"
+
+        # Prompt engineering to get structured output
+        prompt = (
+            "You are a translation assistant. "
+            "Identify the language of the provided text and translate it to Indonesian. "
+            "Respond ONLY with the following format:\n"
+            "Language: [Detected Language Name]\n"
+            "Translation: [Translated Text]\n\n"
+            f"Text: {stripped_text}"
+        )
+
+        try:
+            # We use the fast Gemini model
+            response = await self.model.generate_content_async(prompt)
+            content = response.text.strip()
+
+            lang = "Indonesian"
+            translation = stripped_text
+
+            for line in content.split("\n"):
+                if line.startswith("Language:"):
+                    lang = line.replace("Language:", "").strip()
+                elif line.startswith("Translation:"):
+                    translation = line.replace("Translation:", "").strip()
+
+            # If AI identifies it as Indonesian but returns nothing for translation, fallback
+            if not translation:
+                translation = stripped_text
+
+            return translation, lang
+
+        except Exception as e:
+            # A09: Security Logging - Log the failure for monitoring
+            logger.error(
+                f"Translation/Detection failed for '{stripped_text[:50]}...': {e}"
+            )
+            # AC (6): Fallback Mechanism - Graceful return to original text/Indo
+            return stripped_text, "Indonesian"
