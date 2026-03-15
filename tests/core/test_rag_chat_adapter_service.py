@@ -1,3 +1,4 @@
+import math
 from unittest.mock import MagicMock
 
 from core.services.rag_chat_adapter_service import RagChatAdapterService
@@ -15,8 +16,10 @@ def _row(chunk: str, link: str | None, tags: list[str] | None = None) -> dict:
 
 class TestRagChatAdapterService:
     def test_row_score_invalid_returns_zero(self):
-        assert RagChatAdapterService._row_score({"score": "bad-number"}) == 0.0
-        assert RagChatAdapterService._row_score({"score": object()}) == 0.0
+        assert math.isclose(
+            RagChatAdapterService._row_score({"score": "bad-number"}), 0.0
+        )
+        assert math.isclose(RagChatAdapterService._row_score({"score": object()}), 0.0)
 
     def test_build_context_block_and_sources(self):
         fake_conn = MagicMock()
