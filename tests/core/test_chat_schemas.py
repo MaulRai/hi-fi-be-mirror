@@ -61,13 +61,16 @@ def test_chat_response_valid_full():
     assert len(res.sources) == 2
     assert res.sources[0] == "link1.com"
 
+
 def test_chat_request_invalid_characters():
     """Test ChatRequest menolak input kotor (e.g., SQL Injection/Scripting)"""
     with pytest.raises(ValidationError):
         ChatRequest(message="DROP TABLE users;")
-        
+
     with pytest.raises(ValidationError):
         ChatRequest(message="<script>alert(1)</script>")
+
+
 def test_chat_request_valid_characters():
     """Test ChatRequest mengizinkan input wajar dengan kutip/kurung"""
     req = ChatRequest(message="Halo, (test) 'quote' \"double\" @mail.com +62-812/3 ?")

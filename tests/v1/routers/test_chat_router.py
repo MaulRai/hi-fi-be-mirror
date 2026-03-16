@@ -100,6 +100,7 @@ def test_chat_endpoint_too_long_message_rejected():
     errors = response.json()["detail"]
     assert any("at most 5000 characters" in e["msg"] for e in errors)
 
+
 def test_chat_endpoint_invalid_characters_rejected():
     app = FastAPI()
     app.include_router(router)

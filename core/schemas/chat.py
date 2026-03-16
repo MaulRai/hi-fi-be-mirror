@@ -17,11 +17,12 @@ class ChatRequest(BaseModel):
         min_length=1,
         max_length=5000,
         pattern=r"^[a-zA-Z0-9\s.,?@+\-\/\'\"()]+$",
-        description="Pesan terbaru dari user"
+        description="Pesan terbaru dari user",
     )
     history: List[ChatMessage] = Field(
         default=[], description="Riwayat pesan sebelumnya untuk konteks"
     )
+
 
 class ChatResponse(BaseModel):
     response: str = Field(..., description="Jawaban dari asisten AI")
