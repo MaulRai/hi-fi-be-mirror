@@ -1,46 +1,95 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
 variables:
   APP_NAME: "hi-fi-be"
   DOCKER_HUB_REPO: "hi-fi-be"
   PYTHON_IMAGE: "python:3.11-slim"
   DOCKER_IMAGE: "docker:24.0.5"
   DIND_SERVICE: "docker:24.0.5-dind"
-  CONTAINER_STAGING_IMAGE: $DOCKER_HUB_USER/$DOCKER_HUB_REPO:staging
-  CONTAINER_PROD_IMAGE: $DOCKER_HUB_USER/$DOCKER_HUB_REPO:latest
-  CONTAINER_TAG_IMAGE: $DOCKER_HUB_USER/$DOCKER_HUB_REPO:$CI_COMMIT_TAG
-  KOYEB_APP: "hi-fi-be"
-  KOYEB_STAGING_SERVICE: "hi-fi-be-staging"
-  KOYEB_PROD_SERVICE: "hi-fi-be-prod"
+  DOCKER_DRIVER: "overlay2"
+  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_BUILDKIT: "1"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
+  SONAR_QUALITY_GATE_TIMEOUT: "300"
+  GIT_DEPTH: "0"
+  IMAGE_REGISTRY: "$DOCKER_HUB_USER/$DOCKER_HUB_REPO"
+  IMAGE_SHA_TAG: "$IMAGE_REGISTRY:$CI_COMMIT_SHORT_SHA"
+  IMAGE_RELEASE_TAG: "$IMAGE_REGISTRY:$CI_COMMIT_TAG"
+  KUBE_NAMESPACE_STAGING: "ppl-sihumas"
+  KUBE_NAMESPACE_PRODUCTION: "ppl-sihumas"
+  KUBE_MANIFEST_STAGING: "manifest/deployment.staging.yaml"
+  KUBE_MANIFEST_PRODUCTION: "manifest/deployment.production.yaml"
+  KUBE_DEPLOYMENT_STAGING: "hi-fi-be-staging"
+  KUBE_DEPLOYMENT_PRODUCTION: "hi-fi-be-production"
+  KUBE_SECRET_STAGING: "hi-fi-be-staging-secret"
+  KUBE_SECRET_PRODUCTION: "hi-fi-be-production-secret"
+  ENV_FILE_STAGING: "$BE_STAGING_ENV_FILE"
+  ENV_FILE_PRODUCTION: "$BE_PRODUCTION_ENV_FILE"
 
 stages:
-  - check
+  - validate
   - test
   - scan
   - build
   - deploy
 
+default:
+  interruptible: true
+
 .python-base:
   image: $PYTHON_IMAGE
+  cache:
+    key:
+      files:
+        - requirements.txt
+    paths:
+      - .cache/pip
+    policy: pull-push
   before_script:
-    - pip install --no-cache-dir -r requirements.txt
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+
+.docker-base:
+  image: $DOCKER_IMAGE
+  services:
+    - name: $DIND_SERVICE
+  before_script:
+    - echo "$DOCKER_HUB_TOKEN" | docker login -u "$DOCKER_HUB_USER" --password-stdin
+
+.kubectl-base:
+  image:
+    name: bitnamilegacy/kubectl:1.33.4-debian-12-r0
+    entrypoint: [""]
+  before_script:
+    - mkdir -p ~/.kube
+    - echo "$KUBE_CONFIG_DATA" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
 
 check:lint-format:
   extends: .python-base
-  stage: check
+  stage: validate
   script:
     - ruff check .
     - ruff format --check .
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
 check:python:
   extends: .python-base
-  stage: check
+  stage: validate
   script:
     - mypy . --ignore-missing-imports
     - bandit -r . -x ./tests
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
 test:unit:
@@ -53,13 +102,14 @@ test:unit:
     when: always
     paths:
       - coverage.xml
+      - junit.xml
     reports:
       junit: junit.xml
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
 scan:sonarqube:
@@ -67,77 +117,84 @@ scan:sonarqube:
   image:
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
-  variables:
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-    GIT_DEPTH: "0"
   cache:
-    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
-    policy: pull-push
+    key: "sonar-cache"
     paths:
-      - "${SONAR_USER_HOME}/cache"
-      - sonar-scanner/
+      - .sonar/cache
+    policy: pull-push
   script:
     - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
-  allow_failure: true
+  needs:
+    - job: test:unit
+      artifacts: true
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "staging"
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH
 
-build:staging:
+build:image:staging:
+  extends: .docker-base
   stage: build
-  image: $DOCKER_IMAGE
-  services:
-    - name: $DIND_SERVICE
   script:
-    - echo "$DOCKER_HUB_TOKEN" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-    - docker build -t $CONTAINER_STAGING_IMAGE .
-    - docker push $CONTAINER_STAGING_IMAGE
+    - docker build --pull -t "$IMAGE_SHA_TAG" .
+    - docker push "$IMAGE_SHA_TAG"
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
 
-build:production:
+build:image:production:
+  extends: .docker-base
   stage: build
-  image: $DOCKER_IMAGE
-  services:
-    - name: $DIND_SERVICE
   script:
-    - echo "$DOCKER_HUB_TOKEN" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-    - docker build -t $CONTAINER_PROD_IMAGE .
-    - if [ ! -z "$CI_COMMIT_TAG" ]; then docker tag $CONTAINER_PROD_IMAGE $CONTAINER_TAG_IMAGE; fi
-    - docker push $CONTAINER_PROD_IMAGE
-    - if [ ! -z "$CI_COMMIT_TAG" ]; then docker push $CONTAINER_TAG_IMAGE; fi
+    - docker build --pull -t "$IMAGE_RELEASE_TAG" .
+    - docker push "$IMAGE_RELEASE_TAG"
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_TAG
 
-.deploy-koyeb:
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache curl
-    - curl -fsSL https://raw.githubusercontent.com/koyeb/koyeb-cli/master/install.sh | sh
-
 deploy:staging:
-  extends: .deploy-koyeb
+  extends: .kubectl-base
   stage: deploy
+  variables:
+    KUBE_NAMESPACE: "$KUBE_NAMESPACE_STAGING"
+    DEPLOY_IMAGE: "$IMAGE_SHA_TAG"
+    KUBE_MANIFEST: "$KUBE_MANIFEST_STAGING"
+    KUBE_DEPLOYMENT_NAME: "$KUBE_DEPLOYMENT_STAGING"
+    KUBE_SECRET_NAME: "$KUBE_SECRET_STAGING"
+    ENV_FILE: "$ENV_FILE_STAGING"
   script:
-    - export PATH=$PATH:/root/.koyeb/bin
-    - koyeb service redeploy $KOYEB_APP/$KOYEB_STAGING_SERVICE --token $KOYEB_API_TOKEN
+    - |
+      test -f "$ENV_FILE"
+      kubectl -n "$KUBE_NAMESPACE" create secret generic "$KUBE_SECRET_NAME" \
+        --from-env-file="$ENV_FILE" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    - sed "s|__IMAGE__|$DEPLOY_IMAGE|g" "$KUBE_MANIFEST" | kubectl -n "$KUBE_NAMESPACE" apply -f -
+    - kubectl -n "$KUBE_NAMESPACE" rollout status deployment/"$KUBE_DEPLOYMENT_NAME" --timeout=180s
   environment:
     name: staging
+  needs:
+    - build:image:staging
   rules:
     - if: $CI_COMMIT_BRANCH == "staging"
 
 deploy:production:
-  extends: .deploy-koyeb
+  extends: .kubectl-base
   stage: deploy
+  variables:
+    KUBE_NAMESPACE: "$KUBE_NAMESPACE_PRODUCTION"
+    DEPLOY_IMAGE: "$IMAGE_RELEASE_TAG"
+    KUBE_MANIFEST: "$KUBE_MANIFEST_PRODUCTION"
+    KUBE_DEPLOYMENT_NAME: "$KUBE_DEPLOYMENT_PRODUCTION"
+    KUBE_SECRET_NAME: "$KUBE_SECRET_PRODUCTION"
+    ENV_FILE: "$ENV_FILE_PRODUCTION"
   script:
-    - export PATH=$PATH:/root/.koyeb/bin
-    - koyeb service redeploy $KOYEB_APP/$KOYEB_PROD_SERVICE --token $KOYEB_API_TOKEN
+    - |
+      test -f "$ENV_FILE"
+      kubectl -n "$KUBE_NAMESPACE" create secret generic "$KUBE_SECRET_NAME" \
+        --from-env-file="$ENV_FILE" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    - sed "s|__IMAGE__|$DEPLOY_IMAGE|g" "$KUBE_MANIFEST" | kubectl -n "$KUBE_NAMESPACE" apply -f -
+    - kubectl -n "$KUBE_NAMESPACE" rollout status deployment/"$KUBE_DEPLOYMENT_NAME" --timeout=180s
   environment:
     name: production
+  needs:
+    - build:image:production
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: manual
     - if: $CI_COMMIT_TAG
       when: manual
