@@ -13,7 +13,11 @@ class ChatRequest(BaseModel):
         None, description="ID Sesi untuk logging percakapan"
     )
     message: str = Field(
-        ..., min_length=1, max_length=5000, description="Pesan terbaru dari user"
+        ...,
+        min_length=1,
+        max_length=5000,
+        pattern=r"^[a-zA-Z0-9\s.,?@+\-\/\'\"()]+$",
+        description="Pesan terbaru dari user",
     )
     history: List[ChatMessage] = Field(
         default=[], description="Riwayat pesan sebelumnya untuk konteks"

@@ -115,9 +115,8 @@ class ChatService:
         return ChatResponse(
             response=(
                 "Maaf, informasi tersebut tidak ditemukan dalam basis pengetahuan "
-                "Fasilkom UI yang tersedia saat ini. Saya dapat membantu topik "
-                "seputar akademik, beasiswa, kemahasiswaan, penelitian, agenda, "
-                "dan berita Fasilkom UI."
+                "Fasilkom UI yang tersedia saat ini. Informasi lebih lanjut silakan "
+                "hubungi humasfasilkom@cs.ui.ac.id"
             ),
             sources=[],
         )
