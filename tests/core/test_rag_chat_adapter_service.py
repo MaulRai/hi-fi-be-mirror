@@ -84,7 +84,23 @@ class TestRagChatAdapterService:
         assert context in message
         assert "Pertanyaan User: Apa itu A?" in message
 
-    def test_prepare_rag_context(self):
+    def test_build_enriched_message_multilingual(self):
+        # AC (4): Support for original language response
+        # Pass a mock connection to avoid Neo4j env validation in CI
+        adapter = RagChatAdapterService(neo4j_connection=MagicMock())
+        result = adapter.build_enriched_message(
+            user_message="Translated",
+            context_block="Context",
+            original_message="Original",
+            language="English",
+        )
+        assert "Pertanyaan Asli (English): Original" in result
+        assert (
+            "INSTRUKSI PENTING: Jawablah pertanyaan di atas menggunakan English."
+            in result
+        )
+
+    def test_prepare_rag_context_full(self):
         fake_conn = MagicMock()
         fake_conn.run_query.return_value = [_row("Info A", "https://a", ["Semester 6"])]
 

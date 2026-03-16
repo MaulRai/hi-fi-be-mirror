@@ -150,24 +150,53 @@ class RagChatAdapterService:
         return "\n\n".join(context_texts), sources
 
     @staticmethod
-    def build_enriched_message(user_message: str, context_block: str) -> str:
+    def build_enriched_message(
+        user_message: str,
+        context_block: str,
+        original_message: str | None = None,
+        language: str = "Indonesian",
+    ) -> str:
         if not context_block:
             return user_message
 
-        return (
+        base_prompt = (
             "Konteks Informasi dari sistem Database Fasilkom UI:\n"
             f"{context_block}\n\n"
             "Tolong jawab pertanyaan di bawah ini dengan berpegang prioritas utama pada konteks di atas:\n"
-            f"Pertanyaan User: {user_message}"
         )
 
+        # Security (A03: Injection): Use a clean structure to pass user query
+        if original_message and language.lower() not in [
+            "indonesian",
+            "bahasa indonesia",
+        ]:
+            # AC (4): Support for original language response
+            content = (
+                f"Pertanyaan User (terjemahan): {user_message}\n"
+                f"Pertanyaan Asli ({language}): {original_message}\n"
+                f"INSTRUKSI PENTING: Jawablah pertanyaan di atas menggunakan {language}."
+            )
+        else:
+            content = f"Pertanyaan User: {user_message}"
+
+        return base_prompt + content
+
     def prepare_rag_context(
-        self, user_message: str, top_k: int | None = None
+        self,
+        user_message: str,
+        top_k: int | None = None,
+        original_message: str | None = None,
+        language: str = "Indonesian",
     ) -> RagChatContext:
+        """
+        Prepares context for RAG with support for original language metadata.
+        """
         context_block, sources = self.build_context_block(
             query=user_message, top_k=top_k
         )
-        enriched_message = self.build_enriched_message(user_message, context_block)
+        enriched_message = self.build_enriched_message(
+            user_message, context_block, original_message, language
+        )
         return RagChatContext(
             context_block=context_block,
             sources=sources,
