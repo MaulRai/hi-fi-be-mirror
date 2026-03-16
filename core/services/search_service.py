@@ -446,7 +446,10 @@ class SearchService:
         paginated = self._paginate_results(topk_limited, page=page, limit=limit)
 
         return AdvancedSearchResponse(
-            query=query, total=len(paginated), results=paginated
+            query=query,
+            total=len(paginated),
+            raw_total=len(filtered),
+            results=paginated,
         )
 
     def regular_search(
@@ -476,7 +479,9 @@ class SearchService:
         else:
             limited = merged[:top_k]
 
-        return RegularSearchResponse(query=query, total=len(limited), results=limited)
+        return RegularSearchResponse(
+            query=query, total=len(limited), raw_total=len(merged), results=limited
+        )
 
 
 _search_service: SearchService | None = None

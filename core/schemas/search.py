@@ -57,6 +57,7 @@ class RelatedPage(BaseModel):
 class AdvancedSearchResponse(BaseModel):
     query: str
     total: int
+    raw_total: int
     results: list[RelatedPage]
 
     @model_validator(mode="after")
@@ -71,4 +72,5 @@ class AdvancedSearchResponse(BaseModel):
 class RegularSearchResponse(BaseModel):
     query: str
     total: int
+    raw_total: int
     results: list[RelatedPage]

@@ -43,6 +43,7 @@ class FakeSearchService:
         return AdvancedSearchResponse(
             query=query,
             total=1,
+            raw_total=1,
             results=[
                 RelatedPage(
                     title="Hasil",
@@ -69,6 +70,7 @@ class FakeSearchService:
         return AdvancedSearchResponse(
             query=query,
             total=1,
+            raw_total=1,
             results=[
                 RelatedPage(
                     title="Hasil Regular",
