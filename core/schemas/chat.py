@@ -12,7 +12,9 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = Field(
         None, description="ID Sesi untuk logging percakapan"
     )
-    message: str = Field(..., min_length=1, description="Pesan terbaru dari user")
+    message: str = Field(
+        ..., min_length=1, max_length=5000, description="Pesan terbaru dari user"
+    )
     history: List[ChatMessage] = Field(
         default=[], description="Riwayat pesan sebelumnya untuk konteks"
     )

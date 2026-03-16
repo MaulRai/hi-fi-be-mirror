@@ -63,3 +63,39 @@ def test_get_chat_service_instantiation(mock_genai, mock_rag):
 
     service2 = get_chat_service()
     assert service1 is service2
+
+
+def test_chat_endpoint_long_message_success():
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_chat_service] = lambda: FakeChatService()
+
+    client = TestClient(app)
+    # 4900 chars is within 5000 limit
+    long_msg = "A" * 4900
+    response = client.post(
+        "/chat",
+        json={"message": long_msg, "history": []},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["response"] == "Ini balasan mock dari AI"
+
+
+def test_chat_endpoint_too_long_message_rejected():
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_chat_service] = lambda: FakeChatService()
+
+    client = TestClient(app)
+    # 5001 chars is over 5000 limit
+    too_long_msg = "A" * 5001
+    response = client.post(
+        "/chat",
+        json={"message": too_long_msg, "history": []},
+    )
+
+    assert response.status_code == 422
+    # Ensure it's a length error
+    errors = response.json()["detail"]
+    assert any("at most 5000 characters" in e["msg"] for e in errors)
