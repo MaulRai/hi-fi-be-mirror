@@ -39,7 +39,8 @@ class RagChatAdapterService:
             return 0.0
 
     def _is_relevant_row(self, row: dict[str, Any]) -> bool:
-        return self._row_score(row) >= self.min_relevance_score
+        threshold = max(self.min_relevance_score, 0.5)
+        return self._row_score(row) >= threshold
 
     @staticmethod
     def _build_section_text(row: dict[str, Any]) -> str:
@@ -158,13 +159,12 @@ class RagChatAdapterService:
     ) -> str:
         if not context_block:
             return user_message
-
         base_prompt = (
             "Konteks Informasi dari sistem Database Fasilkom UI:\n"
             f"{context_block}\n\n"
-            "Tolong jawab pertanyaan di bawah ini dengan berpegang prioritas utama pada konteks di atas:\n"
+            "INSTRUKSI KUAT: Tolong jawab pertanyaan di bawah ini HANYA berdasarkan konteks di atas. "
+            "Jangan mengarang jawaban jika informasi tidak tersedia dalah konteks.\n\n"
         )
-
         # Security (A03: Injection): Use a clean structure to pass user query
         if original_message and language.lower() not in [
             "indonesian",
@@ -178,7 +178,6 @@ class RagChatAdapterService:
             )
         else:
             content = f"Pertanyaan User: {user_message}"
-
         return base_prompt + content
 
     def prepare_rag_context(
