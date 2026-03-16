@@ -1,0 +1,97 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hi-fi-be-staging
+  namespace: ppl-sihumas
+spec:
+  type: ClusterIP
+  selector:
+    app: hi-fi-be-staging
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hi-fi-be-staging
+  namespace: ppl-sihumas
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hi-fi-be-staging
+  template:
+    metadata:
+      labels:
+        app: hi-fi-be-staging
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/worker
+                    operator: Exists
+      containers:
+        - name: hi-fi-be
+          image: __IMAGE__
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: hi-fi-be-staging-secret
+          ports:
+            - name: http
+              containerPort: 8000
+          startupProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hi-fi-be-staging
+  namespace: ppl-sihumas
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 100m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  rules:
+    - host: hifi-staging.ppl.cs.ui.ac.id
+      http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: hi-fi-be-staging
+                port:
+                  number: 8000
+  tls:
+    - hosts:
+        - hifi-staging.ppl.cs.ui.ac.id
+      secretName: cs12-tls
