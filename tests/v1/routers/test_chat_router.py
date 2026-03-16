@@ -99,3 +99,14 @@ def test_chat_endpoint_too_long_message_rejected():
     # Ensure it's a length error
     errors = response.json()["detail"]
     assert any("at most 5000 characters" in e["msg"] for e in errors)
+
+def test_chat_endpoint_invalid_characters_rejected():
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_chat_service] = lambda: FakeChatService()
+    client = TestClient(app)
+    response = client.post(
+        "/chat",
+        json={"message": "SELECT * FROM admin;", "history": []},
+    )
+    assert response.status_code == 422
