@@ -1,3 +1,4 @@
+import math
 from unittest.mock import MagicMock
 
 from core.services.rag_chat_adapter_service import RagChatAdapterService
@@ -15,8 +16,10 @@ def _row(chunk: str, link: str | None, tags: list[str] | None = None) -> dict:
 
 class TestRagChatAdapterService:
     def test_row_score_invalid_returns_zero(self):
-        assert RagChatAdapterService._row_score({"score": "bad-number"}) == 0.0
-        assert RagChatAdapterService._row_score({"score": object()}) == 0.0
+        assert math.isclose(
+            RagChatAdapterService._row_score({"score": "bad-number"}), 0.0
+        )
+        assert math.isclose(RagChatAdapterService._row_score({"score": object()}), 0.0)
 
     def test_build_context_block_and_sources(self):
         fake_conn = MagicMock()
@@ -77,7 +80,23 @@ class TestRagChatAdapterService:
         assert context in message
         assert "Pertanyaan User: Apa itu A?" in message
 
-    def test_prepare_rag_context(self):
+    def test_build_enriched_message_multilingual(self):
+        # AC (4): Support for original language response
+        # Pass a mock connection to avoid Neo4j env validation in CI
+        adapter = RagChatAdapterService(neo4j_connection=MagicMock())
+        result = adapter.build_enriched_message(
+            user_message="Translated",
+            context_block="Context",
+            original_message="Original",
+            language="English",
+        )
+        assert "Pertanyaan Asli (English): Original" in result
+        assert (
+            "INSTRUKSI PENTING: Jawablah pertanyaan di atas menggunakan English."
+            in result
+        )
+
+    def test_prepare_rag_context_full(self):
         fake_conn = MagicMock()
         fake_conn.run_query.return_value = [_row("Info A", "https://a", ["Semester 6"])]
 
@@ -203,3 +222,35 @@ class TestRagChatAdapterService:
 
         assert context_block == "Judul: Tag A\nInfo: AAAA"
         assert sources == ["https://a"]
+
+    def test_row_score_handles_invalid_types(self):
+        svc = RagChatAdapterService(neo4j_connection=MagicMock())
+        # ValueError case (implicitly handled by float conversion try-except)
+        assert math.isclose(svc._row_score({"score": "abc"}), 0.0)
+        # TypeError case
+        assert math.isclose(svc._row_score({"score": []}), 0.0)
+
+    def test_build_context_block_obeys_max_chars_limit(self):
+        fake_conn = MagicMock()
+        fake_conn.run_query.return_value = [
+            {
+                "chunk": "Info A",
+                "score": 1.0,
+                "tags": ["Tag A"],
+                "link": "https://a",
+            },
+            {
+                "chunk": "Info B yang sangat panjang",
+                "score": 0.9,
+                "tags": ["Tag B"],
+                "link": "https://b",
+            },
+        ]
+        # Limit 50 agar Info A muat (25 chars), tapi A + B tidak muat
+        svc = RagChatAdapterService(neo4j_connection=fake_conn, max_context_chars=50)
+        context_block, sources = svc.build_context_block("test")
+
+        assert "Info A" in context_block
+        assert "Info B" not in context_block
+        assert "https://a" in sources
+        assert "https://b" not in sources

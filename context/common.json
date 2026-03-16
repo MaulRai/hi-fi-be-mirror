@@ -1,8 +1,23 @@
 {
-  "ilmu komputer": ["ik", "ilkom", "computer science"],
+  "ilmu komputer": ["ik", "ilkom", "computer science", "cs"],
   "teknologi informasi": ["ti", "it", "information technology"],
-  "sistem informasi": ["si", "sisfor", "information systems"],
+  "sistem informasi": ["si", "sisfor", "information systems", "is"],
   "kecerdasan artifisial": ["ka", "ai", "artificial intelligence"],
   "kelas internasional": ["ik kki", "ilmu komputer kki", "kki", "ki", "international class"],
-  "mahasiswa baru": ["penerimaan", "pendaftaran", "simak ui", "snmptn", "sbmptn", "snbp", "snbt", "syarat masuk", "jalur masuk", "daya tampung"]
+  "mahasiswa baru": ["penerimaan", "pendaftaran", "simak ui", "snmptn", "sbmptn", "snbp", "snbt", "syarat masuk", "jalur masuk", "daya tampung", "admission", "registration", "new student", "enrollment", "freshman"],
+  "beasiswa": ["scholarship", "scholarships", "grant", "grants", "financial aid", "funding"],
+  "sarjana": ["s1", "bachelor", "undergraduate", "ug"],
+  "magister": ["s2", "master", "graduate", "grad"],
+  "doktor": ["s3", "phd", "doctor", "doctoral"],
+  "kemahasiswaan": ["student affairs", "student life", "campus life"],
+  "penelitian": ["research"],
+  "kurikulum": ["curriculum", "syllabus"],
+  "dosen": ["lecturer", "professor", "faculty", "staff"],
+  "lulusan": ["alumni", "graduate", "graduates"],
+  "agenda": ["schedule", "event", "events", "calendar"],
+  "berita": ["news", "article", "articles", "announcement"],
+  "semester": ["term", "trimester"],
+  "ujian": ["exam", "examination", "test", "quiz"],
+  "uas": ["final exam", "finals"],
+  "uts": ["midterm exam", "midterms"]
 }

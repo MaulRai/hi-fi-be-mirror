@@ -1,0 +1,72 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+
+from core.middleware.admin_auth import verify_admin
+from core.schemas.admin import (
+    LogExportRequest,
+    LogExportResponse,
+    LogListResponse,
+    ToggleRequest,
+    ToggleStatusResponse,
+)
+from core.services.chatbot_log_service import ChatbotLogService
+from core.services.chatbot_toggle_service import ChatbotToggleService
+
+router = APIRouter(
+    prefix="/api/v1/chat/admin",
+    tags=["Chatbot Admin"],
+    dependencies=[Depends(verify_admin)],
+)
+
+# Global instances (Singletons)
+_toggle_service = ChatbotToggleService()
+_log_service = ChatbotLogService()
+
+
+def get_toggle_service() -> ChatbotToggleService:
+    return _toggle_service
+
+
+def get_log_service() -> ChatbotLogService:
+    return _log_service
+
+
+@router.post("/toggle")
+def toggle_chatbot(
+    payload: ToggleRequest,
+    service: Annotated[ChatbotToggleService, Depends(get_toggle_service)],
+) -> ToggleStatusResponse:
+    """Menyalakan atau mematikan layanan chatbot secara real-time."""
+    return service.toggle(enabled=payload.enabled)
+
+
+@router.get("/status")
+def get_chatbot_status(
+    service: Annotated[ChatbotToggleService, Depends(get_toggle_service)],
+) -> ToggleStatusResponse:
+    """Melihat status aktif/nonaktif chatbot saat ini."""
+    return service.get_status()
+
+
+@router.get("/logs")
+def get_logs(
+    service: Annotated[ChatbotLogService, Depends(get_log_service)],
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+) -> LogListResponse:
+    """Melihat riwayat penggunaan chatbot dengan paginasi."""
+    return service.get_logs(page=page, limit=limit)
+
+
+@router.get("/logs/export")
+def export_logs(
+    params: Annotated[LogExportRequest, Depends()],
+    service: Annotated[ChatbotLogService, Depends(get_log_service)],
+) -> LogExportResponse:
+    """Ekspor log penggunaan chatbot berdasarkan rentang tanggal dan format."""
+    return service.export(
+        start_date=params.start_date,
+        end_date=params.end_date,
+        fmt=params.format,
+    )
