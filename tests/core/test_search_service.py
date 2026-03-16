@@ -209,6 +209,7 @@ class TestSearchService:
 
         assert isinstance(response, RegularSearchResponse)
         assert response.total == 1
+        assert isinstance(response.raw_total, int)
         assert embeddings_ctor.call_count == 0
 
     def test_load_json_context_non_dict_and_exceptions(self, monkeypatch):
@@ -649,6 +650,7 @@ class TestSearchService:
 
         assert isinstance(response, AdvancedSearchResponse)
         assert response.total == 1
+        assert isinstance(response.raw_total, int)
         assert response.results[0].title == "Beasiswa"
 
         fake_neo4j_service.vector_search.assert_called_once()
@@ -780,6 +782,7 @@ class TestSearchService:
 
         assert isinstance(response, RegularSearchResponse)
         assert response.total == 1
+        assert isinstance(response.raw_total, int)
         assert response.results[0].title == "Layanan Mahasiswa"
 
         fake_neo4j_service.keyword_search.assert_called_once_with(

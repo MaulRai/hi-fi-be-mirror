@@ -177,6 +177,7 @@ class TestSearchSchema:
         result = AdvancedSearchResponse(
             query="beasiswa",
             total=1,
+            raw_total=10,
             results=[
                 RelatedPage(
                     title="Beasiswa",
@@ -190,11 +191,13 @@ class TestSearchSchema:
         )
 
         assert result.total == 1
+        assert result.raw_total == 10
         assert result.results[0].title == "Beasiswa"
 
     def test_response_model_empty_results(self):
-        result = AdvancedSearchResponse(query="xyz", total=0, results=[])
+        result = AdvancedSearchResponse(query="xyz", total=0, raw_total=0, results=[])
         assert result.total == 0
+        assert result.raw_total == 0
         assert result.results == []
 
     def test_response_total_mismatch_raises(self):
@@ -203,6 +206,7 @@ class TestSearchSchema:
             AdvancedSearchResponse(
                 query="beasiswa",
                 total=5,  # tidak sesuai dengan jumlah results di bawah
+                raw_total=5,
                 results=[
                     RelatedPage(
                         title="Beasiswa",
