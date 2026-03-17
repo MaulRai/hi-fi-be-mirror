@@ -13,7 +13,7 @@ class _FakeSearchService:
 
     def advanced_search(self, **kwargs):
         self.last_call = kwargs
-        return {"query": kwargs["query"], "total": 0, "results": []}
+        return {"query": kwargs["query"], "total": 0, "raw_total": 0, "results": []}
 
 
 def test_owasp_a03_injection_validation():
