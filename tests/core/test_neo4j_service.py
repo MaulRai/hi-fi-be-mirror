@@ -330,7 +330,7 @@ class TestNeo4jServiceKeywordSearchFilters:
 
     def test_keyword_search_rows_mapped_correctly_with_filters(self):
         """Hasil dari DB tetap dipetakan ke RetrievedNode dengan benar meski ada filter."""
-        service, connection = _make_service(
+        service, _ = _make_service(
             rows=[
                 _make_row(
                     title="Beasiswa UI",
@@ -352,7 +352,7 @@ class TestNeo4jServiceKeywordSearchFilters:
 
     def test_vector_search_rows_mapped_correctly_with_filters(self):
         """Hasil vector search tetap dipetakan ke RetrievedNode dengan benar meski ada filter."""
-        service, connection = _make_service(
+        service, _ = _make_service(
             rows=[_make_row(title="Akademik S2", labels=["S2", "Akademik"], score=0.91)]
         )
         results = service.vector_search(
