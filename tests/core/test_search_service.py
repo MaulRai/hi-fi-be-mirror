@@ -566,7 +566,7 @@ class TestSearchService:
         )
         assert len(merged_no_empty) == 1
         assert merged_no_empty[0].tautan == "https://a"
-        assert merged_no_empty[0].score == 0.9
+        assert merged_no_empty[0].score == pytest.approx(0.9)
         assert merged_no_empty[0].matched_by == "keyword+vector"
 
         merged_with_empty = service._merge_candidates(
@@ -926,7 +926,7 @@ class TestSearchService:
 
         assert normalized["labels"] == ["Beasiswa", "Akademik"]
         assert normalized["matched_by"] == "hybrid"
-        assert normalized["min_score"] == 0.7
+        assert normalized["min_score"] == pytest.approx(0.7)
         assert normalized["has_tautan"] is True
         assert normalized["jenjang"] == "s1"
         assert normalized["source"] == "cs.ui.ac.id"
@@ -954,7 +954,7 @@ class TestSearchService:
 
         assert filters.labels == {"S1", "Akademik"}
         assert filters.matched_by == "vector"
-        assert filters.min_score == 0.5
+        assert filters.min_score == pytest.approx(0.5)
         assert filters.has_tautan is None
         assert filters.jenjang_labels == {"S1", "Sarjana"}
         assert filters.source_host == "cs.ui.ac.id"

@@ -47,14 +47,14 @@ class TestSearchSchema:
 
     def test_advanced_search_request_min_score_valid(self):
         payload = AdvancedSearchRequest(query="fasilkom", min_score=0.5)
-        assert payload.min_score == 0.5
+        assert payload.min_score == pytest.approx(0.5)
 
         # boundary values
         payload_zero = AdvancedSearchRequest(query="fasilkom", min_score=0.0)
-        assert payload_zero.min_score == 0.0
+        assert payload_zero.min_score == pytest.approx(0.0)
 
         payload_one = AdvancedSearchRequest(query="fasilkom", min_score=1.0)
-        assert payload_one.min_score == 1.0
+        assert payload_one.min_score == pytest.approx(1.0)
 
     def test_advanced_search_request_has_tautan_valid(self):
         for value in (True, False):
@@ -85,7 +85,7 @@ class TestSearchSchema:
         assert payload.top_k == 10
         assert payload.labels == ["Beasiswa"]
         assert payload.matched_by == "hybrid"
-        assert payload.min_score == 0.7
+        assert payload.min_score == pytest.approx(0.7)
         assert payload.has_tautan is True
         assert payload.jenjang == "S1"
         assert payload.source == "cs.ui.ac.id"
@@ -137,7 +137,7 @@ class TestSearchSchema:
             matched_by="vector",
         )
         assert page.title == "Beasiswa"
-        assert page.score == 0.9
+        assert page.score == pytest.approx(0.9)
         assert page.matched_by == "vector"
 
     def test_related_page_score_boundary(self):

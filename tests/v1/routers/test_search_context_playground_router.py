@@ -1,3 +1,4 @@
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -166,7 +167,7 @@ def test_context_playground_raw_forwards_filter_and_query_params():
 
     assert fake.parse_filters_call["labels"] == ["Beasiswa"]
     assert fake.parse_filters_call["matched_by"] == "keyword"
-    assert fake.parse_filters_call["min_score"] == 0.5
+    assert fake.parse_filters_call["min_score"] == pytest.approx(0.5)
     assert fake.parse_filters_call["has_tautan"] is True
     assert fake.parse_filters_call["jenjang"] == "sarjana"
     assert fake.parse_filters_call["source"] == "cs.ui.ac.id"

@@ -1,6 +1,7 @@
 # ruff: noqa: E501
-
 from unittest.mock import MagicMock
+
+import pytest
 
 from core.services.neo4j_service import (
     VECTOR_INDEXES,
@@ -109,7 +110,7 @@ class TestNeo4jServiceVectorSearchFilters:
         for c in connection.run_query.call_args_list:
             params = c.args[1]
             assert "min_score" in params
-            assert params["min_score"] == 0.75
+            assert params["min_score"] == pytest.approx(0.75)
 
     def test_vector_search_min_score_zero_is_passed(self):
         """min_score=0.0 adalah nilai valid dan harus diteruskan (bukan diabaikan)."""
@@ -119,7 +120,7 @@ class TestNeo4jServiceVectorSearchFilters:
         for c in connection.run_query.call_args_list:
             params = c.args[1]
             assert "min_score" in params
-            assert params["min_score"] == 0.0
+            assert params["min_score"] == pytest.approx(0.0)
 
     def test_vector_search_min_score_none_not_applied(self):
         service, connection = _make_service()
@@ -177,7 +178,7 @@ class TestNeo4jServiceVectorSearchFilters:
         for c in connection.run_query.call_args_list:
             params = c.args[1]
             assert params["labels"] == ["Beasiswa"]
-            assert params["min_score"] == 0.7
+            assert params["min_score"] == pytest.approx(0.7)
             assert params["source"] == "cs.ui.ac.id"
             assert params["jenjang"] == "S2"
             # Pastikan parameter dasar tetap ada
@@ -219,7 +220,7 @@ class TestNeo4jServiceVectorSearchFilters:
         for c in connection.run_query.call_args_list:
             params = c.args[1]
             assert params["labels"] == ["Akademik"]
-            assert params["min_score"] == 0.6
+            assert params["min_score"] == pytest.approx(0.6)
 
 
 class TestNeo4jServiceKeywordSearchFilters:
@@ -246,14 +247,14 @@ class TestNeo4jServiceKeywordSearchFilters:
 
         params = connection.run_query.call_args.args[1]
         assert "min_score" in params
-        assert params["min_score"] == 0.4
+        assert params["min_score"] == pytest.approx(0.4)
 
     def test_keyword_search_min_score_zero_is_passed(self):
         service, connection = _make_service()
         service.keyword_search("beasiswa", limit=10, min_score=0.0)
 
         params = connection.run_query.call_args.args[1]
-        assert params["min_score"] == 0.0
+        assert params["min_score"] == pytest.approx(0.0)
 
     def test_keyword_search_min_score_none_not_applied(self):
         service, connection = _make_service()
@@ -307,7 +308,7 @@ class TestNeo4jServiceKeywordSearchFilters:
         assert params["query_text"] == "mahasiswa"
         assert params["limit"] == 15
         assert params["labels"] == ["Akademik"]
-        assert params["min_score"] == 0.3
+        assert params["min_score"] == pytest.approx(0.3)
         assert params["source"] == "cs.ui.ac.id"
         assert params["jenjang"] == "S1"
 
@@ -346,7 +347,7 @@ class TestNeo4jServiceKeywordSearchFilters:
         assert len(results) == 1
         assert results[0].title == "Beasiswa UI"
         assert results[0].matched_by == "keyword"
-        assert results[0].score == 0.72
+        assert results[0].score == pytest.approx(0.72)
         assert results[0].labels == ["Beasiswa"]
 
     def test_vector_search_rows_mapped_correctly_with_filters(self):
@@ -390,7 +391,7 @@ class TestNeo4jServiceChunksSearch:
         assert results[0].tautan == "https://example.com/a"
         assert results[0].snippet == "snippet a"
         assert results[0].labels == ["Akreditasi"]
-        assert results[0].score == 0.87
+        assert results[0].score == pytest.approx(0.87)
         assert results[0].matched_by == "vector"
 
         connection.run_query.assert_called_once()
@@ -399,7 +400,7 @@ class TestNeo4jServiceChunksSearch:
         assert params["top_k"] == 6
         assert params["embedding"] == [0.3, 0.4]
         assert params["labels"] == ["Akreditasi"]
-        assert params["min_score"] == 0.5
+        assert params["min_score"] == pytest.approx(0.5)
         assert params["source"] == "cs.ui.ac.id"
         assert params["jenjang"] == "S1"
 
@@ -417,7 +418,7 @@ class TestNeo4jServiceChunksSearch:
         assert results[0].tautan == ""
         assert results[0].snippet == ""
         assert results[0].labels == []
-        assert results[0].score == 0.0
+        assert results[0].score == pytest.approx(0.0)
         assert results[0].matched_by == "vector"
 
     def test_keyword_search_chunks_maps_rows_and_passes_params(self):
@@ -447,7 +448,7 @@ class TestNeo4jServiceChunksSearch:
         assert results[0].tautan == "https://example.com/b"
         assert results[0].snippet == "snippet b"
         assert results[0].labels == ["Beasiswa"]
-        assert results[0].score == 2.4
+        assert results[0].score == pytest.approx(2.4)
         assert results[0].matched_by == "keyword"
 
         connection.run_query.assert_called_once()
@@ -457,7 +458,7 @@ class TestNeo4jServiceChunksSearch:
         assert params["query_text"] == "beasiswa"
         assert params["limit"] == 9
         assert params["labels"] == ["Beasiswa"]
-        assert params["min_score"] == 0.2
+        assert params["min_score"] == pytest.approx(0.2)
         assert params["source"] == "fasilkom.ui.ac.id"
         assert params["jenjang"] == "S2"
 
@@ -475,5 +476,5 @@ class TestNeo4jServiceChunksSearch:
         assert results[0].tautan == ""
         assert results[0].snippet == ""
         assert results[0].labels == []
-        assert results[0].score == 0.0
+        assert results[0].score == pytest.approx(0.0)
         assert results[0].matched_by == "keyword"

@@ -1,5 +1,6 @@
-# ruff: noqa: E501
+import pytest
 
+# ruff: noqa: E501
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -244,7 +245,7 @@ class TestSearchRouterNewFields:
         )
 
         assert response.status_code == 200
-        assert fake.last_call["min_score"] == 0.75
+        assert fake.last_call["min_score"] == pytest.approx(0.75)
 
     def test_min_score_zero_accepted_and_forwarded(self):
         fake = FakeSearchService()
@@ -256,7 +257,7 @@ class TestSearchRouterNewFields:
         )
 
         assert response.status_code == 200
-        assert fake.last_call["min_score"] == 0.0
+        assert fake.last_call["min_score"] == pytest.approx(0.0)
 
     def test_min_score_one_accepted_and_forwarded(self):
         fake = FakeSearchService()
@@ -268,7 +269,7 @@ class TestSearchRouterNewFields:
         )
 
         assert response.status_code == 200
-        assert fake.last_call["min_score"] == 1.0
+        assert fake.last_call["min_score"] == pytest.approx(1.0)
 
     def test_min_score_below_zero_rejected(self):
         fake = FakeSearchService()
@@ -435,7 +436,7 @@ class TestSearchRouterNewFields:
         assert call["include_without_tautan"] is True
         assert call["labels"] == ["Beasiswa"]
         assert call["matched_by"] == "hybrid"
-        assert call["min_score"] == 0.6
+        assert call["min_score"] == pytest.approx(0.6)
         assert call["has_tautan"] is True
         assert call["jenjang"] == "S1"
         assert call["source"] == "cs.ui.ac.id"
