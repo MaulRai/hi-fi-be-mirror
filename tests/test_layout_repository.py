@@ -65,6 +65,7 @@ class TestLayoutRepository(unittest.TestCase):
         self.mock_conn.execute_query.side_effect = mock_execute_query
 
         result = self.repo.get_page_by_slug("s1")
+        assert result is not None
         self.assertEqual(result.slug, "s1")
         self.assertEqual(len(result.sections), 1)
         self.assertEqual(result.sections[0].components[0].name, "Comp1")

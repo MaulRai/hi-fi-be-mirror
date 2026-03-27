@@ -110,6 +110,7 @@ class TestLayoutService(unittest.TestCase):
         result = self.service.get_layout_page(slug)
 
         # Assert: Service should have filtered the inactive section
+        assert result is not None
         self.assertEqual(len(result.sections), 1)
         self.assertTrue(result.sections[0].isActive)
 
@@ -150,6 +151,7 @@ class TestLayoutService(unittest.TestCase):
 
         result = self.service.get_layout_page("css-test")
 
+        assert result is not None
         self.assertEqual(result.sections[0].layout.cssClasses, "custom-class")
 
     def test_duplicate_sort_order_component_level(self) -> None:

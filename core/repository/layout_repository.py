@@ -126,12 +126,14 @@ class LayoutRepository:
                 }
             )
 
-        return PageResponse(
-            id=p_node["slug"],
-            slug=p_node["slug"],
-            title=p_node["title"],
-            metadata=p_node["metadata"],
-            sections=sections_data,
+        return PageResponse.model_validate(
+            {
+                "id": p_node["slug"],
+                "slug": p_node["slug"],
+                "title": p_node["title"],
+                "metadata": p_node["metadata"],
+                "sections": sections_data,
+            }
         )
 
     def delete_page(self, slug: str) -> bool:
