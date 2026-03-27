@@ -1,23 +1,23 @@
 from typing import Optional
 
-from core.database.neo4j_connection import Neo4jConnection
+from core.database.postgres_connection import PostgresConnection
 from core.schemas.layout import PageCreate, PageResponse
 
 
 class LayoutRepository:
-    def __init__(self, connection: Neo4jConnection) -> None:
+    def __init__(self, connection: PostgresConnection) -> None:
         self.connection = connection
 
     def create_page(self, page_data: PageCreate) -> PageResponse:
-        """Saves a page and its hierarchy in Neo4j."""
+        """Saves a page and its hierarchy in PostgreSQL."""
         raise NotImplementedError
 
     def get_page_by_slug(self, slug: str) -> Optional[PageResponse]:
-        """Fetches a page and all its descendants."""
+        """Fetches a page and all its descendants using JOINS or multiple queries."""
         raise NotImplementedError
 
     def delete_page(self, slug: str) -> bool:
-        """Deletes a page and all its descendants (cascade)."""
+        """Deletes a page and all its descendants (cascade ON DELETE takes care of it)."""
         raise NotImplementedError
 
     def check_sort_order_exists(

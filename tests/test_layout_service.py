@@ -196,7 +196,3 @@ class TestLayoutService(unittest.TestCase):
 
         self.assertEqual(result.slug, "p1")
         self.mock_repo.create_page.assert_called_once()
-
-
-if __name__ == "__main__":
-    unittest.main()

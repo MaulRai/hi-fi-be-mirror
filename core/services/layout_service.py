@@ -13,11 +13,11 @@ class LayoutService:
         self.search_service = search_service
 
     def create_layout_page(self, page_data: PageCreate) -> PageResponse:
-        """Saves a page using repository."""
+        """Saves a page using repository with sortOrder validation and Search indexing."""
         raise NotImplementedError
 
     def get_layout_page(self, slug: str) -> Optional[PageResponse]:
-        """Fetches a page using repository."""
+        """Fetches a page and filters for active sections only."""
         raise NotImplementedError
 
     def delete_layout_page(self, slug: str) -> bool:
