@@ -31,12 +31,14 @@ class LayoutService:
         # 2. SearchService Integration: Generate embedding from page title
         # In real scenario, we'll combine all section contents too.
         page_content = page_data.title
+        import logging
+
         try:
             embedding = self.search_service._get_embeddings().embed_query(page_content)
             page_data.metadata["embedding"] = embedding
-        except Exception:
+        except Exception as e:
             # Fallback if AI service is down
-            pass
+            logging.warning(f"SearchService embedding failed: {e}")
 
         return self.repository.create_page(page_data)
 
