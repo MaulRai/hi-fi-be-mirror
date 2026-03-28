@@ -212,3 +212,21 @@ class TestLayoutService(unittest.TestCase):
         ):
             service = get_layout_service()
             self.assertIsInstance(service, LayoutService)
+
+    def test_sync_layout_to_search_context(self) -> None:
+        """[POSITIVE] Berhasil mengirimkan konteks layout ke Neo4j via SearchService."""
+        # Setup mock agar create_page berjalan
+        self.mock_repo.create_page.return_value = PageResponse(
+            id="1", slug="sync-page", title="Sync Title", sections=[]
+        )
+
+        page_data = PageCreate(slug="sync-page", title="Sync Title", sections=[])
+
+        # Execute
+        self.service.create_layout_page(page_data)
+
+        # Assert: Verifikasi SearchService.sync_layout_page dipanggil
+        # Ini akan FAILED (RED) karena logic pemanggilannya belum ada
+        self.mock_search.sync_layout_page.assert_called_once_with(
+            slug="sync-page", title="Sync Title"
+        )
