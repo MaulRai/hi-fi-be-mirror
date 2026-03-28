@@ -6,9 +6,16 @@ from core.services.search_service import SearchService
 
 class TestSearchServiceSync(unittest.TestCase):
     def setUp(self) -> None:
+        # Patch Neo4j connection globally for this test
+        self.neo4j_patcher = patch("core.services.search_service.get_neo4j_connection")
+        self.mock_neo4j = self.neo4j_patcher.start()
+
         self.service = SearchService()
         self.service.neo4j_service = MagicMock()
         self.service._embeddings = MagicMock()
+
+    def tearDown(self) -> None:
+        self.neo4j_patcher.stop()
 
     def test_sync_layout_page_success(self):
         """[POSITIVE] Berhasil sinkronisasi layout ke Neo4j."""

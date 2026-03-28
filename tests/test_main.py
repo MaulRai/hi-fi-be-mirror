@@ -5,16 +5,20 @@ from fastapi.testclient import TestClient
 from main import app
 
 
-def test_home_endpoint():
+@patch("main.get_search_service")
+def test_home_endpoint(mock_search):
     """[POSITIVE] Mengetes endpoint root /."""
+    mock_search.return_value = MagicMock()
     with TestClient(app) as client:
         response = client.get("/")
         assert response.status_code == 200
         assert response.json() == {"status": "test doang"}
 
 
-def test_health_endpoint():
+@patch("main.get_search_service")
+def test_health_endpoint(mock_search):
     """[POSITIVE] Mengetes endpoint health check."""
+    mock_search.return_value = MagicMock()
     with TestClient(app) as client:
         response = client.get("/health")
         assert response.status_code == 200

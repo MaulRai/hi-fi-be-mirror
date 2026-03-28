@@ -9,8 +9,9 @@ class TestSearchServiceStartup(unittest.TestCase):
         # Reset singleton between tests if needed, though we'll mock mostly.
         pass
 
+    @patch("core.services.search_service.get_neo4j_connection")
     @patch("core.services.search_service.HuggingFaceEmbeddings")
-    def test_search_service_warmup_success(self, mock_huggingface):
+    def test_search_service_warmup_success(self, mock_huggingface, mock_neo4j):
         """[POSITIVE] Berhasil melakukan warmup model embedding saat startup."""
         service = SearchService()
 
@@ -22,8 +23,9 @@ class TestSearchServiceStartup(unittest.TestCase):
         mock_huggingface.assert_called_once()
         self.assertIsNotNone(service._embeddings)
 
+    @patch("core.services.search_service.get_neo4j_connection")
     @patch("core.services.search_service.HuggingFaceEmbeddings")
-    def test_singleton_reuse_after_warmup(self, mock_huggingface):
+    def test_singleton_reuse_after_warmup(self, mock_huggingface, mock_neo4j):
         """[NEGATIVE] Memastikan model tidak di-inisialisasi ulang setelah warmup."""
         service = SearchService()
         service.warmup()  # First call
@@ -34,7 +36,8 @@ class TestSearchServiceStartup(unittest.TestCase):
         # Harus tetap dipanggil sekali saja (Singleton reuse)
         mock_huggingface.assert_called_once()
 
-    def test_warmup_error_handling(self):
+    @patch("core.services.search_service.get_neo4j_connection")
+    def test_warmup_error_handling(self, mock_neo4j):
         """[EDGE CASE] Menangani kegagalan inisialisasi model secara aman."""
         service = SearchService()
 
