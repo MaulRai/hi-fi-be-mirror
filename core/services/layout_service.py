@@ -1,0 +1,67 @@
+from typing import Optional
+
+from core.repository.layout_repository import LayoutRepository
+from core.schemas.layout import PageCreate, PageResponse
+from core.services.search_service import SearchService
+
+
+class LayoutService:
+    def __init__(
+        self, repository: LayoutRepository, search_service: SearchService
+    ) -> None:
+        self.repository = repository
+        self.search_service = search_service
+
+    def create_layout_page(self, page_data: PageCreate) -> PageResponse:
+        """Saves a page using repository with sortOrder validation and Search indexing."""
+        # 1. Validate duplicated sortOrder in request
+        order_list = [s.sortOrder for s in page_data.sections]
+        if len(order_list) != len(set(order_list)):
+            raise ValueError(
+                "Duplikat sortOrder ditemukan pada Section dalam Page ini."
+            )
+
+        for sec in page_data.sections:
+            c_orders = [c.sortOrder for c in sec.components]
+            if len(c_orders) != len(set(c_orders)):
+                raise ValueError(
+                    f"Duplikat sortOrder ditemukan pada Component dalam Section {sec.name}."
+                )
+
+        # 2. SearchService Integration: Generate embedding from page title
+        # In real scenario, we'll combine all section contents too.
+        page_content = page_data.title
+        import logging
+
+        try:
+            embedding = self.search_service._get_embeddings().embed_query(page_content)
+            page_data.metadata["embedding"] = embedding
+        except Exception as e:
+            # Fallback if AI service is down
+            logging.warning(f"SearchService embedding failed: {e}")
+
+        return self.repository.create_page(page_data)
+
+    def get_layout_page(self, slug: str) -> Optional[PageResponse]:
+        """Fetches a page and filters for active sections only."""
+        page = self.repository.get_page_by_slug(slug)
+        if not page:
+            return None
+
+        # Filter active sections
+        page.sections = [s for s in page.sections if s.isActive]
+        return page
+
+    def delete_layout_page(self, slug: str) -> bool:
+        """Deletes a page using repository."""
+        return self.repository.delete_page(slug)
+
+
+def get_layout_service() -> LayoutService:
+    from core.database.postgres_connection import get_pg_connection
+    from core.services.search_service import get_search_service
+
+    conn = get_pg_connection()
+    repo = LayoutRepository(conn)
+    search = get_search_service()
+    return LayoutService(repo, search)
