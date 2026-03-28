@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from collections import defaultdict
 from pathlib import Path
@@ -22,6 +23,8 @@ from core.services.search_module import (
     SearchMatchHelper,
     SearchNormalizeHelper,
 )
+
+logger = logging.getLogger(__name__)
 
 MatchedByValue = Literal["vector", "keyword", "hybrid", "reserved", "keyword+vector"]
 
@@ -482,6 +485,15 @@ class SearchService:
         return RegularSearchResponse(
             query=query, total=len(limited), raw_total=len(merged), results=limited
         )
+
+    def warmup(self) -> None:
+        """Eagerly load the embedding model to avoid first-request latency."""
+        try:
+            self._get_embeddings()
+            logger.info("Model AI Embedding berhasil dimuat (Eager Loading).")
+        except Exception as e:
+            # Safe failure as per Acceptance Criteria [E]
+            logger.warning(f"Gagal memuat model embedding saat startup: {str(e)}")
 
 
 _search_service: SearchService | None = None

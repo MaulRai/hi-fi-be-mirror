@@ -49,7 +49,3 @@ class TestSearchServiceStartup(unittest.TestCase):
 
             # Embeddings harus tetap None karena gagal
             self.assertIsNone(service._embeddings)
-
-
-if __name__ == "__main__":
-    unittest.main()
