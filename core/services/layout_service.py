@@ -40,7 +40,12 @@ class LayoutService:
             # Fallback if AI service is down
             logging.warning(f"SearchService embedding failed: {e}")
 
-        return self.repository.create_page(page_data)
+        response = self.repository.create_page(page_data)
+
+        # 3. Synchronize to Neo4j Search Context
+        self.search_service.sync_layout_page(slug=page_data.slug, title=page_data.title)
+
+        return response
 
     def get_layout_page(self, slug: str) -> Optional[PageResponse]:
         """Fetches a page and filters for active sections only."""
