@@ -30,6 +30,10 @@ def _make_client(mock_service: MagicMock) -> TestClient:
     # No prefix needed here since it is already in APIRouter definition
     app.include_router(router)
     app.dependency_overrides[get_layout_service] = lambda: mock_service
+    # Mock verify_admin to always pass for layout tests
+    from core.middleware.admin_auth import verify_admin
+
+    app.dependency_overrides[verify_admin] = lambda: True
     return TestClient(app)
 
 
@@ -39,7 +43,7 @@ def test_create_page_endpoint():
     client = _make_client(mock_service)
 
     payload = {"slug": "test-page", "title": "Test Page", "sections": []}
-    response = client.post("/api/v1/layout/page", json=payload)
+    response = client.post("/v1/layout/page", json=payload)
 
     assert response.status_code == 200
     assert response.json()["slug"] == "test-page"
@@ -51,7 +55,7 @@ def test_get_page_endpoint_success():
     mock_service.get_layout_page.return_value = MOCK_PAGE_RESPONSE
     client = _make_client(mock_service)
 
-    response = client.get("/api/v1/layout/page/test-page")
+    response = client.get("/v1/layout/page/test-page")
 
     assert response.status_code == 200
     assert response.json()["slug"] == "test-page"
@@ -63,7 +67,7 @@ def test_get_page_endpoint_not_found():
     mock_service.get_layout_page.return_value = None
     client = _make_client(mock_service)
 
-    response = client.get("/api/v1/layout/page/none")
+    response = client.get("/v1/layout/page/none")
 
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
@@ -74,7 +78,7 @@ def test_delete_page_endpoint_success():
     mock_service.delete_layout_page.return_value = True
     client = _make_client(mock_service)
 
-    response = client.delete("/api/v1/layout/page/test-page")
+    response = client.delete("/v1/layout/page/test-page")
 
     assert response.status_code == 200
     assert response.json()["message"] == "Page berhasil dihapus"
@@ -85,7 +89,7 @@ def test_delete_page_endpoint_fail():
     mock_service.delete_layout_page.return_value = False
     client = _make_client(mock_service)
 
-    response = client.delete("/api/v1/layout/page/none")
+    response = client.delete("/v1/layout/page/none")
 
     assert response.status_code == 400
     assert "Gagal menghapus" in response.json()["detail"]
@@ -97,7 +101,7 @@ def test_create_page_validation_error_duplicate_sort():
     client = _make_client(mock_service)
 
     payload = {"slug": "error", "title": "Error", "sections": []}
-    response = client.post("/api/v1/layout/page", json=payload)
+    response = client.post("/v1/layout/page", json=payload)
 
     assert response.status_code == 400
     assert "Duplikat sortOrder" in response.json()["detail"]

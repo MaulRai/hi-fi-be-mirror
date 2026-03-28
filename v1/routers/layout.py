@@ -2,13 +2,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from core.middleware.admin_auth import verify_admin
 from core.schemas.layout import PageCreate, PageResponse
 from core.services.layout_service import LayoutService, get_layout_service
 
-router = APIRouter(prefix="/api/v1/layout", tags=["Universal Layout Management"])
+router = APIRouter(prefix="/v1/layout", tags=["Universal Layout Management"])
 
 
-@router.post("/page")
+@router.post("/page", dependencies=[Depends(verify_admin)])
 def create_layout_page(
     payload: PageCreate,
     service: Annotated[LayoutService, Depends(get_layout_service)],
@@ -38,7 +39,9 @@ def get_layout_page(
     return page
 
 
-@router.delete("/page/{slug}", status_code=status.HTTP_200_OK)
+@router.delete(
+    "/page/{slug}", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin)]
+)
 def delete_layout_page(
     slug: str,
     service: Annotated[LayoutService, Depends(get_layout_service)],
