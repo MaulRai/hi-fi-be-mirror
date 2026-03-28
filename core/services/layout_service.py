@@ -55,3 +55,13 @@ class LayoutService:
     def delete_layout_page(self, slug: str) -> bool:
         """Deletes a page using repository."""
         return self.repository.delete_page(slug)
+
+
+def get_layout_service() -> LayoutService:
+    from core.database.postgres_connection import get_pg_connection
+    from core.services.search_service import get_search_service
+
+    conn = get_pg_connection()
+    repo = LayoutRepository(conn)
+    search = get_search_service()
+    return LayoutService(repo, search)

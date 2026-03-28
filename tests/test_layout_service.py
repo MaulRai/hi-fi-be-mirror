@@ -198,3 +198,17 @@ class TestLayoutService(unittest.TestCase):
 
         self.assertEqual(result.slug, "p1")
         self.mock_repo.create_page.assert_called_once()
+
+    def test_get_layout_service_provider(self) -> None:
+        """[POSITIVE] Berhasil menginisialisasi LayoutService melalui provider."""
+        from core.services.layout_service import get_layout_service
+
+        # Patching to avoid actual DB connection during test if not needed
+        # but just calling it should cover the lines.
+        # We need to mock the dependencies to avoid real connections.
+        with (
+            unittest.mock.patch("core.database.postgres_connection.get_pg_connection"),
+            unittest.mock.patch("core.services.search_service.get_search_service"),
+        ):
+            service = get_layout_service()
+            self.assertIsInstance(service, LayoutService)
