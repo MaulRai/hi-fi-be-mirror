@@ -478,3 +478,17 @@ class TestNeo4jServiceChunksSearch:
         assert results[0].labels == []
         assert results[0].score == pytest.approx(0.0)
         assert results[0].matched_by == "keyword"
+
+    def test_upsert_layout_node_queries_correctly(self):
+        service, connection = _make_service()
+        service.upsert_layout_node(
+            slug="test-slug", title="Test Page", embedding=[0.5, 0.5]
+        )
+
+        connection.run_query.assert_called_once()
+        query, params = connection.run_query.call_args.args
+        assert "MERGE (n:LayoutPage {slug: $slug})" in query
+        assert params["slug"] == "test-slug"
+        assert params["title"] == "Test Page"
+        assert params["embedding"] == [0.5, 0.5]
+        assert "'/v1/layout/page/' + $slug" in query
