@@ -22,7 +22,6 @@ VECTOR_INDEXES = [
     "research_agenda_vektor",
     "pakar_directory_vektor",
     "pakar_kepakaran_vektor",
-    "layout_page_vektor",
 ]
 FULLTEXT_INDEX_NAME = "search_fulltext_idx"
 CHAT_CHUNK_EMBEDDING_INDEX = "chat_chunk_embedding_idx"
