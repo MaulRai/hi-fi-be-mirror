@@ -4,8 +4,6 @@ langchain
 langchain-community
 langchain-huggingface
 neo4j
-python-dotenv
-pytest
 google-generativeai
 python-dotenv
 pytest
@@ -22,3 +20,4 @@ fastapi[standard]
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
 sentence-transformers
+psycopg2-binary

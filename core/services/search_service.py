@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from collections import defaultdict
 from pathlib import Path
@@ -22,6 +23,8 @@ from core.services.search_module import (
     SearchMatchHelper,
     SearchNormalizeHelper,
 )
+
+logger = logging.getLogger(__name__)
 
 MatchedByValue = Literal["vector", "keyword", "hybrid", "reserved", "keyword+vector"]
 
@@ -482,6 +485,26 @@ class SearchService:
         return RegularSearchResponse(
             query=query, total=len(limited), raw_total=len(merged), results=limited
         )
+
+    def warmup(self) -> None:
+        """Eagerly load the embedding model to avoid first-request latency."""
+        try:
+            self._get_embeddings()
+            logger.info("Model AI Embedding berhasil dimuat (Eager Loading).")
+        except Exception as e:
+            # Safe failure as per Acceptance Criteria [E]
+            logger.warning(f"Gagal memuat model embedding saat startup: {str(e)}")
+
+    def sync_layout_page(self, slug: str, title: str) -> None:
+        """Syncs layout page data to Neo4j search context."""
+        try:
+            embedding = self._get_embeddings().embed_query(title)
+            self.neo4j_service.upsert_layout_node(
+                slug=slug, title=title, embedding=embedding
+            )
+            logger.info(f"Konteks layout '{slug}' berhasil disinkronkan ke Neo4j.")
+        except Exception as e:
+            logger.warning(f"Gagal sinkronisasi layout '{slug}' ke Neo4j: {str(e)}")
 
 
 _search_service: SearchService | None = None
