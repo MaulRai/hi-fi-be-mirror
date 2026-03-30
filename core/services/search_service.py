@@ -430,6 +430,8 @@ class SearchService:
         top_k_vector = min(max(top_k, 3), 10)
         keyword_limit = top_k * 4
 
+        VECTOR_MIN_THRESHOLD = 0.65
+
         # 1. Ejecute Vector Search kalau di-rute ke VECTOR
         if strategy == "VECTOR":
             query_embedding = self._get_embeddings().embed_query(query)
@@ -443,6 +445,10 @@ class SearchService:
                     embedding=query_embedding,
                     top_k_per_index=top_k_vector,
                 )
+
+            vector_results = [
+                r for r in vector_results if r.score >= VECTOR_MIN_THRESHOLD
+            ]
 
             # Jika vektor berhasil namun sedikit (misal < 1), bisa beri fallback
             if len(vector_results) < 1:
@@ -468,10 +474,13 @@ class SearchService:
                     # Terakhir, jika masih kekurangan hasil (sangat sulit dicari), fallback ke Vector
                     if len(keyword_results) < 3 and len(vector_results) == 0:
                         query_embedding = self._get_embeddings().embed_query(query)
-                        vector_results = self.neo4j_service.vector_search_chunks(
+                        v_fallback = self.neo4j_service.vector_search_chunks(
                             embedding=query_embedding,
                             top_k_per_index=top_k_vector,
                         )
+                        vector_results = [
+                            r for r in v_fallback if r.score >= VECTOR_MIN_THRESHOLD
+                        ]
             else:
                 # Mode non-chunk kita pakai regular search (tidak support Lucene + dengan mudah)
                 keyword_results = self.neo4j_service.keyword_search(
@@ -480,10 +489,13 @@ class SearchService:
 
                 if len(keyword_results) < 3 and len(vector_results) == 0:
                     query_embedding = self._get_embeddings().embed_query(query)
-                    vector_results = self.neo4j_service.vector_search(
+                    v_fallback = self.neo4j_service.vector_search(
                         embedding=query_embedding,
                         top_k_per_index=top_k_vector,
                     )
+                    vector_results = [
+                        r for r in v_fallback if r.score >= VECTOR_MIN_THRESHOLD
+                    ]
 
         return vector_results, keyword_results
 
