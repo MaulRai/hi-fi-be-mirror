@@ -69,3 +69,10 @@ def test_search_advanced_endpoint_rejects_injection_payload():
     # Also ensure strict query builder would sanitize it (defense in depth)
     strict = SearchService._build_strict_query(injection_payload)
     assert "(" not in strict and "/" not in strict
+
+    # Also exercise the regular search endpoint which uses `regular_search`
+    resp2 = client.post(
+        "/search/regular",
+        json={"query": "test", "top_k": 3, "include_without_tautan": False},
+    )
+    assert resp2.status_code == 200
