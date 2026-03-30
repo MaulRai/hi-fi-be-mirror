@@ -1128,7 +1128,7 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", score=0.9),
-                _node(tautan="https://b", score=0.1),
+                _node(tautan="https://b", score=0.7),
             ],
         )
         response = service.advanced_search("x", top_k=5, min_score=0.0)
