@@ -95,6 +95,41 @@ class SearchService:
     def _normalize_text(text: str) -> str:
         return SearchNormalizeHelper.normalize_text(text)
 
+    @staticmethod
+    def _classify_query(query: str) -> str:
+        """Classify query to determine if it should use KEYWORD or VECTOR search."""
+        words = query.strip().split()
+        question_words = {
+            "apa",
+            "bagaimana",
+            "kenapa",
+            "mengapa",
+            "siapa",
+            "kapan",
+            "dimana",
+            "jalur",
+        }
+
+        # Jika query panjang (>3 kata) atau mengandung kata tanya, rute ke VECTOR
+        if len(words) > 3 or any(w.lower() in question_words for w in words):
+            return "VECTOR"
+        return "KEYWORD"
+
+    @staticmethod
+    def _build_strict_query(query: str) -> str:
+        """Build a strict Lucene query (+word1 +word2)."""
+        # Hapus karakter spesial dasar untuk menghindari bentrok Lucene syntax
+        import re
+
+        clean_text = re.sub(r"[^\w\s]", "", query).strip()
+        words = clean_text.split()
+
+        if not words:
+            return query
+
+        strict_words = [f"+{w}" for w in words]
+        return " ".join(strict_words)
+
     @classmethod
     def _contains_phrase_or_typo(
         cls, query_norm: str, phrase_norm: str, threshold: float = 0.86
@@ -379,6 +414,79 @@ class SearchService:
     ) -> list[RelatedPage]:
         return SearchFilterHelper.paginate_results(items, page, limit)
 
+    def _execute_adaptive_retrieval(
+        self, query: str, top_k: int
+    ) -> tuple[list[RetrievedNode], list[RetrievedNode]]:
+        """
+        Execute adaptive retrieval:
+        1. Classify query (KEYWORD vs VECTOR)
+        2. Strict search with Fallback mechanism
+        Returns: (vector_results, keyword_results)
+        """
+        strategy = self._classify_query(query)
+        vector_results: list[RetrievedNode] = []
+        keyword_results: list[RetrievedNode] = []
+
+        top_k_vector = min(max(top_k, 3), 10)
+        keyword_limit = top_k * 4
+
+        # 1. Ejecute Vector Search kalau di-rute ke VECTOR
+        if strategy == "VECTOR":
+            query_embedding = self._get_embeddings().embed_query(query)
+            if self._is_chunks_mode():
+                vector_results = self.neo4j_service.vector_search_chunks(
+                    embedding=query_embedding,
+                    top_k_per_index=top_k_vector,
+                )
+            else:
+                vector_results = self.neo4j_service.vector_search(
+                    embedding=query_embedding,
+                    top_k_per_index=top_k_vector,
+                )
+
+            # Jika vektor berhasil namun sedikit (misal < 1), bisa beri fallback
+            if len(vector_results) < 1:
+                strategy = "KEYWORD"  # Fallback to evaluate keyword
+
+        # 2. Execute Keyword Search kalau KEYWORD (atau sebagai fallback dari Vector)
+        if strategy in ["KEYWORD", "HYBRID"]:
+            if self._is_chunks_mode():
+                strict_q = self._build_strict_query(query)
+                raw_keyword = self.neo4j_service.keyword_search_chunks(
+                    query_text=strict_q, limit=keyword_limit
+                )
+                keyword_results = self._normalize_chunk_candidates(raw_keyword)
+
+                # FALLBACK Mechanism: Jika hasil mode strict (AND) kurang dari 3
+                if len(keyword_results) < 3:
+                    # Loosen to OR operator (default query)
+                    fallback_raw = self.neo4j_service.keyword_search_chunks(
+                        query_text=query, limit=keyword_limit
+                    )
+                    keyword_results = self._normalize_chunk_candidates(fallback_raw)
+
+                    # Terakhir, jika masih kekurangan hasil (sangat sulit dicari), fallback ke Vector
+                    if len(keyword_results) < 3 and len(vector_results) == 0:
+                        query_embedding = self._get_embeddings().embed_query(query)
+                        vector_results = self.neo4j_service.vector_search_chunks(
+                            embedding=query_embedding,
+                            top_k_per_index=top_k_vector,
+                        )
+            else:
+                # Mode non-chunk kita pakai regular search (tidak support Lucene + dengan mudah)
+                keyword_results = self.neo4j_service.keyword_search(
+                    query_text=query, limit=keyword_limit
+                )
+
+                if len(keyword_results) < 3 and len(vector_results) == 0:
+                    query_embedding = self._get_embeddings().embed_query(query)
+                    vector_results = self.neo4j_service.vector_search(
+                        embedding=query_embedding,
+                        top_k_per_index=top_k_vector,
+                    )
+
+        return vector_results, keyword_results
+
     def advanced_search(
         self,
         query: str,
@@ -404,25 +512,10 @@ class SearchService:
 
         reserved_results = self._match_reserved(query)
 
-        if self._is_chunks_mode():
-            query_embedding = self._get_embeddings().embed_query(query)
-            vector_results = self.neo4j_service.vector_search_chunks(
-                embedding=query_embedding,
-                top_k_per_index=min(max(top_k, 3), 10),
-            )
-            raw_keyword_results = self.neo4j_service.keyword_search_chunks(
-                query_text=query, limit=top_k * 4
-            )
-            keyword_results = self._normalize_chunk_candidates(raw_keyword_results)
-        else:
-            query_embedding = self._get_embeddings().embed_query(query)
-            vector_results = self.neo4j_service.vector_search(
-                embedding=query_embedding,
-                top_k_per_index=min(max(top_k, 3), 10),
-            )
-            keyword_results = self.neo4j_service.keyword_search(
-                query_text=query, limit=top_k * 4
-            )
+        # Menggunakan algoritma Adaptive Retrieval
+        vector_results, keyword_results = self._execute_adaptive_retrieval(
+            query=query, top_k=top_k
+        )
 
         # 1. Merge candidates → satu list RelatedPage terdedup, sorted by score
         merged = self._merge_candidates(
