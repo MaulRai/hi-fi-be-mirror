@@ -838,8 +838,14 @@ class TestSearchService:
 
         assert response.total == 1
         fake_neo4j_service.vector_search_chunks.assert_called_once()
-        fake_neo4j_service.keyword_search_chunks.assert_called_once_with(
-            query_text="semester 6", limit=20
+        # Because we only return 1 item, fallback will be triggered, resulting in 2 calls
+        from unittest.mock import call
+
+        fake_neo4j_service.keyword_search_chunks.assert_has_calls(
+            [
+                call(query_text="+semester +6", limit=20),
+                call(query_text="semester 6", limit=20),
+            ]
         )
         fake_neo4j_service.vector_search.assert_not_called()
         fake_neo4j_service.keyword_search.assert_not_called()
@@ -1122,7 +1128,7 @@ class TestAdvancedSearchFilters:
             monkeypatch,
             vector_results=[
                 _node(tautan="https://a", score=0.9),
-                _node(tautan="https://b", score=0.1),
+                _node(tautan="https://b", score=0.7),
             ],
         )
         response = service.advanced_search("x", top_k=5, min_score=0.0)
@@ -1722,7 +1728,11 @@ class TestSearchRobustnessWeirdInputs:
 
         assert isinstance(response, AdvancedSearchResponse)
         assert isinstance(response.results, list)
-        fake_neo4j.keyword_search.assert_called_once_with(query_text=query, limit=20)
+
+        # Because this query is long (> 3 words), it's routed to VECTOR.
+        # Since vector returns 1 item, it doesn't fallback to KEYWORD.
+        fake_neo4j.vector_search.assert_called_once()
+        fake_neo4j.keyword_search.assert_not_called()
 
     def test_advanced_search_long_input_no_crash(self, monkeypatch):
         service, fake_neo4j = _make_service(monkeypatch)

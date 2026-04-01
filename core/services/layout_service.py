@@ -14,18 +14,20 @@ class LayoutService:
 
     def create_layout_page(self, page_data: PageCreate) -> PageResponse:
         """Saves a page using repository with sortOrder validation and Search indexing."""
-        # 1. Validate duplicated sortOrder in request
-        order_list = [s.sortOrder for s in page_data.sections]
+        # 1. Validate duplicated sort_order in request
+        order_list = [s.sort_order for s in page_data.sections]
         if len(order_list) != len(set(order_list)):
             raise ValueError(
                 "Duplikat sortOrder ditemukan pada Section dalam Page ini."
             )
 
         for sec in page_data.sections:
-            c_orders = [c.sortOrder for c in sec.components]
+            c_orders = [
+                c.get("sortOrder", 0) for c in sec.components
+            ]  # Components is a list of dicts now
             if len(c_orders) != len(set(c_orders)):
                 raise ValueError(
-                    f"Duplikat sortOrder ditemukan pada Component dalam Section {sec.name}."
+                    f"Duplikat sortOrder ditemukan pada Component dalam Section {sec.title}."
                 )
 
         # 2. SearchService Integration: Generate embedding from page title
@@ -54,7 +56,7 @@ class LayoutService:
             return None
 
         # Filter active sections
-        page.sections = [s for s in page.sections if s.isActive]
+        page.sections = [s for s in page.sections if s.is_active]
         return page
 
     def delete_layout_page(self, slug: str) -> bool:

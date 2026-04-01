@@ -7,7 +7,7 @@ JenjangFilter = Literal["S1", "S2", "S3", "sarjana", "magister", "doktor"]
 
 
 class AdvancedSearchRequest(BaseModel):
-    query: str = Field(..., min_length=2)
+    query: str = Field(..., min_length=2, max_length=10000)
     top_k: int = Field(default=5, ge=1, le=20)
     include_without_tautan: bool = False
 

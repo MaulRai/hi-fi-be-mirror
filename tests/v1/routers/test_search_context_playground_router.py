@@ -78,6 +78,13 @@ class FakeSearchService:
     def _get_embeddings(self):
         return _FakeEmbeddings()
 
+    def _execute_adaptive_retrieval(self, query: str, top_k: int):
+        # Memisahkan mock _execute_adaptive_retrieval ke layanan palsu agar tests lolos
+        eb = self._get_embeddings().embed_query(query)
+        v = self.neo4j_service.vector_search(eb, min(max(top_k, 3), 10))
+        k = self.neo4j_service.keyword_search(query, top_k * 4)
+        return v, k
+
     def _merge_candidates(self, candidates, include_without_tautan: bool):
         return [
             RelatedPage(

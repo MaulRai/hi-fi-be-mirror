@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from core.schemas.layout import LayoutResponse, PageResponse, SectionResponse
+from core.schemas.layout import ArticleSection, GridLayout, PageResponse
 from v1.routers.layout import get_layout_service, router
 
 # Mocking return data
@@ -13,12 +13,13 @@ MOCK_PAGE_RESPONSE = PageResponse(
     title="Test Page",
     metadata={"author": "Unit Test"},
     sections=[
-        SectionResponse(
+        ArticleSection(
             id="sec-1",
             name="Section 1",
             sortOrder=1,
             isActive=True,
-            layout=LayoutResponse(id="l1", type="hero", cssClasses="bg-red"),
+            body="Isi konten router",
+            layout=GridLayout(rowLength=1, cssClasses="bg-red"),
             components=[],
         )
     ],
