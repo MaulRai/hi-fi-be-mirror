@@ -145,8 +145,13 @@ class TestLayoutService(unittest.TestCase):
                     components=[],
                 )
             ],
+            metadata={},
         )
         self.mock_repo.get_page_by_slug.return_value = page_response
+        result = self.service.get_layout_page("css-test")
+
+        assert result is not None
+        self.assertEqual(result.sections[0].layout.css_classes, "custom-class")
 
     def test_create_section_success(self) -> None:
         """[POSITIVE] Berhasil memanggil metode repo untuk membuat Section dalam Page."""
@@ -158,6 +163,7 @@ class TestLayoutService(unittest.TestCase):
             layout=GridLayout(rowLength=3),
             picture=SPLEConfig.OPTIONAL,
             link=SPLEConfig.MANDATORY,
+            showMoreUrl=None,
         )
 
         mock_page = PageResponse(
@@ -180,7 +186,10 @@ class TestLayoutService(unittest.TestCase):
         from core.schemas.layout import GridLayout, MultiItemSection
 
         sec_data = MultiItemSection(
-            name="Ghost Section", type="MULTI_ITEM", layout=GridLayout(rowLength=1)
+            name="Ghost Section",
+            type="MULTI_ITEM",
+            layout=GridLayout(rowLength=1),
+            showMoreUrl=None,
         )
         self.mock_repo.get_page_by_slug.return_value = None
 
@@ -194,12 +203,16 @@ class TestLayoutService(unittest.TestCase):
         from core.schemas.layout import GridLayout, MultiItemSection
 
         sec_data = MultiItemSection(
-            name="Found Section", type="MULTI_ITEM", layout=GridLayout(rowLength=1)
+            name="Found Section",
+            type="MULTI_ITEM",
+            layout=GridLayout(rowLength=1),
+            showMoreUrl=None,
         )
         self.mock_repo.get_section.return_value = sec_data
 
         result = self.service.get_section("schedule-page", "sec-1")
         self.assertIsNotNone(result)
+        assert result is not None
         self.assertEqual(result.title, "Found Section")
         self.mock_repo.get_section.assert_called_once_with("schedule-page", "sec-1")
 
@@ -212,29 +225,6 @@ class TestLayoutService(unittest.TestCase):
         self.mock_repo.delete_section.assert_called_once_with(
             "schedule-page", "sec-123"
         )
-
-    def test_css_classes_metadata_storage(self) -> None:
-        """[POSITIVE] Metadata cssClasses tersimpan dan terpanggil dengan benar."""
-        page_response = PageResponse(
-            id="p1",
-            slug="css-test",
-            title="CSS",
-            sections=[
-                ArticleSection(
-                    name="S1",
-                    sortOrder=1,
-                    isActive=True,
-                    body="Test CSS",
-                    layout=GridLayout(rowLength=1, cssClasses="custom-class"),
-                    components=[],
-                )
-            ],
-        )
-        self.mock_repo.get_page_by_slug.return_value = page_response
-        result = self.service.get_layout_page("css-test")
-
-        assert result is not None
-        self.assertEqual(result.sections[0].layout.css_classes, "custom-class")
 
     def test_duplicate_sort_order_component_level(self) -> None:
         """[NEGATIVE] Gagal simpan jika sortOrder pada Component duplikat dalam Section."""

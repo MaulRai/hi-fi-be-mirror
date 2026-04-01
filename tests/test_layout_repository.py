@@ -131,6 +131,8 @@ class TestLayoutRepository(unittest.TestCase):
             layout=GridLayout(rowLength=3),
             picture=SPLEConfig.OPTIONAL,
             link=SPLEConfig.MANDATORY,
+            components=[{"name": "Comp1", "sortOrder": 1, "cssClasses": "c1"}],
+            showMoreUrl=None,
         )
 
         def mock_execute_query(query, params=None, **kwargs):
@@ -138,6 +140,8 @@ class TestLayoutRepository(unittest.TestCase):
                 return [{"id": 99}]
             if "INSERT INTO layouts" in query:
                 return [{"id": 100}]
+            if "INSERT INTO components" in query:
+                return [{"id": 101}]
             if "SELECT * FROM sections" in query:
                 return [
                     {
@@ -159,15 +163,39 @@ class TestLayoutRepository(unittest.TestCase):
                     }
                 ]
             if "SELECT * FROM components" in query:
-                return []
+                return [
+                    {"id": 101, "name": "Comp1", "sort_order": 1, "css_classes": "c1"}
+                ]
             return []
 
+        self.assertEqual(mock_execute_query("UNKNOWN QUERY"), [])
         self.mock_conn.execute_query.side_effect = mock_execute_query
 
         result = self.repo.create_section("some-page", sec_data)
         self.assertIsNotNone(result)
         self.assertEqual(result.title, "New Event Section")
         self.assertEqual(result.picture, SPLEConfig.OPTIONAL)
+        self.assertEqual(result.components[0]["name"], "Comp1")
+
+    def test_create_section_fails_returning_none(self) -> None:
+        """[NEGATIVE] create_section me-raise RuntimeError jika gagal read setelah write."""
+        from core.schemas.layout import GridLayout, MultiItemSection, SPLEConfig
+
+        sec_data = MultiItemSection(
+            name="Ghost Section",
+            type="MULTI_ITEM",
+            layout=GridLayout(rowLength=3),
+            picture=SPLEConfig.OPTIONAL,
+            link=SPLEConfig.MANDATORY,
+            showMoreUrl=None,
+        )
+        self.mock_conn.execute_query.side_effect = [
+            [{"id": 99}],  # insert section
+            [{"id": 100}],  # insert layout
+            [],  # get_section -> select from sections fails (returns empty list)
+        ]
+        with self.assertRaises(RuntimeError):
+            self.repo.create_section("ghost-page", sec_data)
 
     def test_get_section_not_found(self) -> None:
         """[NEGATIVE] Mengembalikan None saat section tidak ditemukan."""
@@ -195,6 +223,7 @@ class TestLayoutRepository(unittest.TestCase):
                 return []
             return []
 
+        self.assertEqual(mock_execute_query("UNKNOWN QUERY"), [])
         self.mock_conn.execute_query.side_effect = mock_execute_query
         self.assertIsNone(self.repo.get_section("page1", "99"))
 
