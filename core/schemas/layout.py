@@ -1,102 +1,136 @@
-from typing import Any, Optional
+from datetime import datetime
+from typing import Annotated, Any, List, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
-
-class FieldBase(BaseModel):
-    key: str
-    value: str
-    type: str = "text"
+# --- Layout Models (Polymorphic) ---
 
 
-class FieldCreate(FieldBase):
-    pass
+class BaseLayout(BaseModel):
+    """Base class for all layout types."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    type: str
+    css_classes: Optional[str] = Field(default=None, alias="cssClasses")
 
 
-class FieldResponse(FieldBase):
-    id: str
-    model_config = ConfigDict(from_attributes=True)
+class GridLayout(BaseLayout):
+    type: Literal["GRID"] = "GRID"
+    rowLength: int = Field(..., gt=0, description="Number of items per row")
+    showPagination: bool = Field(default=False, alias="showPagination")
 
 
-class ItemBase(BaseModel):
-    title: Optional[str] = None
-    content: Optional[str] = None
+class MasonryLayout(BaseLayout):
+    type: Literal["MASONRY"] = "MASONRY"
+    rowLength: int = Field(..., gt=0, description="Target column count")
+    gap: int = 16
 
 
-class ItemCreate(ItemBase):
-    fields: list[FieldCreate] = []
+class ListLayout(BaseLayout):
+    type: Literal["LIST"] = "LIST"
+    showDivider: bool = Field(default=True, alias="showDivider")
 
 
-class ItemResponse(ItemBase):
-    id: str
-    fields: list[FieldResponse] = []
-    model_config = ConfigDict(from_attributes=True)
+class CarouselLayout(BaseLayout):
+    type: Literal["CAROUSEL"] = "CAROUSEL"
+    autoplay: bool = True
+    interval: int = 5000
 
 
-class LayoutBase(BaseModel):
-    type: str  # e.g., 'grid', 'flex', 'text-only'
-    cssClasses: str = ""
+class AccordionLayout(BaseLayout):
+    type: Literal["ACCORDION"] = "ACCORDION"
+    allowMultiple: bool = Field(default=False, alias="allowMultiple")
+    defaultExpanded: bool = Field(default=False, alias="defaultExpanded")
 
 
-class LayoutCreate(LayoutBase):
-    pass
+# Polymorphic Union for Layouts
+LayoutType = Annotated[
+    Union[
+        GridLayout,
+        MasonryLayout,
+        ListLayout,
+        CarouselLayout,
+        AccordionLayout,
+    ],
+    Field(discriminator="type"),
+]
 
 
-class LayoutResponse(LayoutBase):
-    id: str
-    model_config = ConfigDict(from_attributes=True)
-
-
-class ComponentBase(BaseModel):
-    name: str
-    sortOrder: int = 0
-    cssClasses: str = ""
-
-
-class ComponentCreate(ComponentBase):
-    items: list[ItemCreate] = []
-
-
-class ComponentResponse(ComponentBase):
-    id: str
-    items: list[ItemResponse] = []
-    model_config = ConfigDict(from_attributes=True)
+# --- Section Models (Polymorphic) ---
 
 
 class SectionBase(BaseModel):
-    name: str
-    sortOrder: int = 0
-    isActive: bool = True
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: Optional[str] = None
+    title: str = Field(..., alias="name")  # Mapping name (DB) to title (Test/Frontend)
+    description: Optional[str] = None
+    type: str
+    layout: LayoutType
+
+    # Fundamental Section Fields
+    sort_order: int = Field(default=0, alias="sortOrder")
+    is_active: bool = Field(default=True, alias="isActive")
+    components: List[dict] = []  # For legacy/component consistency
 
 
-class SectionCreate(SectionBase):
-    layout: LayoutCreate
-    components: list[ComponentCreate] = []
+class MultiItemSection(SectionBase):
+    type: Literal["MULTI_ITEM"] = "MULTI_ITEM"
+    # Specific fields for Agenda/Event
+    date: Optional[str] = None
+    event_range: Optional[str] = Field(default=None, alias="eventRange")
+    location: Optional[str] = None
+    action_buttons: List[dict] = Field(default=[], alias="actionButtons")
+    # Dynamic items/nodes
+    items: List[Any] = []
+    show_more_url: Optional[str] = Field(None, alias="showMoreUrl")
 
 
-class SectionResponse(SectionBase):
-    id: str
-    layout: LayoutResponse
-    components: list[ComponentResponse] = []
-    model_config = ConfigDict(from_attributes=True)
+class BannerSection(SectionBase):
+    type: Literal["BANNER"] = "BANNER"
+    # Mandatory field for Banner [AC -]
+    picture: str = Field(..., min_length=1, description="Banner image URL is mandatory")
+    target_url: Optional[str] = Field(default=None, alias="targetUrl")
 
 
-class PageBase(BaseModel):
+class ArticleSection(SectionBase):
+    type: Literal["ARTICLE"] = "ARTICLE"
+    # Mandatory field for Article [AC -]
+    body: str = Field(..., min_length=1, description="Article body is mandatory")
+    picture: Optional[str] = None
+    author: Optional[str] = None
+    published_at: Optional[datetime] = Field(default=None, alias="publishedAt")
+
+
+# Polymorphic Union for Sections
+SectionType = Annotated[
+    Union[
+        MultiItemSection,
+        BannerSection,
+        ArticleSection,
+    ],
+    Field(discriminator="type"),
+]
+
+
+# Root response models
+class PageCreate(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
     slug: str
     title: str
-    metadata: dict[str, Any] = {}
+    metadata: dict = {}
+    sections: List[SectionType]
 
 
-class PageCreate(PageBase):
-    sections: list[SectionCreate] = []
+class PageResponse(PageCreate):
+    id: Optional[str] = None
 
 
-class PageResponse(PageBase):
-    id: str
-    sections: list[SectionResponse] = []
-    model_config = ConfigDict(from_attributes=True)
-
-
-class PageUpdate(BaseModel):
-    title: Optional[str] = None
-    metadata: Optional[dict[str, Any]] = None
+# Backward Compatibility Aliases
+SectionCreate = SectionType
+SectionResponse = SectionType
+LayoutCreate = LayoutType
+LayoutResponse = LayoutType
+ComponentCreate = dict
+ComponentResponse = dict

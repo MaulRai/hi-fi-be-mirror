@@ -452,7 +452,12 @@ class SearchService:
     def _vector_search(
         self, query: str, top_k_vector: int, min_threshold: float
     ) -> list[RetrievedNode]:
-        query_embedding = self._get_embeddings().embed_query(query)
+        try:
+            query_embedding = self._get_embeddings().embed_query(query)
+        except Exception as e:
+            logger.warning(f"Vector embedding failed: {e}")
+            return []
+
         if self._is_chunks_mode():
             raw = self.neo4j_service.vector_search_chunks(
                 embedding=query_embedding, top_k_per_index=top_k_vector
@@ -462,6 +467,27 @@ class SearchService:
                 embedding=query_embedding, top_k_per_index=top_k_vector
             )
         return [r for r in raw if r.score >= min_threshold]
+
+    # Backwards-compatible wrappers expected by older tests
+    def _run_vector_search(self, query: str, top_k_vector: int, min_threshold: float):
+        return self._vector_search(query, top_k_vector, min_threshold)
+
+    def _run_keyword_search(
+        self,
+        query: str,
+        keyword_limit: int,
+        vector_results: list[RetrievedNode],
+        top_k_vector: int,
+        vector_min_threshold: float,
+    ):
+        # maintain order of args used by legacy tests and call the new helper
+        return self._keyword_search_with_fallback(
+            query=query,
+            keyword_limit=keyword_limit,
+            top_k_vector=top_k_vector,
+            vector_results=vector_results,
+            vector_min_threshold=vector_min_threshold,
+        )
 
     def _keyword_search_with_fallback(
         self,
@@ -491,7 +517,7 @@ class SearchService:
 
                 # Final fallback to vector if still too few and no vector results
                 if len(keyword_results) < 3 and len(vector_results) == 0:
-                    vector_results = self._vector_search(
+                    vector_results = self._run_vector_search(
                         original_query, top_k_vector, vector_min_threshold
                     )
         else:
@@ -499,7 +525,7 @@ class SearchService:
                 query_text=query, limit=keyword_limit
             )
             if len(keyword_results) < 3 and len(vector_results) == 0:
-                vector_results = self._vector_search(
+                vector_results = self._run_vector_search(
                     original_query, top_k_vector, vector_min_threshold
                 )
 

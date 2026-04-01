@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from core.repository.layout_repository import LayoutRepository
-from core.schemas.layout import ComponentCreate, LayoutCreate, PageCreate, SectionCreate
+from core.schemas.layout import ArticleSection, GridLayout, PageCreate
 
 
 class TestLayoutRepository(unittest.TestCase):
@@ -16,13 +16,12 @@ class TestLayoutRepository(unittest.TestCase):
             slug="repo-test",
             title="Repo Title",
             sections=[
-                SectionCreate(
+                ArticleSection(
                     name="S1",
                     sortOrder=1,
-                    layout=LayoutCreate(type="L1", cssClasses="C1"),
-                    components=[
-                        ComponentCreate(name="C1", sortOrder=1, cssClasses="CC1")
-                    ],
+                    body="body content",
+                    layout=GridLayout(rowLength=1, cssClasses="C1"),
+                    components=[{"name": "C1", "sortOrder": 1, "cssClasses": "CC1"}],
                 )
             ],
         )
@@ -53,9 +52,25 @@ class TestLayoutRepository(unittest.TestCase):
             if "FROM pages" in query:
                 return [{"slug": "s1", "title": "T1", "metadata": {}}]
             if "FROM sections" in query:
-                return [{"id": 1, "name": "Sec1", "sort_order": 1, "is_active": True}]
+                return [
+                    {
+                        "id": 1,
+                        "name": "Sec1",
+                        "type": "ARTICLE",
+                        "sort_order": 1,
+                        "is_active": True,
+                        "metadata": {"body": "test content"},
+                    }
+                ]
             if "FROM layouts" in query:
-                return [{"id": 2, "type": "T1", "css_classes": ""}]
+                return [
+                    {
+                        "id": 2,
+                        "type": "GRID",
+                        "css_classes": "",
+                        "metadata": {"rowLength": 1},
+                    }
+                ]
             if "FROM components" in query:
                 return [{"id": 3, "name": "Comp1", "sort_order": 1, "css_classes": ""}]
             return []
@@ -68,7 +83,9 @@ class TestLayoutRepository(unittest.TestCase):
         assert result is not None
         self.assertEqual(result.slug, "s1")
         self.assertEqual(len(result.sections), 1)
-        self.assertEqual(result.sections[0].components[0].name, "Comp1")
+        self.assertIsInstance(result.sections[0].components, list)
+        # Depending on how it's reconstructed, if it returns dicts for components:
+        self.assertEqual(result.sections[0].components[0].get("name"), "Comp1")
 
     def test_delete_page(self) -> None:
         """[POSITIVE] Menjalankan query DELETE FROM pages."""

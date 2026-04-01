@@ -3,13 +3,10 @@ from unittest.mock import MagicMock
 
 from core.repository.layout_repository import LayoutRepository
 from core.schemas.layout import (
-    ComponentCreate,
-    LayoutCreate,
-    LayoutResponse,
+    ArticleSection,
+    GridLayout,
     PageCreate,
     PageResponse,
-    SectionCreate,
-    SectionResponse,
 )
 from core.services.layout_service import LayoutService
 from core.services.search_service import SearchService
@@ -27,17 +24,17 @@ class TestLayoutService(unittest.TestCase):
             slug="home-page",
             title="Home",
             sections=[
-                SectionCreate(
+                ArticleSection(
                     name="Hero",
                     sortOrder=1,
-                    layout=LayoutCreate(type="hero", cssClasses="bg-blue"),
+                    body="Hero Section Text",
+                    layout=GridLayout(rowLength=1, cssClasses="bg-blue"),
                     components=[
-                        ComponentCreate(
-                            name="Welcome Text",
-                            sortOrder=1,
-                            cssClasses="text-bold",
-                            items=[],
-                        )
+                        {
+                            "name": "Welcome Text",
+                            "sortOrder": 1,
+                            "cssClasses": "text-bold",
+                        }
                     ],
                 )
             ],
@@ -66,8 +63,12 @@ class TestLayoutService(unittest.TestCase):
             slug="test-page",
             title="Test",
             sections=[
-                SectionCreate(name="S1", sortOrder=1, layout=LayoutCreate(type="one")),
-                SectionCreate(name="S2", sortOrder=1, layout=LayoutCreate(type="two")),
+                ArticleSection(
+                    name="S1", sortOrder=1, body="L1", layout=GridLayout(rowLength=1)
+                ),
+                ArticleSection(
+                    name="S2", sortOrder=1, body="L2", layout=GridLayout(rowLength=2)
+                ),
             ],
         )
 
@@ -77,27 +78,27 @@ class TestLayoutService(unittest.TestCase):
         self.assertIn("Duplikat sortOrder", str(context.exception))
 
     def test_fetch_active_only_sections(self) -> None:
-        """[POSITIVE] Fetching page hanya mengembalikan Section yang isActive=True."""
+        """[POSITIVE] Fetching page hanya mengembalikan Section yang is_active=True."""
         slug = "my-page"
         mock_response = PageResponse(
             id="page-1",
             slug=slug,
             title="My Page",
             sections=[
-                SectionResponse(
-                    id="sec-1",
+                ArticleSection(
                     name="Active Sec",
                     sortOrder=1,
                     isActive=True,
-                    layout=LayoutResponse(id="l1", type="t1", cssClasses=""),
+                    body="Test active",
+                    layout=GridLayout(rowLength=1, cssClasses=""),
                     components=[],
                 ),
-                SectionResponse(
-                    id="sec-2",
+                ArticleSection(
                     name="Inactive Sec",
                     sortOrder=2,
                     isActive=False,
-                    layout=LayoutResponse(id="l2", type="t2", cssClasses=""),
+                    body="Test inactive",
+                    layout=GridLayout(rowLength=2, cssClasses=""),
                     components=[],
                 ),
             ],
@@ -112,7 +113,7 @@ class TestLayoutService(unittest.TestCase):
         # Assert: Service should have filtered the inactive section
         assert result is not None
         self.assertEqual(len(result.sections), 1)
-        self.assertTrue(result.sections[0].isActive)
+        self.assertTrue(result.sections[0].is_active)
 
     def test_cascade_delete_page(self) -> None:
         """[POSITIVE] Menghapus Page memicu cascading delete."""
@@ -135,14 +136,12 @@ class TestLayoutService(unittest.TestCase):
             slug="css-test",
             title="CSS",
             sections=[
-                SectionResponse(
-                    id="s1",
+                ArticleSection(
                     name="S1",
                     sortOrder=1,
                     isActive=True,
-                    layout=LayoutResponse(
-                        id="l1", type="l1", cssClasses="custom-class"
-                    ),
+                    body="Test CSS",
+                    layout=GridLayout(rowLength=1, cssClasses="custom-class"),
                     components=[],
                 )
             ],
@@ -152,7 +151,7 @@ class TestLayoutService(unittest.TestCase):
         result = self.service.get_layout_page("css-test")
 
         assert result is not None
-        self.assertEqual(result.sections[0].layout.cssClasses, "custom-class")
+        self.assertEqual(result.sections[0].layout.css_classes, "custom-class")
 
     def test_duplicate_sort_order_component_level(self) -> None:
         """[NEGATIVE] Gagal simpan jika sortOrder pada Component duplikat dalam Section."""
@@ -160,13 +159,14 @@ class TestLayoutService(unittest.TestCase):
             slug="test-comp-duplicate",
             title="Test",
             sections=[
-                SectionCreate(
+                ArticleSection(
                     name="S1",
                     sortOrder=1,
-                    layout=LayoutCreate(type="one"),
+                    body="Dups",
+                    layout=GridLayout(rowLength=1),
                     components=[
-                        ComponentCreate(name="C1", sortOrder=1),
-                        ComponentCreate(name="C2", sortOrder=1),
+                        {"name": "C1", "sortOrder": 1},
+                        {"name": "C2", "sortOrder": 1},
                     ],
                 ),
             ],
