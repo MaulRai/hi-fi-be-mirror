@@ -1,7 +1,7 @@
 from typing import Optional
 
 from core.repository.layout_repository import LayoutRepository
-from core.schemas.layout import PageCreate, PageResponse
+from core.schemas.layout import MultiItemSection, PageCreate, PageResponse
 from core.services.search_service import SearchService
 
 
@@ -62,6 +62,26 @@ class LayoutService:
     def delete_layout_page(self, slug: str) -> bool:
         """Deletes a page using repository."""
         return self.repository.delete_page(slug)
+
+    def create_section(
+        self, page_slug: str, section_data: "MultiItemSection"
+    ) -> "MultiItemSection":
+        """Adds a section to an existing page."""
+        page = self.get_layout_page(page_slug)
+        if not page:
+            raise ValueError(f"Page '{page_slug}' tidak ditemukan.")
+
+        return self.repository.create_section(page_slug, section_data)
+
+    def get_section(
+        self, page_slug: str, section_id: str
+    ) -> Optional["MultiItemSection"]:
+        """Gets a specific section inside a page."""
+        return self.repository.get_section(page_slug, section_id)
+
+    def delete_section(self, page_slug: str, section_id: str) -> bool:
+        """Deletes a section from a page."""
+        return self.repository.delete_section(page_slug, section_id)
 
 
 def get_layout_service() -> LayoutService:
