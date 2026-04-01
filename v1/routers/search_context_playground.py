@@ -35,18 +35,14 @@ def raw_context(
 
     reserved_results = service._match_reserved(payload.query)
 
-    query_embedding = service._get_embeddings().embed_query(payload.query)
+    vector_results, keyword_results = service._execute_adaptive_retrieval(
+        query=payload.query,
+        top_k=payload.top_k,
+    )
+
+    # Re-calculate derived limits for display purposes based on payload.top_k
     top_k_per_index = min(max(payload.top_k, 3), 10)
     keyword_limit = payload.top_k * 4
-
-    vector_results = service.neo4j_service.vector_search(
-        embedding=query_embedding,
-        top_k_per_index=top_k_per_index,
-    )
-    keyword_results = service.neo4j_service.keyword_search(
-        query_text=payload.query,
-        limit=keyword_limit,
-    )
 
     merged = service._merge_candidates(
         candidates=[*vector_results, *keyword_results],
