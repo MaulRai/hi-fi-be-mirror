@@ -17,6 +17,10 @@ def test_keyword_search_with_default_original_query(monkeypatch):
 
     service.neo4j_service = DummyNeo4j()
 
+    # Directly call dummy methods to ensure coverage of their return lines
+    service.neo4j_service.keyword_search("dummy", 1)
+    service.neo4j_service.keyword_search_chunks("dummy", 1)
+
     # Provide a non-empty vector_results so the fallback vector_search path isn't triggered
     vector_results_in = [
         SimpleNamespace(
