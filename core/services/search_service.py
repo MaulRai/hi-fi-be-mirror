@@ -96,8 +96,27 @@ class SearchService:
         return SearchNormalizeHelper.normalize_text(text)
 
     @staticmethod
+    def _strip_question_words(query: str) -> str:
+        """Strip common question words to improve BM25 keyword matching."""
+        question_words = {
+            "apa",
+            "apakah",
+            "bagaimana",
+            "cara",
+            "kenapa",
+            "mengapa",
+            "siapa",
+            "kapan",
+            "dimana",
+            "jalur",
+        }
+        words = query.strip().split()
+        filtered = [w for w in words if w.lower() not in question_words]
+        return " ".join(filtered) if filtered else query
+
+    @staticmethod
     def _classify_query(query: str) -> str:
-        """Classify query to determine if it should use KEYWORD or VECTOR search."""
+        """Classify query to determine if it should use KEYWORD, VECTOR or HYBRID search."""
         words = query.strip().split()
         question_words = {
             "apa",
@@ -110,9 +129,9 @@ class SearchService:
             "jalur",
         }
 
-        # Jika query panjang (>3 kata) atau mengandung kata tanya, rute ke VECTOR
+        # Jika query panjang (>3 kata) atau mengandung kata tanya, rute ke HYBRID
         if len(words) > 3 or any(w.lower() in question_words for w in words):
-            return "VECTOR"
+            return "HYBRID"
         return "KEYWORD"
 
     @staticmethod
@@ -435,7 +454,10 @@ class SearchService:
         top_k_vector: int,
         vector_results: list[RetrievedNode],
         vector_min_threshold: float,
+        original_query: str | None = None,
     ) -> tuple[list[RetrievedNode], list[RetrievedNode]]:
+        if original_query is None:
+            original_query = query
         # Chunk mode supports stricter lucene-style search first
         if self._is_chunks_mode():
             strict_q = self._build_strict_query(query)
@@ -454,7 +476,7 @@ class SearchService:
                 # Final fallback to vector if still too few and no vector results
                 if len(keyword_results) < 3 and len(vector_results) == 0:
                     vector_results = self._vector_search(
-                        query, top_k_vector, vector_min_threshold
+                        original_query, top_k_vector, vector_min_threshold
                     )
         else:
             keyword_results = self.neo4j_service.keyword_search(
@@ -462,7 +484,7 @@ class SearchService:
             )
             if len(keyword_results) < 3 and len(vector_results) == 0:
                 vector_results = self._vector_search(
-                    query, top_k_vector, vector_min_threshold
+                    original_query, top_k_vector, vector_min_threshold
                 )
 
         return keyword_results, vector_results
@@ -473,9 +495,9 @@ class SearchService:
         """Execute adaptive retrieval with simplified control flow.
 
         Strategy:
-        1. Classify query (KEYWORD vs VECTOR)
-        2. If VECTOR: try vector search, fallback to keyword when empty
-        3. If KEYWORD/HYBRID: run keyword search with built-in fallbacks
+        1. Classify query (KEYWORD vs VECTOR/HYBRID)
+        2. If VECTOR/HYBRID: try vector search.
+        3. If KEYWORD/HYBRID: run keyword search with built-in fallbacks.
         Returns (vector_results, keyword_results)
         """
         strategy = self._classify_query(query)
@@ -486,17 +508,25 @@ class SearchService:
         keyword_limit = top_k * 4
         VECTOR_MIN_THRESHOLD = 0.65
 
-        if strategy == "VECTOR":
+        if strategy in ["VECTOR", "HYBRID"]:
             vector_results = self._vector_search(
                 query, top_k_vector, VECTOR_MIN_THRESHOLD
             )
-            if len(vector_results) < 1:
+            if len(vector_results) < 1 and strategy == "VECTOR":
                 # fallback to keyword search when vectors are not confident
                 strategy = "KEYWORD"
 
         if strategy in ["KEYWORD", "HYBRID"]:
+            keyword_query = (
+                self._strip_question_words(query) if strategy == "HYBRID" else query
+            )
             keyword_results, vector_results = self._keyword_search_with_fallback(
-                query, keyword_limit, top_k_vector, vector_results, VECTOR_MIN_THRESHOLD
+                keyword_query,
+                keyword_limit,
+                top_k_vector,
+                vector_results,
+                VECTOR_MIN_THRESHOLD,
+                original_query=query,
             )
 
         return vector_results, keyword_results
