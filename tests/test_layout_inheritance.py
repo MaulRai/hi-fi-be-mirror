@@ -122,7 +122,3 @@ class TestLayoutInheritance(unittest.TestCase):
         self.assertIsInstance(page.sections[1], ArticleSection)
         self.assertIsInstance(page.sections[2], MultiItemSection)
         self.assertIsInstance(page.sections[2].layout, GridLayout)
-
-
-if __name__ == "__main__":
-    unittest.main()

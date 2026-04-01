@@ -32,31 +32,66 @@ class LayoutRepository:
         # 2. Iterate Sections and create them
         for sec in page_data.sections:
             sec_query = """
-                INSERT INTO sections (page_slug, name, sort_order, is_active)
-                VALUES (%s, %s, %s, %s) RETURNING id;
+                INSERT INTO sections (page_slug, name, type, sort_order, is_active, metadata)
+                VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;
             """
+            # Extract specific fields for MultiItem/Article/Banner as metadata
+            sec_metadata = sec.model_dump(
+                exclude={
+                    "id",
+                    "title",
+                    "type",
+                    "layout",
+                    "sort_order",
+                    "is_active",
+                    "components",
+                }
+            )
+
             sec_res = self.connection.execute_query(
-                sec_query, (page_data.slug, sec.name, sec.sortOrder, sec.isActive)
+                sec_query,
+                (
+                    page_data.slug,
+                    sec.title,
+                    sec.type,
+                    sec.sort_order,
+                    sec.is_active,
+                    json.dumps(sec_metadata),
+                ),
             )
             section_id = sec_res[0]["id"]
 
             # Layout for section
             layout_query = """
-                INSERT INTO layouts (section_id, type, css_classes)
-                VALUES (%s, %s, %s) RETURNING id;
+                INSERT INTO layouts (section_id, type, css_classes, metadata)
+                VALUES (%s, %s, %s, %s) RETURNING id;
             """
+            layout_metadata = sec.layout.model_dump(exclude={"type", "css_classes"})
             self.connection.execute_query(
-                layout_query, (section_id, sec.layout.type, sec.layout.cssClasses)
+                layout_query,
+                (
+                    section_id,
+                    sec.layout.type,
+                    sec.layout.css_classes,
+                    json.dumps(layout_metadata),
+                ),
             )
 
             # Components
             for comp in sec.components:
+                # Assuming comp is dict or can access name/sort_order
                 comp_query = """
                     INSERT INTO components (section_id, name, sort_order, css_classes)
                     VALUES (%s, %s, %s, %s) RETURNING id;
                 """
                 self.connection.execute_query(
-                    comp_query, (section_id, comp.name, comp.sortOrder, comp.cssClasses)
+                    comp_query,
+                    (
+                        section_id,
+                        comp.get("name"),
+                        comp.get("sortOrder", 0),
+                        comp.get("cssClasses"),
+                    ),
                 )
 
         # Re-fetch everything recursively to return the response
@@ -96,6 +131,7 @@ class LayoutRepository:
                     "id": str(layout_row["id"]),
                     "type": layout_row["type"],
                     "cssClasses": layout_row["css_classes"],
+                    **(layout_row.get("metadata") or {}),
                 }
 
             # Components
@@ -115,16 +151,17 @@ class LayoutRepository:
                     }
                 )
 
-            sections_data.append(
-                {
-                    "id": str(sec_id),
-                    "name": sec["name"],
-                    "sortOrder": sec["sort_order"],
-                    "isActive": sec["is_active"],
-                    "layout": layout_dict,
-                    "components": components_data,
-                }
-            )
+            sec_payload = {
+                "id": str(sec_id),
+                "name": sec["name"],
+                "type": sec.get("type", "MULTI_ITEM"),  # Fallback for old data
+                "sortOrder": sec["sort_order"],
+                "isActive": sec["is_active"],
+                "layout": layout_dict,
+                "components": components_data,
+                **(sec.get("metadata") or {}),
+            }
+            sections_data.append(sec_payload)
 
         return PageResponse.model_validate(
             {
