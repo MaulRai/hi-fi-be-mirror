@@ -8,7 +8,7 @@ from core.services.search_service import SearchService
 def test_search_service_embedding_failure_real_class(monkeypatch):
     """[NEGATIVE] Memverifikasi real SearchService tetap jalan (fallback) meski embedding fail."""
     monkeypatch.setattr(
-        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
+        "core.services.search_service.get_neo4j_connection", MagicMock()
     )
 
     # Mock Neo4j Service & results
@@ -39,7 +39,7 @@ def test_search_service_embedding_failure_real_class(monkeypatch):
 def test_search_service_keyword_fallback_to_vector_real_class(monkeypatch):
     """[POSITIVE] Memverifikasi real SearchService mencoba vector kalau keyword zonk."""
     monkeypatch.setattr(
-        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
+        "core.services.search_service.get_neo4j_connection", MagicMock()
     )
 
     service = SearchService()
@@ -73,7 +73,7 @@ def test_build_strict_query_trash_input():
 def test_warmup_success_coverage(monkeypatch):
     """[POSITIVE] Baris 597-599: Warmup sukses."""
     monkeypatch.setattr(
-        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
+        "core.services.search_service.get_neo4j_connection", MagicMock()
     )
     service = SearchService()
     service._embeddings = MagicMock()
@@ -85,7 +85,7 @@ def test_warmup_success_coverage(monkeypatch):
 def test_warmup_error_coverage(monkeypatch):
     """[NEGATIVE] Baris 600-602: Warmup exception."""
     monkeypatch.setattr(
-        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
+        "core.services.search_service.get_neo4j_connection", MagicMock()
     )
     service = SearchService()
     # Paksa error saat get_embeddings

@@ -1,8 +1,13 @@
+from unittest.mock import MagicMock
+
 from core.services.neo4j_service import RetrievedNode
 from core.services.search_service import SearchService
 
 
-def test_merge_candidates_prefers_higher_score_and_orders_matched_by():
+def test_merge_candidates_prefers_higher_score_and_orders_matched_by(monkeypatch):
+    monkeypatch.setattr(
+        "core.services.search_service.get_neo4j_connection", MagicMock()
+    )
     svc = SearchService()
 
     # Two nodes with same implicit key (no tautan, same title and labels)
@@ -29,7 +34,7 @@ def test_merge_candidates_prefers_higher_score_and_orders_matched_by():
     assert len(pages) == 1
     p = pages[0]
     assert p.title == "Example"
-    assert p.score == 0.8
+    assert abs(p.score - 0.8) < 1e-6
     # matched_by should prioritize keyword then vector if both present
     assert p.matched_by in ("keyword", "keyword+vector", "vector+keyword")
 
@@ -37,6 +42,9 @@ def test_merge_candidates_prefers_higher_score_and_orders_matched_by():
 def test_adaptive_retrieval_filters_low_score_vectors_and_falls_back_to_keyword(
     monkeypatch,
 ):
+    monkeypatch.setattr(
+        "core.services.search_service.get_neo4j_connection", MagicMock()
+    )
     svc = SearchService()
 
     # Fake embeddings provider
@@ -103,6 +111,9 @@ def test_load_json_context_missing_returns_empty():
 
 
 def test_adaptive_retrieval_chunks_mode_uses_vector_search_chunks(monkeypatch):
+    monkeypatch.setattr(
+        "core.services.search_service.get_neo4j_connection", MagicMock()
+    )
     svc = SearchService()
 
     class FakeEmb:
@@ -146,9 +157,7 @@ def test_adaptive_retrieval_chunks_mode_uses_vector_search_chunks(monkeypatch):
     monkeypatch.setattr(svc, "_classify_query", lambda q: "VECTOR")
     monkeypatch.setattr(svc, "_is_chunks_mode", lambda: True)
 
-    vectors, keywords = svc._execute_adaptive_retrieval(
-        query="some chunk query", top_k=5
-    )
+    _, keywords = svc._execute_adaptive_retrieval(query="some chunk query", top_k=5)
 
     # Expect vector results filtered out and keyword fallback invoked
     assert fake.keyword_called is True
