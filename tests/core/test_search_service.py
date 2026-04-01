@@ -1729,10 +1729,10 @@ class TestSearchRobustnessWeirdInputs:
         assert isinstance(response, AdvancedSearchResponse)
         assert isinstance(response.results, list)
 
-        # Because this query is long (> 3 words), it's routed to VECTOR.
-        # Since vector returns 1 item, it doesn't fallback to KEYWORD.
+        # Because this query is long (> 3 words), it's routed to HYBRID now.
+        # Since vector returns 1 item, it will also still do KEYWORD search.
         fake_neo4j.vector_search.assert_called_once()
-        fake_neo4j.keyword_search.assert_not_called()
+        fake_neo4j.keyword_search.assert_called_once()
 
     def test_advanced_search_long_input_no_crash(self, monkeypatch):
         service, fake_neo4j = _make_service(monkeypatch)
