@@ -120,3 +120,87 @@ class TestLayoutRepository(unittest.TestCase):
         self.mock_conn.execute_query.side_effect = lambda q, p=None, **k: []
         result = self.repo.get_page_by_slug("s1")
         self.assertIsNone(result)
+
+    def test_create_section(self) -> None:
+        """[POSITIVE] Menambah section spesifik ke suatu page."""
+        from core.schemas.layout import GridLayout, MultiItemSection, SPLEConfig
+
+        sec_data = MultiItemSection(
+            name="New Event Section",
+            type="MULTI_ITEM",
+            layout=GridLayout(rowLength=3),
+            picture=SPLEConfig.OPTIONAL,
+            link=SPLEConfig.MANDATORY,
+        )
+
+        def mock_execute_query(query, params=None, **kwargs):
+            if "INSERT INTO sections" in query:
+                return [{"id": 99}]
+            if "INSERT INTO layouts" in query:
+                return [{"id": 100}]
+            if "SELECT * FROM sections" in query:
+                return [
+                    {
+                        "id": 99,
+                        "name": "New Event Section",
+                        "type": "MULTI_ITEM",
+                        "sort_order": 0,
+                        "is_active": True,
+                        "metadata": {"picture": "OPTIONAL", "link": "MANDATORY"},
+                    }
+                ]
+            if "SELECT * FROM layouts" in query:
+                return [
+                    {
+                        "id": 100,
+                        "type": "GRID",
+                        "css_classes": "",
+                        "metadata": {"rowLength": 3},
+                    }
+                ]
+            if "SELECT * FROM components" in query:
+                return []
+            return []
+
+        self.mock_conn.execute_query.side_effect = mock_execute_query
+
+        result = self.repo.create_section("some-page", sec_data)
+        self.assertIsNotNone(result)
+        self.assertEqual(result.title, "New Event Section")
+        self.assertEqual(result.picture, SPLEConfig.OPTIONAL)
+
+    def test_get_section_not_found(self) -> None:
+        """[NEGATIVE] Mengembalikan None saat section tidak ditemukan."""
+        self.mock_conn.execute_query.return_value = []
+        self.assertIsNone(self.repo.get_section("page1", "99"))
+
+    def test_get_section_invalid_data(self) -> None:
+        """[NEGATIVE] Memastikan model validation diselamatkan dengan return None saat data corrupt."""
+
+        def mock_execute_query(query, params=None, **kwargs):
+            if "FROM sections" in query:
+                return [
+                    {
+                        "id": 99,
+                        "name": "Corrupt Section",
+                        "type": "MULTI_ITEM",
+                        "sort_order": 0,
+                        "is_active": True,
+                        "metadata": {"picture": "INVALID_ENUM_VALUE"},
+                    }
+                ]
+            if "FROM layouts" in query:
+                return [{"id": 100, "type": "GRID", "css_classes": "", "metadata": {}}]
+            if "FROM components" in query:
+                return []
+            return []
+
+        self.mock_conn.execute_query.side_effect = mock_execute_query
+        self.assertIsNone(self.repo.get_section("page1", "99"))
+
+    def test_delete_section(self) -> None:
+        """[POSITIVE] Menjalankan query hapus section."""
+        self.mock_conn.execute_query.return_value = [{"id": 99}]
+        result = self.repo.delete_section("p1", "99")
+        self.assertTrue(result)
+        self.assertTrue(self.mock_conn.execute_query.called)
