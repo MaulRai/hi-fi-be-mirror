@@ -1,85 +1,56 @@
+from unittest.mock import MagicMock, patch
+
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
-from v1.routers.search import get_search_service, router
+from core.services.search_service import SearchService
 
 
-class FakeNeo4jService:
-    def __init__(self):
-        self.keyword_called = False
-
-    def keyword_search(self, query_text: str, limit: int, **kwargs):
-        self.keyword_called = True
-        return []
-
-
-class FakeSearchService:
-    def __init__(self, neo4j_service):
-        self.neo4j_service = neo4j_service
-
-    def _parse_filters(self, **kwargs):
-        return {"normalized": True}
-
-    def _match_reserved(self, query: str):
-        return []
-
-    def _get_embeddings(self):
-        raise RuntimeError("failed to load model")
-
-    def _merge_candidates(self, candidates, include_without_tautan: bool):
-        return []
-
-    def _combine_reserved_and_hybrid(self, reserved, hybrid, top_k=None):
-        return hybrid
-
-    def _apply_filters(self, pages, filters):
-        return pages
-
-    def _paginate_results(self, items, page: int, limit: int):
-        return items
-
-    def advanced_search(
-        self,
-        query: str,
-        top_k: int = 5,
-        include_without_tautan: bool = False,
-        **kwargs,
-    ):
-        # Simulate the real service behaviour when embeddings fail:
-        try:
-            # _get_embeddings is expected to raise in this fake to simulate failure
-            self._get_embeddings()
-        except Exception:
-            # Fallback to keyword search on the underlying neo4j service
-            # We don't need the exact results here — tests only assert response shape/status
-            self.neo4j_service.keyword_search(query_text=query, limit=top_k * 4)
-
-        return {"query": query, "total": 0, "raw_total": 0, "results": []}
-
-
-def _make_client(fake_service) -> TestClient:
-    app = FastAPI()
-    app.include_router(router)
-    app.dependency_overrides[get_search_service] = lambda: fake_service
-    return TestClient(app)
-
-
-def test_embedding_failure_falls_back_to_keyword(monkeypatch):
-    fake_neo4j = FakeNeo4jService()
-    service = FakeSearchService(fake_neo4j)
-    client = _make_client(service)
-
-    resp = client.post(
-        "/search/advanced",
-        json={"query": "something", "top_k": 5, "include_without_tautan": False},
+def test_search_service_embedding_failure_real_class(monkeypatch):
+    """[NEGATIVE] Memverifikasi real SearchService tetap jalan (fallback) meski embedding fail."""
+    monkeypatch.setattr(
+        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
     )
 
-    assert resp.status_code == 200
-    # If embedding fails, our fake service's keyword_search should be invoked
-    # (the fake service wires keyword call on neo4j service).
-    # We can't directly assert internals of the SearchService here, but ensure response shape is ok
-    assert isinstance(resp.json(), dict)
+    # Mock Neo4j Service & results
+    fake_neo4j = MagicMock()
+    fake_neo4j.keyword_search.return_value = []
+    fake_neo4j.keyword_search_chunks.return_value = []
+
+    service = SearchService()
+    service.neo4j_service = fake_neo4j
+
+    # Simulasikan failure di HuggingFaceEmbeddings
+    fake_embeddings = MagicMock()
+    fake_embeddings.embed_query.side_effect = Exception("Model AI mati lampu")
+    service._embeddings = fake_embeddings
+
+    # Pakai query panjang agar strategy = VECTOR
+    v_res, _ = service._execute_adaptive_retrieval(
+        "Bagaimana cara mendaftar kuliah di Fasilkom UI tahun ini?", top_k=5
+    )
+
+    # Assertions
+    assert v_res == []
+    # Karena vector fail, strategy berubah jadi KEYWORD, lalu masuk ke _run_keyword_search
+    # Pastikan salah satu keyword search dipanggil
+    assert fake_neo4j.keyword_search.called or fake_neo4j.keyword_search_chunks.called
+
+
+def test_search_service_keyword_fallback_to_vector_real_class(monkeypatch):
+    """[POSITIVE] Memverifikasi real SearchService mencoba vector kalau keyword zonk."""
+    monkeypatch.setattr(
+        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
+    )
+
+    service = SearchService()
+    service.neo4j_service = MagicMock()
+    service.neo4j_service.keyword_search.return_value = []
+    service.neo4j_service.keyword_search_chunks.return_value = []
+
+    # Kita ingin hit jalur fallback ke vector di dalam _run_keyword_search
+    with patch.object(service, "_run_vector_search", return_value=[]) as mock_v:
+        service._run_keyword_search("query pendek", 10, [], 5, 0.65)
+        mock_v.assert_called_once()
 
 
 def test_rejects_excessively_long_query():
@@ -92,19 +63,34 @@ def test_rejects_excessively_long_query():
         AdvancedSearchRequest(query=long_query)
 
 
-def test_fake_service_helper_methods_are_callable():
-    fake_neo = FakeNeo4jService()
-    svc = FakeSearchService(fake_neo)
+def test_build_strict_query_trash_input():
+    """[CORNER] Baris 128: Query tanpa karakter alfanumerik."""
+    # Seharusnya melempar query apa adanya jika split() kosong
+    res = SearchService._build_strict_query("!!!")
+    assert res == "!!!"
 
-    # parse filters should return normalized dict
-    assert svc._parse_filters() == {"normalized": True}
-    # match reserved returns empty list
-    assert svc._match_reserved("x") == []
-    # merge candidates with empty list returns empty list
-    assert svc._merge_candidates([], include_without_tautan=True) == []
-    # combine reserved and hybrid returns hybrid as implemented
-    assert svc._combine_reserved_and_hybrid([], [1, 2, 3]) == [1, 2, 3]
-    # apply filters should return the pages unchanged
-    assert svc._apply_filters([1, 2], {}) == [1, 2]
-    # paginate returns items unchanged
-    assert svc._paginate_results([1], page=1, limit=10) == [1]
+
+def test_warmup_success_coverage(monkeypatch):
+    """[POSITIVE] Baris 597-599: Warmup sukses."""
+    monkeypatch.setattr(
+        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
+    )
+    service = SearchService()
+    service._embeddings = MagicMock()
+    # Panggil warmup
+    service.warmup()
+    # Berhasil melewati baris 597-599
+
+
+def test_warmup_error_coverage(monkeypatch):
+    """[NEGATIVE] Baris 600-602: Warmup exception."""
+    monkeypatch.setattr(
+        "core.database.neo4j_connection.get_neo4j_connection", MagicMock()
+    )
+    service = SearchService()
+    # Paksa error saat get_embeddings
+    with patch.object(
+        service, "_get_embeddings", side_effect=Exception("Crash during startup")
+    ):
+        service.warmup()
+        # Berhasil melewati baris 600-602 (logged as warning)
