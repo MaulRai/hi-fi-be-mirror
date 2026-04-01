@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from core.middleware.admin_auth import verify_admin
-from core.schemas.layout import PageCreate, PageResponse
+from core.schemas.layout import MultiItemSection, PageCreate, PageResponse
 from core.services.layout_service import LayoutService, get_layout_service
 
 router = APIRouter(prefix="/v1/layout", tags=["Universal Layout Management"])
@@ -54,3 +54,55 @@ def delete_layout_page(
             detail=f"Gagal menghapus page '{slug}' atau page tidak ditemukan.",
         )
     return {"message": "Page berhasil dihapus"}
+
+
+@router.post("/page/{slug}/section", dependencies=[Depends(verify_admin)])
+def create_page_section(
+    slug: str,
+    payload: MultiItemSection,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> MultiItemSection:
+    """Menambahkan MultiItemSection baru beserta konfigurasi SPLE ke sebuah Page."""
+    try:
+        return service.create_section(page_slug=slug, section_data=payload)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+
+
+@router.get("/page/{slug}/section/{section_id}")
+def get_page_section(
+    slug: str,
+    section_id: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> MultiItemSection:
+    """Mendapatkan detail Section beserta konfigurasi SPLE nya."""
+    section = service.get_section(page_slug=slug, section_id=section_id)
+    if not section:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Section tidak ditemukan.",
+        )
+    return section
+
+
+@router.delete(
+    "/page/{slug}/section/{section_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+def delete_page_section(
+    slug: str,
+    section_id: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+):
+    """Mengahapus MultiItemSection spesifik dari sebuah Page."""
+    success = service.delete_section(page_slug=slug, section_id=section_id)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Gagal menghapus section atau section tidak ditemukan.",
+        )
+    return {"message": "Section berhasil dihapus"}
