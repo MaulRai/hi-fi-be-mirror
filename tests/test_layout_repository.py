@@ -72,7 +72,6 @@ class TestLayoutRepository(unittest.TestCase):
                     {
                         "id": 2,
                         "type": "GRID",
-                        "css_classes": "",
                         "metadata": {"rowLength": 1},
                     }
                 ]
@@ -129,7 +128,7 @@ class TestLayoutRepository(unittest.TestCase):
             layout=GridLayout(rowLength=3),
             picture=FieldConfig.OPTIONAL,
             link=FieldConfig.MANDATORY,
-            components=[{"name": "Comp1", "sortOrder": 1, "cssClasses": "c1"}],
+            components=[{"name": "Comp1", "sortOrder": 1}],
             showMoreUrl=None,
         )
 
@@ -154,7 +153,6 @@ class TestLayoutRepository(unittest.TestCase):
                     {
                         "id": 100,
                         "type": "GRID",
-                        "css_classes": "",
                         "metadata": {"rowLength": 3},
                     }
                 ]
@@ -209,7 +207,7 @@ class TestLayoutRepository(unittest.TestCase):
                     }
                 ]
             if "FROM layouts" in query:
-                return [{"id": 100, "type": "GRID", "css_classes": "", "metadata": {}}]
+                return [{"id": 100, "type": "GRID", "metadata": {}}]
             return []
 
         self.assertEqual(mock_execute_query("UNKNOWN QUERY"), [])
@@ -243,7 +241,6 @@ class TestLayoutRepository(unittest.TestCase):
                     {
                         "id": 100,
                         "type": "GRID",
-                        "css_classes": "",
                         "metadata": {"rowLength": 2},
                     }
                 ]

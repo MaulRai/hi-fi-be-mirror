@@ -19,7 +19,7 @@ MOCK_PAGE_RESPONSE = PageResponse(
             sortOrder=1,
             isActive=True,
             body="Isi konten router",
-            layout=GridLayout(rowLength=1, cssClasses="bg-red"),
+            layout=GridLayout(rowLength=1),
             components=[],
         )
     ],
@@ -110,7 +110,7 @@ def test_create_page_validation_error_duplicate_sort():
 
 def test_create_page_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import GridLayout, MultiItemSection, FieldConfig
+    from core.schemas.layout import FieldConfig, GridLayout, MultiItemSection
 
     mock_section = MultiItemSection(
         name="New Event Section",
@@ -156,7 +156,7 @@ def test_create_page_section_not_found():
 
 def test_get_page_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import GridLayout, MultiItemSection, FieldConfig
+    from core.schemas.layout import FieldConfig, GridLayout, MultiItemSection
 
     mock_section = MultiItemSection(
         name="Found Section",
