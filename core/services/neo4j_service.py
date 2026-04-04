@@ -273,3 +273,21 @@ class Neo4jService:
             )
             for row in rows
         ]
+
+    def upsert_layout_node(self, slug: str, title: str, embedding: list[float]) -> None:
+        """Create or update a LayoutPage node in Neo4j with its embedding."""
+        query = """
+        MERGE (n:LayoutPage {slug: $slug})
+        SET n.judul = $title,
+            n.page_url = '/v1/layout/page/' + $slug,
+            n.text_content = $title,
+            n.embedding = $embedding
+        """
+        self.connection.run_query(
+            query,
+            {
+                "slug": slug,
+                "title": title,
+                "embedding": embedding,
+            },
+        )

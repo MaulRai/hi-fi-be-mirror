@@ -1,18 +1,29 @@
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from core.services.search_service import get_search_service
 from v1.routers.chat import router as chat_router
 from v1.routers.chat_admin import router as chat_admin_router
 from v1.routers.chatbot_context_playground import (
     router as chatbot_context_playground_router,
 )
+from v1.routers.layout import router as layout_router
 from v1.routers.search import router as search_router
 from v1.routers.search_context_playground import router as context_playground_router
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Eager Load: Inisialisasi model embedding saat startup
+    get_search_service().warmup()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,6 +34,7 @@ app.add_middleware(
 )
 
 app.include_router(search_router)
+app.include_router(layout_router)
 app.include_router(chat_router)
 app.include_router(chat_admin_router)
 app.include_router(context_playground_router)

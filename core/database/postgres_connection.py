@@ -1,0 +1,107 @@
+import os
+from typing import Any, Dict, List, Optional
+
+import psycopg2
+from dotenv import load_dotenv
+from psycopg2.extras import RealDictCursor
+
+load_dotenv()
+
+
+class PostgresConnection:
+    def __init__(self) -> None:
+        conn_string = os.getenv("CONNSTRING")
+        if not conn_string:
+            raise ValueError(
+                "Environment variable CONNSTRING wajib diisi untuk PostgreSQL"
+            )
+
+        try:
+            self._connection = psycopg2.connect(
+                conn_string, cursor_factory=RealDictCursor
+            )
+        except Exception as e:
+            raise ConnectionError(f"Gagal connect ke PostgreSQL: {str(e)}") from e
+
+        self._create_tables_if_not_exists()
+
+    def _create_tables_if_not_exists(self) -> None:
+        """Initialize tables for SCRUM-208 Universal Layout Management."""
+        tables_query = """
+        CREATE TABLE IF NOT EXISTS pages (
+            slug TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            metadata JSONB DEFAULT '{}'::jsonb
+        );
+        CREATE TABLE IF NOT EXISTS sections (
+            id SERIAL PRIMARY KEY,
+            page_slug TEXT REFERENCES pages(slug) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            sort_order INTEGER NOT NULL,
+            is_active BOOLEAN DEFAULT TRUE
+        );
+        CREATE TABLE IF NOT EXISTS layouts (
+            id SERIAL PRIMARY KEY,
+            section_id INTEGER REFERENCES sections(id) ON DELETE CASCADE,
+            type TEXT NOT NULL,
+            css_classes TEXT DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS components (
+            id SERIAL PRIMARY KEY,
+            section_id INTEGER REFERENCES sections(id) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            sort_order INTEGER NOT NULL,
+            css_classes TEXT DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS items (
+            id SERIAL PRIMARY KEY,
+            component_id INTEGER REFERENCES components(id) ON DELETE CASCADE,
+            title TEXT,
+            content TEXT
+        );
+        CREATE TABLE IF NOT EXISTS fields (
+            id SERIAL PRIMARY KEY,
+            item_id INTEGER REFERENCES items(id) ON DELETE CASCADE,
+            key TEXT NOT NULL,
+            value TEXT NOT NULL,
+            type TEXT DEFAULT 'text'
+        );
+        CREATE TABLE IF NOT EXISTS chatbot_configs (
+            id SERIAL PRIMARY KEY,
+            key TEXT UNIQUE NOT NULL,
+            value TEXT NOT NULL,
+            updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        );
+        """
+        self.execute_query(tables_query)
+
+    @property
+    def connection(self) -> Any:
+        return self._connection
+
+    def execute_query(
+        self, query: str, params: Optional[tuple] = None, commit: bool = True
+    ) -> List[Dict[str, Any]]:
+        with self._connection.cursor() as cursor:
+            cursor.execute(query, params)
+            if commit:
+                self._connection.commit()
+
+            # If the query was fetching something, return it
+            if cursor.description:
+                return [dict(row) for row in cursor.fetchall()]
+            return []
+
+    def close(self) -> None:
+        if self._connection:
+            self._connection.close()
+
+
+_pg_connection: Optional[PostgresConnection] = None
+
+
+def get_pg_connection() -> PostgresConnection:
+    global _pg_connection
+    if _pg_connection is None:
+        _pg_connection = PostgresConnection()
+    return _pg_connection

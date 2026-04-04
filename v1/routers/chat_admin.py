@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from core.database.postgres_connection import get_pg_connection
 from core.middleware.admin_auth import verify_admin
 from core.schemas.admin import (
     LogExportRequest,
@@ -20,11 +21,14 @@ router = APIRouter(
 )
 
 # Global instances (Singletons)
-_toggle_service = ChatbotToggleService()
+_toggle_service: ChatbotToggleService | None = None
 _log_service = ChatbotLogService()
 
 
 def get_toggle_service() -> ChatbotToggleService:
+    global _toggle_service
+    if _toggle_service is None:
+        _toggle_service = ChatbotToggleService(get_pg_connection())
     return _toggle_service
 
 
