@@ -1,29 +1,26 @@
+import logging
 from datetime import datetime, timezone
 
+from core.database.postgres_connection import PostgresConnection
 from core.schemas.admin import ToggleStatusResponse
+
+logger = logging.getLogger(__name__)
 
 
 class ChatbotToggleService:
-    """In-memory kill switch untuk chatbot.
+    """Database-backed kill switch untuk chatbot (SCRUM-212)."""
 
-    Menyediakan mekanisme darurat untuk mematikan
-    layanan chatbot secara real-time tanpa restart server.
-    """
-
-    def __init__(self) -> None:
-        self._enabled: bool = True
-        self._toggled_at: datetime = datetime.now(timezone.utc)
+    def __init__(self, db: PostgresConnection) -> None:
+        self.db = db
 
     def is_enabled(self) -> bool:
-        return self._enabled
+        """Cek apakah chatbot sedang aktif."""
+        pass 
 
     def toggle(self, *, enabled: bool) -> ToggleStatusResponse:
-        self._enabled = enabled
-        self._toggled_at = datetime.now(timezone.utc)
-        return self.get_status()
+        """Nyalakan atau matikan chatbot dan persist ke DB."""
+        pass 
 
     def get_status(self) -> ToggleStatusResponse:
-        return ToggleStatusResponse(
-            enabled=self._enabled,
-            toggled_at=self._toggled_at,
-        )
+        """Ambil data terbaru beserta waktu perubahannya (toggled_at) dari DB."""
+        pass 
