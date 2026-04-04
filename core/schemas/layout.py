@@ -151,7 +151,6 @@ class ItemBase(BaseModel):
     name: str = Field(..., min_length=1)
     sort_order: int = Field(default=0, alias="sortOrder")
     attribute: dict[str, Any] = Field(default_factory=dict)
-    section_id: int = Field(..., alias="sectionId")
 
 
 class ItemCreate(ItemBase):
@@ -160,6 +159,7 @@ class ItemCreate(ItemBase):
 
 class ItemResponse(ItemBase):
     id: int
+    section_id: int = Field(..., alias="sectionId")
 
 
 # Backward Compatibility Aliases

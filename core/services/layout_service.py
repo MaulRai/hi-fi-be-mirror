@@ -99,11 +99,6 @@ class LayoutService:
         if not section:
             raise ValueError(SECTION_NOT_FOUND)
 
-        if int(item_data.section_id) != int(section_id):
-            raise ValueError(
-                "sectionId pada payload harus sama dengan section_id path."
-            )
-
         if self.repository.check_item_sort_order_exists(
             section_id=section_id, sort_order=item_data.sort_order
         ):

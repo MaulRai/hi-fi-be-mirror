@@ -234,28 +234,11 @@ class TestLayoutService(unittest.TestCase):
             name="Item 1",
             sortOrder=1,
             attribute={"k": "v"},
-            sectionId=99,
         )
 
         with self.assertRaises(ValueError):
             self.service.create_item("page-1", "99", payload)
 
-        self.mock_repo.create_item.assert_not_called()
-
-    def test_create_item_section_id_mismatch(self) -> None:
-        """[NEGATIVE] create_item me-raise ValueError jika sectionId payload tidak match path."""
-        self.mock_repo.get_section.return_value = MagicMock()
-        payload = ItemCreate(
-            name="Item 1",
-            sortOrder=1,
-            attribute={"k": "v"},
-            sectionId=12,
-        )
-
-        with self.assertRaises(ValueError):
-            self.service.create_item("page-1", "99", payload)
-
-        self.mock_repo.check_item_sort_order_exists.assert_not_called()
         self.mock_repo.create_item.assert_not_called()
 
     def test_create_item_duplicate_sort_order(self) -> None:
@@ -266,7 +249,6 @@ class TestLayoutService(unittest.TestCase):
             name="Item Duplicate",
             sortOrder=2,
             attribute={},
-            sectionId=99,
         )
 
         with self.assertRaises(ValueError):
@@ -290,7 +272,6 @@ class TestLayoutService(unittest.TestCase):
             name="Item Ok",
             sortOrder=3,
             attribute={"x": 1},
-            sectionId=99,
         )
 
         result = self.service.create_item("page-1", "99", payload)

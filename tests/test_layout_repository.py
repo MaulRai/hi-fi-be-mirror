@@ -263,7 +263,6 @@ class TestLayoutRepository(unittest.TestCase):
             name="Item New",
             sortOrder=3,
             attribute={"label": "Baru"},
-            sectionId=99,
         )
         self.mock_conn.execute_query.return_value = [{"id": 55}]
 
@@ -290,7 +289,6 @@ class TestLayoutRepository(unittest.TestCase):
             name="Item Ghost",
             sortOrder=1,
             attribute={},
-            sectionId=77,
         )
         self.mock_conn.execute_query.return_value = [{"id": 12}]
 
