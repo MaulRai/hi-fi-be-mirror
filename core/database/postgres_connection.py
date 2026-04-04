@@ -55,9 +55,10 @@ class PostgresConnection:
         );
         CREATE TABLE IF NOT EXISTS items (
             id SERIAL PRIMARY KEY,
-            component_id INTEGER REFERENCES components(id) ON DELETE CASCADE,
-            title TEXT,
-            content TEXT
+            section_id INTEGER REFERENCES sections(id) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            attribute JSONB DEFAULT '{}'::jsonb
         );
         CREATE TABLE IF NOT EXISTS fields (
             id SERIAL PRIMARY KEY,
@@ -66,8 +67,24 @@ class PostgresConnection:
             value TEXT NOT NULL,
             type TEXT DEFAULT 'text'
         );
+
+        -- Compatibility migration for existing items table.
+        ALTER TABLE items
+            ADD COLUMN IF NOT EXISTS section_id INTEGER REFERENCES sections(id) ON DELETE CASCADE;
+        ALTER TABLE items
+            ADD COLUMN IF NOT EXISTS name TEXT;
+        ALTER TABLE items
+            ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE items
+            ADD COLUMN IF NOT EXISTS attribute JSONB DEFAULT '{}'::jsonb;
         """
         self.execute_query(tables_query)
+
+        # Ensure NOT NULL constraint on name for already-existing tables.
+        self.execute_query(
+            "UPDATE items SET name = COALESCE(name, title, 'untitled') WHERE name IS NULL"
+        )
+        self.execute_query("ALTER TABLE items ALTER COLUMN name SET NOT NULL")
 
     @property
     def connection(self) -> Any:
