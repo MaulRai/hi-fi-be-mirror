@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Request
 
 from core.schemas.chat import ChatRequest, ChatResponse
 from core.services.chat_service import ChatService
-from v1.routers.chat_admin import _log_service, _toggle_service
+from v1.routers.chat_admin import _log_service, get_toggle_service
 
 router = APIRouter(prefix="/chat", tags=["Chatbot"])
 
@@ -15,7 +15,7 @@ def get_chat_service() -> ChatService:
     global _chat_service
     if _chat_service is None:
         _chat_service = ChatService(
-            toggle_service=_toggle_service,
+            toggle_service=get_toggle_service(),
             log_service=_log_service,
         )
     return _chat_service

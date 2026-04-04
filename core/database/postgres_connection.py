@@ -66,6 +66,12 @@ class PostgresConnection:
             value TEXT NOT NULL,
             type TEXT DEFAULT 'text'
         );
+        CREATE TABLE IF NOT EXISTS chatbot_configs (
+            id SERIAL PRIMARY KEY,
+            key TEXT UNIQUE NOT NULL,
+            value TEXT NOT NULL,
+            updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        );
         """
         self.execute_query(tables_query)
 
