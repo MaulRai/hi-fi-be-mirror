@@ -110,14 +110,14 @@ def test_create_page_validation_error_duplicate_sort():
 
 def test_create_page_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import GridLayout, MultiItemSection, SPLEConfig
+    from core.schemas.layout import GridLayout, MultiItemSection, FieldConfig
 
     mock_section = MultiItemSection(
         name="New Event Section",
         type="MULTI_ITEM",
         layout=GridLayout(rowLength=3),
-        picture=SPLEConfig.OPTIONAL,
-        link=SPLEConfig.MANDATORY,
+        picture=FieldConfig.OPTIONAL,
+        link=FieldConfig.MANDATORY,
     )
     mock_service.create_section.return_value = mock_section
     client = _make_client(mock_service)
@@ -156,13 +156,13 @@ def test_create_page_section_not_found():
 
 def test_get_page_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import GridLayout, MultiItemSection, SPLEConfig
+    from core.schemas.layout import GridLayout, MultiItemSection, FieldConfig
 
     mock_section = MultiItemSection(
         name="Found Section",
         type="MULTI_ITEM",
         layout=GridLayout(rowLength=2),
-        picture=SPLEConfig.NONE,
+        picture=FieldConfig.NONE,
     )
     mock_service.get_section.return_value = mock_section
     client = _make_client(mock_service)
@@ -205,3 +205,135 @@ def test_delete_page_section_fail():
 
     assert response.status_code == 400
     assert "Gagal menghapus section" in response.json()["detail"]
+
+
+def test_create_section_item_success():
+    mock_service = MagicMock()
+    mock_service.create_item.return_value = {
+        "id": 1,
+        "name": "Item One",
+        "sortOrder": 1,
+        "attribute": {"label": "New"},
+        "sectionId": 10,
+    }
+    client = _make_client(mock_service)
+
+    payload = {
+        "name": "Item One",
+        "sortOrder": 1,
+        "attribute": {"label": "New"},
+        "sectionId": 10,
+    }
+    response = client.post("/v1/layout/page/test-page/section/10/item", json=payload)
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Item One"
+
+
+def test_create_section_item_validation_error():
+    mock_service = MagicMock()
+    mock_service.create_item.side_effect = ValueError("sectionId mismatch")
+    client = _make_client(mock_service)
+
+    payload = {
+        "name": "Item Invalid",
+        "sortOrder": 1,
+        "attribute": {},
+        "sectionId": 12,
+    }
+    response = client.post("/v1/layout/page/test-page/section/10/item", json=payload)
+
+    assert response.status_code == 400
+    assert "mismatch" in response.json()["detail"]
+
+
+def test_list_section_items_success():
+    mock_service = MagicMock()
+    mock_service.list_items.return_value = [
+        {
+            "id": 1,
+            "name": "Item One",
+            "sortOrder": 1,
+            "attribute": {"x": 1},
+            "sectionId": 10,
+        }
+    ]
+    client = _make_client(mock_service)
+
+    response = client.get("/v1/layout/page/test-page/section/10/item")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["sectionId"] == 10
+
+
+def test_list_section_items_section_not_found():
+    mock_service = MagicMock()
+    mock_service.list_items.side_effect = ValueError("Section tidak ditemukan.")
+    client = _make_client(mock_service)
+
+    response = client.get("/v1/layout/page/test-page/section/404/item")
+
+    assert response.status_code == 404
+    assert "tidak ditemukan" in response.json()["detail"]
+
+
+def test_get_section_item_success():
+    mock_service = MagicMock()
+    mock_service.get_item.return_value = {
+        "id": 2,
+        "name": "Item Two",
+        "sortOrder": 2,
+        "attribute": {},
+        "sectionId": 10,
+    }
+    client = _make_client(mock_service)
+
+    response = client.get("/v1/layout/page/test-page/section/10/item/2")
+
+    assert response.status_code == 200
+    assert response.json()["id"] == 2
+
+
+def test_get_section_item_not_found():
+    mock_service = MagicMock()
+    mock_service.get_item.return_value = None
+    client = _make_client(mock_service)
+
+    response = client.get("/v1/layout/page/test-page/section/10/item/999")
+
+    assert response.status_code == 404
+    assert "Item tidak ditemukan" in response.json()["detail"]
+
+
+def test_delete_section_item_success():
+    mock_service = MagicMock()
+    mock_service.delete_item.return_value = True
+    client = _make_client(mock_service)
+
+    response = client.delete("/v1/layout/page/test-page/section/10/item/1")
+
+    assert response.status_code == 200
+    assert response.json()["message"] == "Item berhasil dihapus"
+
+
+def test_delete_section_item_section_not_found():
+    mock_service = MagicMock()
+    mock_service.delete_item.side_effect = ValueError("Section tidak ditemukan.")
+    client = _make_client(mock_service)
+
+    response = client.delete("/v1/layout/page/test-page/section/404/item/1")
+
+    assert response.status_code == 404
+    assert "tidak ditemukan" in response.json()["detail"]
+
+
+def test_delete_section_item_fail_not_deleted():
+    mock_service = MagicMock()
+    mock_service.delete_item.return_value = False
+    client = _make_client(mock_service)
+
+    response = client.delete("/v1/layout/page/test-page/section/10/item/999")
+
+    assert response.status_code == 400
+    assert "Gagal menghapus item" in response.json()["detail"]
