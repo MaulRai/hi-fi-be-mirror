@@ -1,8 +1,16 @@
 from typing import Optional
 
 from core.repository.layout_repository import LayoutRepository
-from core.schemas.layout import MultiItemSection, PageCreate, PageResponse
+from core.schemas.layout import (
+    ItemCreate,
+    ItemResponse,
+    MultiItemSection,
+    PageCreate,
+    PageResponse,
+)
 from core.services.search_service import SearchService
+
+SECTION_NOT_FOUND = "Section tidak ditemukan."
 
 
 class LayoutService:
@@ -82,6 +90,51 @@ class LayoutService:
     def delete_section(self, page_slug: str, section_id: str) -> bool:
         """Deletes a section from a page."""
         return self.repository.delete_section(page_slug, section_id)
+
+    def create_item(
+        self, page_slug: str, section_id: str, item_data: ItemCreate
+    ) -> ItemResponse:
+        """Adds a new item to a section with sortOrder validation."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            raise ValueError(SECTION_NOT_FOUND)
+
+        if int(item_data.section_id) != int(section_id):
+            raise ValueError(
+                "sectionId pada payload harus sama dengan section_id path."
+            )
+
+        if self.repository.check_item_sort_order_exists(
+            section_id=section_id, sort_order=item_data.sort_order
+        ):
+            raise ValueError(
+                f"Duplikat sortOrder ditemukan pada Item di Section {section_id}."
+            )
+
+        return self.repository.create_item(section_id=section_id, item_data=item_data)
+
+    def get_item(
+        self, page_slug: str, section_id: str, item_id: str
+    ) -> Optional[ItemResponse]:
+        """Gets a specific item inside a section."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            return None
+        return self.repository.get_item(section_id=section_id, item_id=item_id)
+
+    def list_items(self, page_slug: str, section_id: str) -> list[ItemResponse]:
+        """Lists items inside a section sorted by sortOrder."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            raise ValueError(SECTION_NOT_FOUND)
+        return self.repository.list_items(section_id=section_id)
+
+    def delete_item(self, page_slug: str, section_id: str, item_id: str) -> bool:
+        """Deletes an item from a section."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            raise ValueError(SECTION_NOT_FOUND)
+        return self.repository.delete_item(section_id=section_id, item_id=item_id)
 
 
 def get_layout_service() -> LayoutService:
