@@ -79,17 +79,17 @@ class TestLayoutInheritance(unittest.TestCase):
 
     def test_multi_item_section_complex_fields(self):
         """[POSITIVE] MultiItemSection harus bisa menyimpan field kompleks (Location, Date)."""
-        from core.schemas.layout import SPLEConfig
+        from core.schemas.layout import FieldConfig
 
         section = MultiItemSection(
             title="Agenda Event",
-            location=SPLEConfig.MANDATORY,
-            date=SPLEConfig.OPTIONAL,
-            event_range=SPLEConfig.NONE,
+            location=FieldConfig.MANDATORY,
+            date=FieldConfig.OPTIONAL,
+            event_range=FieldConfig.NONE,
             layout=GridLayout(rowLength=2),
         )
-        self.assertEqual(section.location, SPLEConfig.MANDATORY)
-        self.assertEqual(section.date, SPLEConfig.OPTIONAL)
+        self.assertEqual(section.location, FieldConfig.MANDATORY)
+        self.assertEqual(section.date, FieldConfig.OPTIONAL)
 
     # --- TEST POLYMORPHISM (DISCRIMINATOR) ---
 
