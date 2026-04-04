@@ -2,7 +2,7 @@ import json
 from typing import Optional
 
 from core.database.postgres_connection import PostgresConnection
-from core.schemas.layout import PageCreate, PageResponse
+from core.schemas.layout import MultiItemSection, PageCreate, PageResponse
 
 
 class LayoutRepository:
@@ -191,3 +191,135 @@ class LayoutRepository:
             )
             return len(res) > 0
         return False
+
+    def create_section(
+        self, page_slug: str, section_data: MultiItemSection
+    ) -> MultiItemSection:
+        sec_query = """
+            INSERT INTO sections (page_slug, name, type, sort_order, is_active, metadata)
+            VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;
+        """
+        sec_metadata = section_data.model_dump(
+            exclude={
+                "id",
+                "title",
+                "type",
+                "layout",
+                "sort_order",
+                "is_active",
+                "components",
+            }
+        )
+
+        sec_res = self.connection.execute_query(
+            sec_query,
+            (
+                page_slug,
+                section_data.title,
+                section_data.type,
+                section_data.sort_order,
+                section_data.is_active,
+                json.dumps(sec_metadata),
+            ),
+        )
+        section_id = sec_res[0]["id"]
+
+        layout_query = """
+            INSERT INTO layouts (section_id, type, css_classes, metadata)
+            VALUES (%s, %s, %s, %s) RETURNING id;
+        """
+        layout_metadata = section_data.layout.model_dump(
+            exclude={"type", "css_classes"}
+        )
+        self.connection.execute_query(
+            layout_query,
+            (
+                section_id,
+                section_data.layout.type,
+                section_data.layout.css_classes,
+                json.dumps(layout_metadata),
+            ),
+        )
+
+        for comp in section_data.components:
+            comp_query = """
+                INSERT INTO components (section_id, name, sort_order, css_classes)
+                VALUES (%s, %s, %s, %s) RETURNING id;
+            """
+            self.connection.execute_query(
+                comp_query,
+                (
+                    section_id,
+                    comp.get("name"),
+                    comp.get("sortOrder", 0),
+                    comp.get("cssClasses"),
+                ),
+            )
+
+        created_section = self.get_section(page_slug, str(section_id))
+        if not created_section:
+            raise RuntimeError("Gagal memuat ulang Section yang baru dibuat.")
+        return created_section
+
+    def get_section(
+        self, page_slug: str, section_id: str
+    ) -> Optional[MultiItemSection]:
+        sec_res = self.connection.execute_query(
+            "SELECT * FROM sections WHERE page_slug = %s AND id = %s",
+            (page_slug, section_id),
+        )
+        if not sec_res:
+            return None
+        sec = sec_res[0]
+
+        layout_res = self.connection.execute_query(
+            "SELECT * FROM layouts WHERE section_id = %s", (section_id,)
+        )
+        layout_dict = {}
+        if layout_res:
+            layout_row = layout_res[0]
+            layout_dict = {
+                "id": str(layout_row["id"]),
+                "type": layout_row["type"],
+                "cssClasses": layout_row["css_classes"],
+                **(layout_row.get("metadata") or {}),
+            }
+
+        comp_res = self.connection.execute_query(
+            "SELECT * FROM components WHERE section_id = %s ORDER BY sort_order ASC",
+            (section_id,),
+        )
+        components_data = []
+        for c in comp_res:
+            components_data.append(
+                {
+                    "id": str(c["id"]),
+                    "name": c["name"],
+                    "sortOrder": c["sort_order"],
+                    "cssClasses": c["css_classes"],
+                    "items": [],
+                }
+            )
+
+        sec_payload = {
+            "id": str(sec["id"]),
+            "name": sec["name"],
+            "type": sec.get("type", "MULTI_ITEM"),
+            "sortOrder": sec["sort_order"],
+            "isActive": sec["is_active"],
+            "layout": layout_dict,
+            "components": components_data,
+            **(sec.get("metadata") or {}),
+        }
+
+        try:
+            return MultiItemSection.model_validate(sec_payload)
+        except Exception:
+            return None
+
+    def delete_section(self, page_slug: str, section_id: str) -> bool:
+        res = self.connection.execute_query(
+            "DELETE FROM sections WHERE page_slug = %s AND id = %s RETURNING id",
+            (page_slug, section_id),
+        )
+        return len(res) > 0
