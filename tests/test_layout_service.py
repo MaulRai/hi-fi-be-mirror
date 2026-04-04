@@ -25,29 +25,14 @@ class TestLayoutService(unittest.TestCase):
         page_data = PageCreate(
             slug="home-page",
             title="Home",
-            sections=[
-                ArticleSection(
-                    name="Hero",
-                    sortOrder=1,
-                    body="Hero Section Text",
-                    layout=GridLayout(rowLength=1, cssClasses="bg-blue"),
-                    components=[
-                        {
-                            "name": "Welcome Text",
-                            "sortOrder": 1,
-                            "cssClasses": "text-bold",
-                        }
-                    ],
-                )
-            ],
         )
 
-        # Mocking return value
         expected_response = PageResponse(
-            id="node-123",
+            id="123",
             slug="home-page",
             title="Home",
             sections=[],  # abbreviated for test
+            metadata={},
         )
         self.mock_repo.create_page.return_value = expected_response
 
@@ -80,7 +65,7 @@ class TestLayoutService(unittest.TestCase):
                 type="MULTI_ITEM",
                 picture=FieldConfig.NONE,
                 link=FieldConfig.NONE,
-                layout=GridLayout(rowLength=1, cssClasses=""),
+                layout=GridLayout(rowLength=1),
                 components=[],
                 showMoreUrl=None,
             ),
@@ -89,7 +74,7 @@ class TestLayoutService(unittest.TestCase):
                 sortOrder=2,
                 isActive=False,
                 body="Test inactive",
-                layout=GridLayout(rowLength=2, cssClasses=""),
+                layout=GridLayout(rowLength=2),
                 components=[],
             ),
         ]
@@ -116,36 +101,6 @@ class TestLayoutService(unittest.TestCase):
         # Assert
         self.assertTrue(result)
         self.mock_repo.delete_page.assert_called_once_with(slug)
-
-    def test_css_classes_metadata_storage(self) -> None:
-        """[POSITIVE] Metadata cssClasses tersimpan dan terpanggil dengan benar."""
-        # Verification that it exists is already part of schema,
-        # but service logic must ensure it's not lost.
-        page_response = PageResponse(
-            id="p1",
-            slug="css-test",
-            title="CSS",
-            sections=[],
-            metadata={},
-        )
-        sections = [
-            ArticleSection(
-                name="S1",
-                sortOrder=1,
-                isActive=True,
-                body="Test CSS",
-                layout=GridLayout(rowLength=1, cssClasses="custom-class"),
-                components=[],
-            )
-        ]
-
-        self.mock_repo.get_page_by_slug.return_value = page_response
-        self.mock_repo.list_sections.return_value = sections
-
-        result = self.service.get_layout_page("css-test")
-
-        assert result is not None
-        self.assertEqual(result.sections[0].layout.css_classes, "custom-class")
 
     def test_create_section_success(self) -> None:
         """[POSITIVE] Berhasil memanggil metode repo untuk membuat Section dalam Page."""
@@ -228,7 +183,7 @@ class TestLayoutService(unittest.TestCase):
 
     def test_create_page_search_exception(self) -> None:
         """[EDGE] Tetap menyimpan Page meskipun SearchService (embedding) error."""
-        page_data = PageCreate(slug="p1", title="T1", sections=[])
+        page_data = PageCreate(slug="p1", title="T1")
         self.mock_search._get_embeddings.side_effect = Exception("AI Down")
 
         expected_response = PageResponse(id="1", slug="p1", title="T1", sections=[])
@@ -261,7 +216,7 @@ class TestLayoutService(unittest.TestCase):
             id="1", slug="sync-page", title="Sync Title", sections=[]
         )
 
-        page_data = PageCreate(slug="sync-page", title="Sync Title", sections=[])
+        page_data = PageCreate(slug="sync-page", title="Sync Title")
 
         # Execute
         self.service.create_layout_page(page_data)

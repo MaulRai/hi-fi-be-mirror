@@ -11,7 +11,7 @@ from core.schemas.layout import (
     ListLayout,
     MasonryLayout,
     MultiItemSection,
-    PageCreate,
+    PageResponse,
 )
 
 
@@ -93,11 +93,13 @@ class TestLayoutInheritance(unittest.TestCase):
 
     # --- TEST POLYMORPHISM (DISCRIMINATOR) ---
 
-    def test_page_create_polymorphism(self):
-        """[POSITIVE] PageCreate harus bisa mendeteksi tipe section otomatis dari payload."""
+    def test_page_response_polymorphism(self):
+        """[POSITIVE] PageResponse harus bisa mendeteksi tipe section otomatis dari payload."""
         payload = {
+            "id": "123",
             "slug": "test-page",
             "title": "Halaman Tes",
+            "metadata": {},
             "sections": [
                 {
                     "type": "BANNER",
@@ -119,7 +121,7 @@ class TestLayoutInheritance(unittest.TestCase):
                 },
             ],
         }
-        page = PageCreate(**payload)
+        page = PageResponse(**payload)
         self.assertIsInstance(page.sections[0], BannerSection)
         self.assertIsInstance(page.sections[1], ArticleSection)
         self.assertIsInstance(page.sections[2], MultiItemSection)

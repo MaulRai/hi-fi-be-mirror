@@ -20,7 +20,6 @@ class BaseLayout(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     type: str
-    css_classes: Optional[str] = Field(default=None, alias="cssClasses")
 
 
 class GridLayout(BaseLayout):
@@ -139,11 +138,11 @@ class PageCreate(BaseModel):
     slug: str
     title: str
     metadata: dict = {}
-    sections: List[SectionType]
 
 
 class PageResponse(PageCreate):
     id: Optional[str] = None
+    sections: List[SectionType] = []
 
 
 class ItemBase(BaseModel):

@@ -3,7 +3,6 @@ from unittest.mock import MagicMock, patch
 
 from core.repository.layout_repository import LayoutRepository
 from core.schemas.layout import (
-    ArticleSection,
     GridLayout,
     ItemCreate,
     PageCreate,
@@ -15,28 +14,12 @@ class TestLayoutRepository(unittest.TestCase):
         self.mock_conn = MagicMock()
         self.repo = LayoutRepository(self.mock_conn)
 
-    def test_create_page_and_hierarchy(self) -> None:
-        """[POSITIVE] Repository menyimpan Page, Section, dan Component ke Postgres."""
-        page_data = PageCreate(
-            slug="repo-test",
-            title="Repo Title",
-            sections=[
-                ArticleSection(
-                    name="S1",
-                    sortOrder=1,
-                    body="body content",
-                    layout=GridLayout(rowLength=1, cssClasses="C1"),
-                    components=[{"name": "C1", "sortOrder": 1, "cssClasses": "CC1"}],
-                )
-            ],
-        )
+    def test_create_page(self) -> None:
+        """[POSITIVE] Repository menyimpan Page ke Postgres."""
+        page_data = PageCreate(slug="repo-test", title="Repo Title", metadata={})
 
         self.mock_conn.execute_query.side_effect = [
             [{"slug": "repo-test"}],  # Insert page
-            [],  # Delete sections
-            [{"id": 1}],  # Insert section
-            [{"id": 2}],  # Insert layout
-            [{"id": 3}],  # Insert component
         ]
 
         with patch.object(self.repo, "get_page_by_slug") as mock_get:
@@ -122,7 +105,7 @@ class TestLayoutRepository(unittest.TestCase):
 
     def test_create_page_fails_returning_none(self) -> None:
         """[NEGATIVE] create_page me-raise RuntimeError jika upsert page tidak mengembalikan hasil (gagal baca ulang)."""
-        page_data = PageCreate(slug="repo-test", title="Repo Title", sections=[])
+        page_data = PageCreate(slug="repo-test", title="Repo Title")
 
         self.mock_conn.execute_query.side_effect = [[], []]
         with patch.object(self.repo, "get_page_by_slug") as mock_get:
@@ -138,7 +121,7 @@ class TestLayoutRepository(unittest.TestCase):
 
     def test_create_section(self) -> None:
         """[POSITIVE] Menambah section spesifik ke suatu page."""
-        from core.schemas.layout import FieldConfig, GridLayout, MultiItemSection
+        from core.schemas.layout import FieldConfig, MultiItemSection
 
         sec_data = MultiItemSection(
             name="New Event Section",
@@ -187,7 +170,7 @@ class TestLayoutRepository(unittest.TestCase):
 
     def test_create_section_fails_returning_none(self) -> None:
         """[NEGATIVE] create_section me-raise RuntimeError jika gagal read setelah write."""
-        from core.schemas.layout import FieldConfig, GridLayout, MultiItemSection
+        from core.schemas.layout import FieldConfig, MultiItemSection
 
         sec_data = MultiItemSection(
             name="Ghost Section",

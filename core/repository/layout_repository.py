@@ -121,7 +121,7 @@ class LayoutRepository:
 
         layout_query = """
             INSERT INTO layouts (section_id, type, metadata)
-            VALUES (%s, %s, %s, %s) RETURNING id;
+            VALUES (%s, %s, %s) RETURNING id;
         """
         layout_metadata = section_data.layout.model_dump(exclude={"type"})
         self.connection.execute_query(
