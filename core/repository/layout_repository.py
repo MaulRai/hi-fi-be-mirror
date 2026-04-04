@@ -2,7 +2,13 @@ import json
 from typing import Optional
 
 from core.database.postgres_connection import PostgresConnection
-from core.schemas.layout import MultiItemSection, PageCreate, PageResponse
+from core.schemas.layout import (
+    ItemCreate,
+    ItemResponse,
+    MultiItemSection,
+    PageCreate,
+    PageResponse,
+)
 
 
 class LayoutRepository:
@@ -301,6 +307,22 @@ class LayoutRepository:
                 }
             )
 
+        item_res = self.connection.execute_query(
+            "SELECT * FROM items WHERE section_id = %s ORDER BY sort_order ASC",
+            (section_id,),
+        )
+        items_data = []
+        for item in item_res:
+            items_data.append(
+                {
+                    "id": item["id"],
+                    "name": item["name"],
+                    "sortOrder": item["sort_order"],
+                    "attribute": item.get("attribute") or {},
+                    "sectionId": item["section_id"],
+                }
+            )
+
         sec_payload = {
             "id": str(sec["id"]),
             "name": sec["name"],
@@ -310,6 +332,7 @@ class LayoutRepository:
             "layout": layout_dict,
             "components": components_data,
             **(sec.get("metadata") or {}),
+            "items": items_data,
         }
 
         try:
@@ -321,5 +344,79 @@ class LayoutRepository:
         res = self.connection.execute_query(
             "DELETE FROM sections WHERE page_slug = %s AND id = %s RETURNING id",
             (page_slug, section_id),
+        )
+        return len(res) > 0
+
+    def create_item(self, section_id: str, item_data: ItemCreate) -> ItemResponse:
+        query = """
+            INSERT INTO items (section_id, name, sort_order, attribute)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id;
+        """
+        result = self.connection.execute_query(
+            query,
+            (
+                section_id,
+                item_data.name,
+                item_data.sort_order,
+                json.dumps(item_data.attribute),
+            ),
+        )
+        item_id = result[0]["id"]
+        created_item = self.get_item(section_id=section_id, item_id=str(item_id))
+        if not created_item:
+            raise RuntimeError("Gagal memuat ulang Item yang baru dibuat.")
+        return created_item
+
+    def get_item(self, section_id: str, item_id: str) -> Optional[ItemResponse]:
+        res = self.connection.execute_query(
+            "SELECT * FROM items WHERE id = %s AND section_id = %s",
+            (item_id, section_id),
+        )
+        if not res:
+            return None
+
+        item = res[0]
+        return ItemResponse.model_validate(
+            {
+                "id": item["id"],
+                "name": item["name"],
+                "sortOrder": item["sort_order"],
+                "attribute": item.get("attribute") or {},
+                "sectionId": item["section_id"],
+            }
+        )
+
+    def list_items(self, section_id: str) -> list[ItemResponse]:
+        res = self.connection.execute_query(
+            "SELECT * FROM items WHERE section_id = %s ORDER BY sort_order ASC",
+            (section_id,),
+        )
+        items: list[ItemResponse] = []
+        for item in res:
+            items.append(
+                ItemResponse.model_validate(
+                    {
+                        "id": item["id"],
+                        "name": item["name"],
+                        "sortOrder": item["sort_order"],
+                        "attribute": item.get("attribute") or {},
+                        "sectionId": item["section_id"],
+                    }
+                )
+            )
+        return items
+
+    def delete_item(self, section_id: str, item_id: str) -> bool:
+        res = self.connection.execute_query(
+            "DELETE FROM items WHERE id = %s AND section_id = %s RETURNING id",
+            (item_id, section_id),
+        )
+        return len(res) > 0
+
+    def check_item_sort_order_exists(self, section_id: str, sort_order: int) -> bool:
+        res = self.connection.execute_query(
+            "SELECT id FROM items WHERE section_id = %s AND sort_order = %s LIMIT 1",
+            (section_id, sort_order),
         )
         return len(res) > 0

@@ -5,8 +5,7 @@ from typing import Annotated, Any, List, Literal, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field
 
 
-# --- Enums for SPLE Configurations ---
-class SPLEConfig(str, Enum):
+class FieldConfig(str, Enum):
     MANDATORY = "MANDATORY"
     OPTIONAL = "OPTIONAL"
     NONE = "NONE"
@@ -86,22 +85,21 @@ class SectionBase(BaseModel):
 
 class MultiItemSection(SectionBase):
     type: Literal["MULTI_ITEM"] = "MULTI_ITEM"
-    # SPLE Config Items
-    picture: SPLEConfig = SPLEConfig.NONE
-    link: SPLEConfig = SPLEConfig.NONE
-    category: SPLEConfig = SPLEConfig.NONE
-    desc: SPLEConfig = SPLEConfig.NONE
-    date: SPLEConfig = SPLEConfig.NONE
-    event_range: SPLEConfig = Field(default=SPLEConfig.NONE, alias="eventRange")
-    location: SPLEConfig = SPLEConfig.NONE
-    subtitle: SPLEConfig = SPLEConfig.NONE
-    action_button_prim: SPLEConfig = Field(
-        default=SPLEConfig.NONE, alias="actionButtonPrim"
+    picture: FieldConfig = FieldConfig.NONE
+    link: FieldConfig = FieldConfig.NONE
+    category: FieldConfig = FieldConfig.NONE
+    desc: FieldConfig = FieldConfig.NONE
+    date: FieldConfig = FieldConfig.NONE
+    event_range: FieldConfig = Field(default=FieldConfig.NONE, alias="eventRange")
+    location: FieldConfig = FieldConfig.NONE
+    subtitle: FieldConfig = FieldConfig.NONE
+    action_button_prim: FieldConfig = Field(
+        default=FieldConfig.NONE, alias="actionButtonPrim"
     )
-    action_button_scd: SPLEConfig = Field(
-        default=SPLEConfig.NONE, alias="actionButtonScd"
+    action_button_scd: FieldConfig = Field(
+        default=FieldConfig.NONE, alias="actionButtonScd"
     )
-    list_items: SPLEConfig = Field(default=SPLEConfig.NONE, alias="listItems")
+    list_items: FieldConfig = Field(default=FieldConfig.NONE, alias="listItems")
 
     # Dynamic items/nodes
     items: List[Any] = []
@@ -148,6 +146,23 @@ class PageResponse(PageCreate):
     id: Optional[str] = None
 
 
+class ItemBase(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str = Field(..., min_length=1)
+    sort_order: int = Field(default=0, alias="sortOrder")
+    attribute: dict[str, Any] = Field(default_factory=dict)
+    section_id: int = Field(..., alias="sectionId")
+
+
+class ItemCreate(ItemBase):
+    pass
+
+
+class ItemResponse(ItemBase):
+    id: int
+
+
 # Backward Compatibility Aliases
 SectionCreate = SectionType
 SectionResponse = SectionType
@@ -155,3 +170,5 @@ LayoutCreate = LayoutType
 LayoutResponse = LayoutType
 ComponentCreate = dict
 ComponentResponse = dict
+ItemCreateSchema = ItemCreate
+ItemResponseSchema = ItemResponse
