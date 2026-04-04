@@ -5,6 +5,8 @@ from core.repository.layout_repository import LayoutRepository
 from core.schemas.layout import (
     ArticleSection,
     GridLayout,
+    ItemCreate,
+    ItemResponse,
     PageCreate,
     PageResponse,
 )
@@ -155,14 +157,14 @@ class TestLayoutService(unittest.TestCase):
 
     def test_create_section_success(self) -> None:
         """[POSITIVE] Berhasil memanggil metode repo untuk membuat Section dalam Page."""
-        from core.schemas.layout import GridLayout, MultiItemSection, SPLEConfig
+        from core.schemas.layout import GridLayout, MultiItemSection, FieldConfig
 
         sec_data = MultiItemSection(
             name="Upcoming Event",
             type="MULTI_ITEM",
             layout=GridLayout(rowLength=3),
-            picture=SPLEConfig.OPTIONAL,
-            link=SPLEConfig.MANDATORY,
+            picture=FieldConfig.OPTIONAL,
+            link=FieldConfig.MANDATORY,
             showMoreUrl=None,
         )
 
@@ -199,7 +201,7 @@ class TestLayoutService(unittest.TestCase):
         self.mock_repo.create_section.assert_not_called()
 
     def test_get_section(self) -> None:
-        """[POSITIVE] Mengambil detail SPLE MultiItemSection."""
+        """[POSITIVE] Mengambil detail MultiItemSection."""
         from core.schemas.layout import GridLayout, MultiItemSection
 
         sec_data = MultiItemSection(
@@ -302,4 +304,154 @@ class TestLayoutService(unittest.TestCase):
         # Ini akan FAILED (RED) karena logic pemanggilannya belum ada
         self.mock_search.sync_layout_page.assert_called_once_with(
             slug="sync-page", title="Sync Title"
+        )
+
+    def test_create_item_section_not_found(self) -> None:
+        """[NEGATIVE] create_item me-raise ValueError jika section tidak ditemukan."""
+        self.mock_repo.get_section.return_value = None
+        payload = ItemCreate(
+            name="Item 1",
+            sortOrder=1,
+            attribute={"k": "v"},
+            sectionId=99,
+        )
+
+        with self.assertRaises(ValueError):
+            self.service.create_item("page-1", "99", payload)
+
+        self.mock_repo.create_item.assert_not_called()
+
+    def test_create_item_section_id_mismatch(self) -> None:
+        """[NEGATIVE] create_item me-raise ValueError jika sectionId payload tidak match path."""
+        self.mock_repo.get_section.return_value = MagicMock()
+        payload = ItemCreate(
+            name="Item 1",
+            sortOrder=1,
+            attribute={"k": "v"},
+            sectionId=12,
+        )
+
+        with self.assertRaises(ValueError):
+            self.service.create_item("page-1", "99", payload)
+
+        self.mock_repo.check_item_sort_order_exists.assert_not_called()
+        self.mock_repo.create_item.assert_not_called()
+
+    def test_create_item_duplicate_sort_order(self) -> None:
+        """[NEGATIVE] create_item menolak sortOrder duplikat pada section yang sama."""
+        self.mock_repo.get_section.return_value = MagicMock()
+        self.mock_repo.check_item_sort_order_exists.return_value = True
+        payload = ItemCreate(
+            name="Item Duplicate",
+            sortOrder=2,
+            attribute={},
+            sectionId=99,
+        )
+
+        with self.assertRaises(ValueError):
+            self.service.create_item("page-1", "99", payload)
+
+        self.mock_repo.create_item.assert_not_called()
+
+    def test_create_item_success(self) -> None:
+        """[POSITIVE] create_item memanggil repo create_item jika validasi lolos."""
+        self.mock_repo.get_section.return_value = MagicMock()
+        self.mock_repo.check_item_sort_order_exists.return_value = False
+        expected = ItemResponse(
+            id=1,
+            name="Item Ok",
+            sortOrder=3,
+            attribute={"x": 1},
+            sectionId=99,
+        )
+        self.mock_repo.create_item.return_value = expected
+        payload = ItemCreate(
+            name="Item Ok",
+            sortOrder=3,
+            attribute={"x": 1},
+            sectionId=99,
+        )
+
+        result = self.service.create_item("page-1", "99", payload)
+
+        self.assertEqual(result.id, 1)
+        self.mock_repo.create_item.assert_called_once_with(
+            section_id="99", item_data=payload
+        )
+
+    def test_get_item_section_not_found(self) -> None:
+        """[NEGATIVE] get_item mengembalikan None jika section parent tidak ada."""
+        self.mock_repo.get_section.return_value = None
+
+        result = self.service.get_item("page-1", "99", "1")
+
+        self.assertIsNone(result)
+        self.mock_repo.get_item.assert_not_called()
+
+    def test_get_item_success(self) -> None:
+        """[POSITIVE] get_item meneruskan ke repository saat section ada."""
+        self.mock_repo.get_section.return_value = MagicMock()
+        expected = ItemResponse(
+            id=2,
+            name="Item 2",
+            sortOrder=4,
+            attribute={},
+            sectionId=99,
+        )
+        self.mock_repo.get_item.return_value = expected
+
+        result = self.service.get_item("page-1", "99", "2")
+
+        self.assertIsNotNone(result)
+        assert result is not None
+        self.assertEqual(result.name, "Item 2")
+        self.mock_repo.get_item.assert_called_once_with(section_id="99", item_id="2")
+
+    def test_list_items_section_not_found(self) -> None:
+        """[NEGATIVE] list_items me-raise ValueError jika section tidak ditemukan."""
+        self.mock_repo.get_section.return_value = None
+
+        with self.assertRaises(ValueError):
+            self.service.list_items("page-1", "99")
+
+        self.mock_repo.list_items.assert_not_called()
+
+    def test_list_items_success(self) -> None:
+        """[POSITIVE] list_items mengembalikan data dari repository saat section ada."""
+        self.mock_repo.get_section.return_value = MagicMock()
+        self.mock_repo.list_items.return_value = [
+            ItemResponse(
+                id=1,
+                name="Item 1",
+                sortOrder=1,
+                attribute={"badge": "new"},
+                sectionId=99,
+            )
+        ]
+
+        result = self.service.list_items("page-1", "99")
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].name, "Item 1")
+        self.mock_repo.list_items.assert_called_once_with(section_id="99")
+
+    def test_delete_item_section_not_found(self) -> None:
+        """[NEGATIVE] delete_item me-raise ValueError jika section tidak ditemukan."""
+        self.mock_repo.get_section.return_value = None
+
+        with self.assertRaises(ValueError):
+            self.service.delete_item("page-1", "99", "1")
+
+        self.mock_repo.delete_item.assert_not_called()
+
+    def test_delete_item_success(self) -> None:
+        """[POSITIVE] delete_item meneruskan penghapusan item ke repository."""
+        self.mock_repo.get_section.return_value = MagicMock()
+        self.mock_repo.delete_item.return_value = True
+
+        result = self.service.delete_item("page-1", "99", "10")
+
+        self.assertTrue(result)
+        self.mock_repo.delete_item.assert_called_once_with(
+            section_id="99", item_id="10"
         )
