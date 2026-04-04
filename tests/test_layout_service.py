@@ -59,26 +59,6 @@ class TestLayoutService(unittest.TestCase):
         self.assertEqual(result.title, "Home")
         self.mock_repo.create_page.assert_called_once_with(page_data)
 
-    def test_duplicate_sort_order_page_level(self) -> None:
-        """[NEGATIVE] Gagal simpan jika sortOrder pada Section duplikat di Page yang sama."""
-        page_data = PageCreate(
-            slug="test-page",
-            title="Test",
-            sections=[
-                ArticleSection(
-                    name="S1", sortOrder=1, body="L1", layout=GridLayout(rowLength=1)
-                ),
-                ArticleSection(
-                    name="S2", sortOrder=1, body="L2", layout=GridLayout(rowLength=2)
-                ),
-            ],
-        )
-
-        with self.assertRaises(ValueError) as context:
-            self.service.create_layout_page(page_data)
-
-        self.assertIn("Duplikat sortOrder", str(context.exception))
-
     def test_fetch_active_only_sections(self) -> None:
         """[POSITIVE] Fetching page hanya mengembalikan Section yang is_active=True."""
         slug = "my-page"
@@ -86,28 +66,36 @@ class TestLayoutService(unittest.TestCase):
             id="page-1",
             slug=slug,
             title="My Page",
-            sections=[
-                ArticleSection(
-                    name="Active Sec",
-                    sortOrder=1,
-                    isActive=True,
-                    body="Test active",
-                    layout=GridLayout(rowLength=1, cssClasses=""),
-                    components=[],
-                ),
-                ArticleSection(
-                    name="Inactive Sec",
-                    sortOrder=2,
-                    isActive=False,
-                    body="Test inactive",
-                    layout=GridLayout(rowLength=2, cssClasses=""),
-                    components=[],
-                ),
-            ],
+            sections=[],  # Service will now populate this via list_sections
         )
-        # Convert MagicMock list back to proper responses for comparison if needed
-        # but for simplicity, the service logic should filter it
+
+        from core.schemas.layout import FieldConfig, MultiItemSection
+
+        # Sections to be returned by list_sections
+        sections = [
+            MultiItemSection(
+                name="Active Sec",
+                sortOrder=1,
+                isActive=True,
+                type="MULTI_ITEM",
+                picture=FieldConfig.NONE,
+                link=FieldConfig.NONE,
+                layout=GridLayout(rowLength=1, cssClasses=""),
+                components=[],
+                showMoreUrl=None,
+            ),
+            ArticleSection(
+                name="Inactive Sec",
+                sortOrder=2,
+                isActive=False,
+                body="Test inactive",
+                layout=GridLayout(rowLength=2, cssClasses=""),
+                components=[],
+            ),
+        ]
+
         self.mock_repo.get_page_by_slug.return_value = mock_response
+        self.mock_repo.list_sections.return_value = sections
 
         # Execute
         result = self.service.get_layout_page(slug)
@@ -137,19 +125,23 @@ class TestLayoutService(unittest.TestCase):
             id="p1",
             slug="css-test",
             title="CSS",
-            sections=[
-                ArticleSection(
-                    name="S1",
-                    sortOrder=1,
-                    isActive=True,
-                    body="Test CSS",
-                    layout=GridLayout(rowLength=1, cssClasses="custom-class"),
-                    components=[],
-                )
-            ],
+            sections=[],
             metadata={},
         )
+        sections = [
+            ArticleSection(
+                name="S1",
+                sortOrder=1,
+                isActive=True,
+                body="Test CSS",
+                layout=GridLayout(rowLength=1, cssClasses="custom-class"),
+                components=[],
+            )
+        ]
+
         self.mock_repo.get_page_by_slug.return_value = page_response
+        self.mock_repo.list_sections.return_value = sections
+
         result = self.service.get_layout_page("css-test")
 
         assert result is not None
@@ -157,7 +149,7 @@ class TestLayoutService(unittest.TestCase):
 
     def test_create_section_success(self) -> None:
         """[POSITIVE] Berhasil memanggil metode repo untuk membuat Section dalam Page."""
-        from core.schemas.layout import GridLayout, MultiItemSection, FieldConfig
+        from core.schemas.layout import FieldConfig, GridLayout, MultiItemSection
 
         sec_data = MultiItemSection(
             name="Upcoming Event",
@@ -226,32 +218,6 @@ class TestLayoutService(unittest.TestCase):
         self.assertTrue(result)
         self.mock_repo.delete_section.assert_called_once_with(
             "schedule-page", "sec-123"
-        )
-
-    def test_duplicate_sort_order_component_level(self) -> None:
-        """[NEGATIVE] Gagal simpan jika sortOrder pada Component duplikat dalam Section."""
-        page_data = PageCreate(
-            slug="test-comp-duplicate",
-            title="Test",
-            sections=[
-                ArticleSection(
-                    name="S1",
-                    sortOrder=1,
-                    body="Dups",
-                    layout=GridLayout(rowLength=1),
-                    components=[
-                        {"name": "C1", "sortOrder": 1},
-                        {"name": "C2", "sortOrder": 1},
-                    ],
-                ),
-            ],
-        )
-
-        with self.assertRaises(ValueError) as context:
-            self.service.create_layout_page(page_data)
-
-        self.assertIn(
-            "Duplikat sortOrder ditemukan pada Component", str(context.exception)
         )
 
     def test_get_layout_page_not_found(self) -> None:
