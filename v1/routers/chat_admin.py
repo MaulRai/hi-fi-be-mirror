@@ -52,7 +52,8 @@ def update_quick_prompts(
     service: Annotated[QuickPromptService, Depends(get_quick_prompt_service)],
 ) -> QuickPromptResponse:
     """Update 3 pertanyaan cepat awal."""
-    pass
+    updated = service.update_prompts(payload.prompts)
+    return QuickPromptResponse(prompts=updated)
 
 
 @router.post("/toggle")

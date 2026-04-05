@@ -9,7 +9,7 @@ from core.services.chat_service import ChatService
 from core.services.quick_prompt_service import QuickPromptService
 from v1.routers.chat_admin import _log_service, get_toggle_service
 
-router = APIRouter(prefix="/api/v1/chat", tags=["Chatbot"])
+router = APIRouter(prefix="/chat", tags=["Chatbot"])
 
 _chat_service: ChatService | None = None
 _quick_prompt_service: QuickPromptService | None = None
@@ -37,7 +37,7 @@ def get_quick_prompts(
     service: Annotated[QuickPromptService, Depends(get_quick_prompt_service)],
 ) -> QuickPromptResponse:
     """Ambil 3 pertanyaan cepat awal."""
-    pass
+    return QuickPromptResponse(prompts=service.get_prompts())
 
 
 @router.post("")
