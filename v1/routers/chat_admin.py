@@ -25,7 +25,7 @@ router = APIRouter(
 # Global instances (Singletons)
 _toggle_service: ChatbotToggleService | None = None
 _quick_prompt_service: QuickPromptService | None = None
-_log_service = ChatbotLogService()
+_log_service: ChatbotLogService | None = None
 
 
 def get_quick_prompt_service() -> QuickPromptService:
@@ -43,6 +43,9 @@ def get_toggle_service() -> ChatbotToggleService:
 
 
 def get_log_service() -> ChatbotLogService:
+    global _log_service
+    if _log_service is None:
+        _log_service = ChatbotLogService(get_pg_connection())
     return _log_service
 
 

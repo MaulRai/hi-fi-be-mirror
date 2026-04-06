@@ -1,11 +1,11 @@
-import io
 import json
-import pytest
-from datetime import datetime, timezone, timedelta
-from unittest.mock import MagicMock, patch
+from datetime import datetime, timezone
+from unittest.mock import MagicMock
 
-from core.services.chatbot_log_service import ChatbotLogService
+import pytest
+
 from core.database.postgres_connection import PostgresConnection
+from core.services.chatbot_log_service import ChatbotLogService
 
 
 @pytest.fixture
@@ -29,9 +29,9 @@ class TestChatbotLogServiceRecord:
             response_time_ms=120.0,
         )
         mock_db.execute_query.assert_called_once()
-        args, kwargs = mock_db.execute_query.call_args
+        args, _ = mock_db.execute_query.call_args
         query, params = args[0], args[1]
-        
+
         assert "INSERT INTO chatbot_logs" in query
         assert "sess-001" in params
         assert "Apa itu Fasilkom?" in params
@@ -60,7 +60,7 @@ class TestChatbotLogServiceRecord:
             response_time_ms=10.0,
         )
         # Verify execute_query is called using parameterized tuples
-        args, kwargs = mock_db.execute_query.call_args
+        args, _ = mock_db.execute_query.call_args
         query = args[0]
         params = args[1]
         assert "%s" in query
@@ -82,35 +82,35 @@ class TestChatbotLogServiceGetLogs:
                     "status": "success",
                     "response_time_ms": 10.0,
                 }
-            ]  # Second call gets rows
+            ],  # Second call gets rows
         ]
-        
+
         result = service.get_logs(page=2, limit=10)
-        
+
         # Verify total and pagination metrics
         assert result.total == 100
         assert result.page == 2
         assert result.limit == 10
         assert len(result.logs) == 1
-        
+
         # Verify 2 queries were executed
         assert mock_db.execute_query.call_count == 2
-        
+
         # Verify LIMIT and OFFSET usage
         offset_call_args = mock_db.execute_query.call_args_list[1][0]
         select_query = offset_call_args[0]
         params = offset_call_args[1]
-        
-        assert "LIMIT %s OFFSET %s" in select_query.upper() or "LIMIT" in select_query.upper()
+
+        assert (
+            "LIMIT %s OFFSET %s" in select_query.upper()
+            or "LIMIT" in select_query.upper()
+        )
         # Offset for page 2 limit 10 is 10
         assert 10 in params
 
     def test_get_logs_empty_database(self, service, mock_db):
-        mock_db.execute_query.side_effect = [
-            [{"count": 0}],
-            []
-        ]
-        
+        mock_db.execute_query.side_effect = [[{"count": 0}], []]
+
         result = service.get_logs(page=1, limit=10)
         assert result.total == 0
         assert len(result.logs) == 0
@@ -120,9 +120,9 @@ class TestChatbotLogServiceExport:
     def test_export_csv_valid_range(self, service, mock_db):
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         end = datetime(2026, 12, 31, tzinfo=timezone.utc)
-        
+
         mock_db.execute_query.return_value = [
-             {
+            {
                 "id": 1,
                 "timestamp": datetime(2026, 6, 1, tzinfo=timezone.utc),
                 "session_id": "s1",
@@ -132,7 +132,7 @@ class TestChatbotLogServiceExport:
                 "response_time_ms": 1.0,
             }
         ]
-        
+
         result = service.export(start_date=start, end_date=end, fmt="csv")
         assert result.total_records == 1
         assert "csv" in result.filename
@@ -142,9 +142,9 @@ class TestChatbotLogServiceExport:
     def test_export_json_valid_range(self, service, mock_db):
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         end = datetime(2026, 12, 31, tzinfo=timezone.utc)
-        
+
         mock_db.execute_query.return_value = [
-             {
+            {
                 "id": 1,
                 "timestamp": datetime(2026, 6, 1, tzinfo=timezone.utc),
                 "session_id": "s1",
@@ -154,7 +154,7 @@ class TestChatbotLogServiceExport:
                 "response_time_ms": 1.0,
             }
         ]
-        
+
         result = service.export(start_date=start, end_date=end, fmt="json")
         parsed = json.loads(result.content)
         assert len(parsed) == 1

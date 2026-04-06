@@ -88,6 +88,15 @@ class PostgresConnection:
             text TEXT NOT NULL,
             position INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS chatbot_logs (
+            id SERIAL PRIMARY KEY,
+            timestamp TIMESTAMP WITH TIME ZONE NOT NULL,
+            session_id VARCHAR(255) NOT NULL,
+            client_ip VARCHAR(255) NOT NULL,
+            query TEXT NOT NULL,
+            status VARCHAR(50) NOT NULL,
+            response_time_ms FLOAT NOT NULL
+        );
         """
         self.execute_query(tables_query)
 
