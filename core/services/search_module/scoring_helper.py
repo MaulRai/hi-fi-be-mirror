@@ -1,25 +1,10 @@
-import re
 from collections.abc import Callable
 
 from core.schemas.search import RelatedPage
+from core.services.search_module.numeric_helper import SearchNumericHelper
 
 
 class SearchScoringHelper:
-    @staticmethod
-    def _extract_numeric_tokens(text_norm: str) -> set[str]:
-        return set(re.findall(r"\b\d+\b", text_norm))
-
-    @classmethod
-    def _extract_numeric_phrases(
-        cls, text_norm: str, numeric_context_terms: set[str]
-    ) -> set[str]:
-        patterns = [rf"\b{term}\s+(\d+)\b" for term in numeric_context_terms]
-        phrases: set[str] = set()
-        for pattern in patterns:
-            for match in re.finditer(pattern, text_norm):
-                phrases.add(match.group(0))
-        return phrases
-
     @staticmethod
     def score_numeric_relevance(
         *,
@@ -33,7 +18,7 @@ class SearchScoringHelper:
             " ".join([page.title, page.snippet, " ".join(page.labels)])
         )
 
-        page_numbers = SearchScoringHelper._extract_numeric_tokens(page_text)
+        page_numbers = SearchNumericHelper.extract_numeric_tokens(page_text)
         number_overlap = query_numbers.intersection(page_numbers)
 
         numeric_score = 0.0
@@ -72,11 +57,11 @@ class SearchScoringHelper:
         numeric_context_terms: set[str],
     ) -> list[RelatedPage]:
         query_norm = normalize_text(query)
-        query_numbers = cls._extract_numeric_tokens(query_norm)
+        query_numbers = SearchNumericHelper.extract_numeric_tokens(query_norm)
         if not query_numbers:
             return pages
 
-        query_numeric_phrases = cls._extract_numeric_phrases(
+        query_numeric_phrases = SearchNumericHelper.extract_numeric_phrases(
             query_norm, numeric_context_terms
         )
         rescored: list[tuple[float, float, float, int, RelatedPage]] = []

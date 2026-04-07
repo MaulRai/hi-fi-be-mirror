@@ -1,4 +1,3 @@
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -6,6 +5,7 @@ from urllib.parse import urlparse
 from core.schemas.search import RelatedPage
 from core.services.neo4j_service import RetrievedNode
 from core.services.search_module.normalize_helper import SearchNormalizeHelper
+from core.services.search_module.numeric_helper import SearchNumericHelper
 
 
 @dataclass(frozen=True)
@@ -20,21 +20,6 @@ class SearchFilters:
 
 class SearchFilterHelper:
     @staticmethod
-    def _extract_numeric_tokens(text_norm: str) -> set[str]:
-        return set(re.findall(r"\b\d+\b", text_norm))
-
-    @classmethod
-    def _extract_numeric_phrases(
-        cls, text_norm: str, numeric_context_terms: set[str]
-    ) -> set[str]:
-        patterns = [rf"\b{term}\s+(\d+)\b" for term in numeric_context_terms]
-        phrases: set[str] = set()
-        for pattern in patterns:
-            for match in re.finditer(pattern, text_norm):
-                phrases.add(match.group(0))
-        return phrases
-
-    @staticmethod
     def is_numeric_candidate_compatible(
         *,
         text_norm: str,
@@ -45,7 +30,7 @@ class SearchFilterHelper:
         if not query_numbers:
             return True
 
-        candidate_numbers = SearchFilterHelper._extract_numeric_tokens(text_norm)
+        candidate_numbers = SearchNumericHelper.extract_numeric_tokens(text_norm)
         has_context_term = any(
             term in text_norm.split() for term in numeric_context_terms
         )
@@ -72,11 +57,11 @@ class SearchFilterHelper:
         numeric_context_terms: set[str],
     ) -> list[RetrievedNode]:
         query_norm = normalize_text(query)
-        query_numbers = cls._extract_numeric_tokens(query_norm)
+        query_numbers = SearchNumericHelper.extract_numeric_tokens(query_norm)
         if not query_numbers:
             return candidates
 
-        query_numeric_phrases = cls._extract_numeric_phrases(
+        query_numeric_phrases = SearchNumericHelper.extract_numeric_phrases(
             query_norm, numeric_context_terms
         )
         filtered: list[RetrievedNode] = []

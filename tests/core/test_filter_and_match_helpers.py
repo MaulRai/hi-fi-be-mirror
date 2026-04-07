@@ -2,6 +2,7 @@ from core.services.neo4j_service import RetrievedNode
 from core.services.search_module.filter_helper import SearchFilterHelper
 from core.services.search_module.match_helper import SearchMatchHelper
 from core.services.search_module.normalize_helper import SearchNormalizeHelper
+from core.services.search_module.numeric_helper import SearchNumericHelper
 
 
 class StubGetHelper:
@@ -22,10 +23,10 @@ class StubAppendHelper:
 def test_extract_numeric_phrases_and_tokens():
     text = "mata kuliah semester 2 sistem informasi"
     norm = SearchNormalizeHelper.normalize_text(text)
-    phrases = SearchFilterHelper._extract_numeric_phrases(norm, {"semester", "smt"})
+    phrases = SearchNumericHelper.extract_numeric_phrases(norm, {"semester", "smt"})
     assert "semester 2" in phrases
 
-    tokens = SearchFilterHelper._extract_numeric_tokens(norm)
+    tokens = SearchNumericHelper.extract_numeric_tokens(norm)
     assert "2" in tokens
 
 
