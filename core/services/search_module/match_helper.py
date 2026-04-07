@@ -150,7 +150,7 @@ class SearchMatchHelper:
                         tautan=url,
                         score=1.0,
                         labels=["ReservedIntent"],
-                        snippet=f"Intent match: {key}",
+                        snippet=f"Halaman resmi untuk informasi mengenai {key.title()}.",
                         matched_by="reserved",
                     )
                 )
