@@ -3,7 +3,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from core.middleware.admin_auth import verify_admin
-from core.schemas.layout import MultiItemSection, PageCreate, PageResponse
+from core.schemas.layout import (
+    ItemCreate,
+    ItemResponse,
+    MultiItemSection,
+    PageCreate,
+    PageResponse,
+)
 from core.services.layout_service import LayoutService, get_layout_service
 
 router = APIRouter(prefix="/v1/layout", tags=["Universal Layout Management"])
@@ -62,7 +68,7 @@ def create_page_section(
     payload: MultiItemSection,
     service: Annotated[LayoutService, Depends(get_layout_service)],
 ) -> MultiItemSection:
-    """Menambahkan MultiItemSection baru beserta konfigurasi SPLE ke sebuah Page."""
+    """Menambahkan MultiItemSection baru beserta konfigurasi field ke sebuah Page."""
     try:
         return service.create_section(page_slug=slug, section_data=payload)
     except ValueError as e:
@@ -78,7 +84,7 @@ def get_page_section(
     section_id: str,
     service: Annotated[LayoutService, Depends(get_layout_service)],
 ) -> MultiItemSection:
-    """Mendapatkan detail Section beserta konfigurasi SPLE nya."""
+    """Mendapatkan detail Section beserta konfigurasi field nya."""
     section = service.get_section(page_slug=slug, section_id=section_id)
     if not section:
         raise HTTPException(
@@ -106,3 +112,87 @@ def delete_page_section(
             detail="Gagal menghapus section atau section tidak ditemukan.",
         )
     return {"message": "Section berhasil dihapus"}
+
+
+@router.post(
+    "/page/{slug}/section/{section_id}/item", dependencies=[Depends(verify_admin)]
+)
+def create_section_item(
+    slug: str,
+    section_id: str,
+    payload: ItemCreate,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> ItemResponse:
+    """Menambahkan Item baru ke sebuah Section."""
+    try:
+        return service.create_item(
+            page_slug=slug, section_id=section_id, item_data=payload
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        ) from e
+
+
+@router.get("/page/{slug}/section/{section_id}/item")
+def list_section_items(
+    slug: str,
+    section_id: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> list[ItemResponse]:
+    """Mendapatkan daftar Item pada sebuah Section."""
+    try:
+        return service.list_items(page_slug=slug, section_id=section_id)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+
+
+@router.get("/page/{slug}/section/{section_id}/item/{item_id}")
+def get_section_item(
+    slug: str,
+    section_id: str,
+    item_id: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> ItemResponse:
+    """Mendapatkan detail Item pada sebuah Section."""
+    item = service.get_item(page_slug=slug, section_id=section_id, item_id=item_id)
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Item tidak ditemukan.",
+        )
+    return item
+
+
+@router.delete(
+    "/page/{slug}/section/{section_id}/item/{item_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+def delete_section_item(
+    slug: str,
+    section_id: str,
+    item_id: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+):
+    """Menghapus Item spesifik dari sebuah Section."""
+    try:
+        success = service.delete_item(
+            page_slug=slug, section_id=section_id, item_id=item_id
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Gagal menghapus item atau item tidak ditemukan.",
+        )
+    return {"message": "Item berhasil dihapus"}
