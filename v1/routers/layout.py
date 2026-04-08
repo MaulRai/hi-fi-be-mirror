@@ -45,6 +45,14 @@ def get_layout_page(
     return page
 
 
+@router.get("/page")
+def list_layout_pages(
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> list[PageResponse]:
+    """List all pages (slug, title, metadata)."""
+    return service.list_pages()
+
+
 @router.delete(
     "/page/{slug}", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin)]
 )

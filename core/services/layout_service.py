@@ -63,6 +63,10 @@ class LayoutService:
         """Deletes a page using repository."""
         return self.repository.delete_page(slug)
 
+    def list_pages(self) -> list[PageResponse]:
+        """Returns list of all pages."""
+        return self.repository.list_pages()
+
     def create_section(
         self, page_slug: str, section_data: "MultiItemSection"
     ) -> "MultiItemSection":

@@ -256,3 +256,24 @@ class LayoutRepository:
             (section_id, sort_order),
         )
         return len(res) > 0
+
+    def list_pages(self) -> list[PageResponse]:
+        """Return all pages (slug, title, metadata)."""
+        res = self.connection.execute_query(
+            "SELECT slug, title, metadata FROM pages ORDER BY slug ASC",
+            (),
+        )
+        pages: list[PageResponse] = []
+        for p in res:
+            pages.append(
+                PageResponse.model_validate(
+                    {
+                        "id": p["slug"],
+                        "slug": p["slug"],
+                        "title": p["title"],
+                        "metadata": p.get("metadata") or {},
+                        "sections": [],
+                    }
+                )
+            )
+        return pages
