@@ -7,7 +7,7 @@ from core.schemas.chat import ChatRequest, ChatResponse
 from core.schemas.quick_prompt import QuickPromptResponse
 from core.services.chat_service import ChatService
 from core.services.quick_prompt_service import QuickPromptService
-from v1.routers.chat_admin import _log_service, get_toggle_service
+from v1.routers.chat_admin import get_log_service, get_toggle_service
 
 router = APIRouter(prefix="/chat", tags=["Chatbot"])
 
@@ -27,7 +27,7 @@ def get_chat_service() -> ChatService:
     if _chat_service is None:
         _chat_service = ChatService(
             toggle_service=get_toggle_service(),
-            log_service=_log_service,
+            log_service=get_log_service(),
         )
     return _chat_service
 
