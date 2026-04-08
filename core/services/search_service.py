@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Literal, cast
@@ -22,6 +23,7 @@ from core.services.search_module import (
     SearchGetHelper,
     SearchMatchHelper,
     SearchNormalizeHelper,
+    SearchScoringHelper,
 )
 
 logger = logging.getLogger(__name__)
@@ -31,6 +33,7 @@ MatchedByValue = Literal["vector", "keyword", "hybrid", "reserved", "keyword+vec
 
 class SearchService:
     _JENJANG_ORDER = ["sarjana", "magister", "doktor"]
+    _NUMERIC_CONTEXT_TERMS = {"semester", "term", "smt"}
 
     def __init__(self) -> None:
         self._embedding_model_name = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
@@ -278,6 +281,69 @@ class SearchService:
     @staticmethod
     def _normalize_snippet(text: str, max_len: int = 240) -> str:
         return SearchNormalizeHelper.normalize_snippet(text, max_len=max_len)
+
+    @staticmethod
+    def _extract_numeric_tokens(text_norm: str) -> set[str]:
+        return set(re.findall(r"\b\d+\b", text_norm))
+
+    @classmethod
+    def _extract_numeric_phrases(cls, text_norm: str) -> set[str]:
+        patterns = [rf"\b{term}\s+(\d+)\b" for term in cls._NUMERIC_CONTEXT_TERMS]
+        phrases: set[str] = set()
+        for pattern in patterns:
+            for match in re.finditer(pattern, text_norm):
+                phrases.add(match.group(0))
+        return phrases
+
+    def _is_numeric_candidate_compatible(
+        self,
+        *,
+        text_norm: str,
+        query_numbers: set[str],
+        query_numeric_phrases: set[str],
+    ) -> bool:
+        return SearchFilterHelper.is_numeric_candidate_compatible(
+            text_norm=text_norm,
+            query_numbers=query_numbers,
+            query_numeric_phrases=query_numeric_phrases,
+            numeric_context_terms=self._NUMERIC_CONTEXT_TERMS,
+        )
+
+    def _filter_numeric_incompatible_candidates(
+        self,
+        candidates: list[RetrievedNode],
+        query: str,
+    ) -> list[RetrievedNode]:
+        return SearchFilterHelper.filter_numeric_incompatible_candidates(
+            candidates=candidates,
+            query=query,
+            normalize_text=self._normalize_text,
+            numeric_context_terms=self._NUMERIC_CONTEXT_TERMS,
+        )
+
+    def _score_numeric_relevance(
+        self,
+        page: RelatedPage,
+        query_numbers: set[str],
+        query_numeric_phrases: set[str],
+    ) -> float:
+        return SearchScoringHelper.score_numeric_relevance(
+            page=page,
+            query_numbers=query_numbers,
+            query_numeric_phrases=query_numeric_phrases,
+            normalize_text=self._normalize_text,
+            numeric_context_terms=self._NUMERIC_CONTEXT_TERMS,
+        )
+
+    def _rerank_pages_for_numeric_query(
+        self, pages: list[RelatedPage], query: str
+    ) -> list[RelatedPage]:
+        return SearchScoringHelper.rerank_pages_for_numeric_query(
+            pages=pages,
+            query=query,
+            normalize_text=self._normalize_text,
+            numeric_context_terms=self._NUMERIC_CONTEXT_TERMS,
+        )
 
     def _merge_candidates(
         self, candidates: list[RetrievedNode], include_without_tautan: bool
@@ -571,6 +637,13 @@ class SearchService:
                 original_query=query,
             )
 
+        vector_results = self._filter_numeric_incompatible_candidates(
+            vector_results, query
+        )
+        keyword_results = self._filter_numeric_incompatible_candidates(
+            keyword_results, query
+        )
+
         return vector_results, keyword_results
 
     def advanced_search(
@@ -621,8 +694,11 @@ class SearchService:
         # 3. Apply filters post-merge
         filtered = self._apply_filters(combined, filters)
 
+        # 3b. Re-rank numerik agar query seperti "semester 2" memprioritaskan term yang tepat.
+        reranked = self._rerank_pages_for_numeric_query(filtered, query)
+
         # 4. top_k membatasi jumlah kandidat final terlebih dahulu.
-        topk_limited = filtered[:top_k]
+        topk_limited = reranked[:top_k]
 
         # 5. Pagination window: `limit` adalah ukuran halaman API.
         paginated = self._paginate_results(topk_limited, page=page, limit=limit)
@@ -653,13 +729,15 @@ class SearchService:
         )
 
         if reserved_results:
-            limited = self._combine_reserved_and_hybrid(
+            combined = self._combine_reserved_and_hybrid(
                 reserved=reserved_results,
                 hybrid=merged,
-                top_k=top_k,
             )
+            reranked = self._rerank_pages_for_numeric_query(combined, query)
+            limited = reranked[:top_k]
         else:
-            limited = merged[:top_k]
+            reranked = self._rerank_pages_for_numeric_query(merged, query)
+            limited = reranked[:top_k]
 
         return RegularSearchResponse(
             query=query, total=len(limited), raw_total=len(merged), results=limited

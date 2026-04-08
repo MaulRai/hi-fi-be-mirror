@@ -24,7 +24,7 @@ class SearchAppendHelper:
                 tautan=url,
                 score=min(round(score, 4), 1.0),
                 labels=["ReservedIntent", "Jurusan", jenjang_key.title()],
-                snippet=f"Intent match: {jenjang_key} {major_key}",
+                snippet=f"Halaman resmi program studi {jenjang_key.title()} {major_key.title()}.",
                 matched_by="reserved",
             )
         )

@@ -47,6 +47,55 @@ class SearchMatchHelper:
                 return True
         return False
 
+    @staticmethod
+    def _consume_phrase_tokens(
+        tokens: list[str], phrase: str, consumed: list[bool]
+    ) -> None:
+        phrase_tokens = phrase.split()
+        if not phrase_tokens:
+            return
+
+        window = len(phrase_tokens)
+        for idx in range(len(tokens) - window + 1):
+            if tokens[idx : idx + window] == phrase_tokens:
+                for i in range(idx, idx + window):
+                    consumed[i] = True
+
+    def _is_simple_reserved_jurusan_query(
+        self,
+        query_norm: str,
+        matched_jenjang: list[str],
+        matched_majors: list[str],
+    ) -> bool:
+        tokens = query_norm.split()
+        if not tokens:
+            return False
+
+        allowed_phrases: set[str] = {
+            "jurusan",
+            "prodi",
+            "program",
+            "studi",
+            "program studi",
+        }
+
+        for jenjang in matched_jenjang:
+            allowed_phrases.add(self._normalize_text(jenjang))
+
+        for major in matched_majors:
+            for alias in self._get_helper.get_aliases_for_major(major):
+                alias_norm = self._normalize_text(alias)
+                if alias_norm:
+                    allowed_phrases.add(alias_norm)
+
+        consumed = [False] * len(tokens)
+        for phrase in sorted(
+            allowed_phrases, key=lambda item: len(item.split()), reverse=True
+        ):
+            self._consume_phrase_tokens(tokens, phrase, consumed)
+
+        return all(consumed)
+
     def match_reserved_jurusan(self, query_norm: str) -> list[RelatedPage]:
         jurusan = self._reserved_data.get("jurusan", {})
         if not isinstance(jurusan, dict):
@@ -54,6 +103,15 @@ class SearchMatchHelper:
 
         matched_jenjang = self._get_helper.get_matched_jenjang(query_norm)
         matched_majors = self._get_helper.get_matched_majors(query_norm, jurusan)
+
+        if (
+            matched_majors or matched_jenjang
+        ) and not self._is_simple_reserved_jurusan_query(
+            query_norm=query_norm,
+            matched_jenjang=matched_jenjang,
+            matched_majors=matched_majors,
+        ):
+            return []
 
         results: list[RelatedPage] = []
         used_urls: set[str] = set()
@@ -92,7 +150,7 @@ class SearchMatchHelper:
                         tautan=url,
                         score=1.0,
                         labels=["ReservedIntent"],
-                        snippet=f"Intent match: {key}",
+                        snippet=f"Halaman resmi untuk informasi mengenai {key.title()}.",
                         matched_by="reserved",
                     )
                 )
