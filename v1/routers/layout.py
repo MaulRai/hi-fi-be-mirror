@@ -9,6 +9,7 @@ from core.schemas.layout import (
     MultiItemSection,
     PageCreate,
     PageResponse,
+    SectionType,
 )
 from core.services.layout_service import LayoutService, get_layout_service
 
@@ -45,6 +46,14 @@ def get_layout_page(
     return page
 
 
+@router.get("/page")
+def list_layout_pages(
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> list[PageResponse]:
+    """List all pages (slug, title, metadata)."""
+    return service.list_pages()
+
+
 @router.delete(
     "/page/{slug}", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin)]
 )
@@ -71,6 +80,21 @@ def create_page_section(
     """Menambahkan MultiItemSection baru beserta konfigurasi field ke sebuah Page."""
     try:
         return service.create_section(page_slug=slug, section_data=payload)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+
+
+@router.get("/page/{slug}/section")
+def list_page_sections(
+    slug: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> list[SectionType]:
+    """Mendapatkan daftar seluruh Section aktif pada sebuah Page."""
+    try:
+        return service.list_page_sections(page_slug=slug)
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

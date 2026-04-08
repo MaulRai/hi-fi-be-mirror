@@ -7,6 +7,7 @@ from core.schemas.layout import (
     MultiItemSection,
     PageCreate,
     PageResponse,
+    SectionType,
 )
 from core.services.search_service import SearchService
 
@@ -63,6 +64,10 @@ class LayoutService:
         """Deletes a page using repository."""
         return self.repository.delete_page(slug)
 
+    def list_pages(self) -> list[PageResponse]:
+        """Returns list of all pages."""
+        return self.repository.list_pages()
+
     def create_section(
         self, page_slug: str, section_data: "MultiItemSection"
     ) -> "MultiItemSection":
@@ -86,6 +91,13 @@ class LayoutService:
             items = self.repository.list_items(section_id=section_id)
             section.items = items
         return section
+
+    def list_page_sections(self, page_slug: str) -> list[SectionType]:
+        """Lists all active sections for a specific page."""
+        page = self.get_layout_page(page_slug)
+        if not page:
+            raise ValueError(f"Page '{page_slug}' tidak ditemukan.")
+        return page.sections
 
     def delete_section(self, page_slug: str, section_id: str) -> bool:
         """Deletes a section from a page."""
