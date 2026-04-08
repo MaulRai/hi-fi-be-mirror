@@ -39,11 +39,12 @@ class SearchFilterHelper:
             if not (query_numeric_phrases and not has_context_term):
                 return False
 
-        if query_numeric_phrases:
-            if has_context_term and not any(
-                phrase in text_norm for phrase in query_numeric_phrases
-            ):
-                return False
+        if (
+            query_numeric_phrases
+            and has_context_term
+            and not any(phrase in text_norm for phrase in query_numeric_phrases)
+        ):
+            return False
 
         return True
 
