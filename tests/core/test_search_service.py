@@ -403,6 +403,20 @@ class TestSearchService:
         # query "sarjana" makes matched_jenjang true and triggers non-dict continue.
         assert service._match_reserved_jurusan("sarjana") == []
 
+    def test_match_reserved_jurusan_only_for_simple_queries(self):
+        service = search_module.SearchService.__new__(search_module.SearchService)
+        service._reserved_data = RESERVED_FIXTURE
+        service._common_aliases = COMMON_FIXTURE
+
+        simple_results = service._match_reserved("jurusan sarjana sistem informasi")
+        assert len(simple_results) >= 1
+        assert simple_results[0].matched_by == "reserved"
+
+        complex_results = service._match_reserved(
+            "mata kuliah semester 2 sistem informasi"
+        )
+        assert complex_results == []
+
     def test_combine_reserved_and_hybrid_dedup_and_topk(self):
         service = search_module.SearchService.__new__(search_module.SearchService)
 
@@ -702,6 +716,110 @@ class TestSearchService:
         )
         assert response.results[0].matched_by == "reserved"
 
+    def test_numeric_query_prioritizes_exact_semester_term(self, monkeypatch):
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "GRAPH")
+        fake_embeddings = MagicMock()
+        fake_embeddings.embed_query.return_value = [0.1, 0.2]
+
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.vector_search.return_value = [
+            RetrievedNode(
+                title="Kurikulum Semester 5 Sistem Informasi",
+                tautan="https://example.com/si-semester-5",
+                snippet="Detail kurikulum semester 5 program studi sarjana sistem informasi",
+                labels=["Akademik", "S1"],
+                score=0.98,
+                matched_by="vector",
+            ),
+            RetrievedNode(
+                title="Kurikulum Semester 1 Sistem Informasi",
+                tautan="https://example.com/si-semester-1",
+                snippet="Detail kurikulum semester 1 program studi sarjana sistem informasi",
+                labels=["Akademik", "S1"],
+                score=0.96,
+                matched_by="vector",
+            ),
+            RetrievedNode(
+                title="Kurikulum Semester 4 Sistem Informasi",
+                tautan="https://example.com/si-semester-4",
+                snippet="Detail kurikulum semester 4 program studi sarjana sistem informasi",
+                labels=["Akademik", "S1"],
+                score=0.94,
+                matched_by="vector",
+            ),
+            RetrievedNode(
+                title="Kurikulum Semester 2 Sistem Informasi",
+                tautan="https://example.com/si-semester-2",
+                snippet="Detail kurikulum semester 2 program studi sarjana sistem informasi",
+                labels=["Akademik", "S1"],
+                score=0.88,
+                matched_by="vector",
+            ),
+        ]
+        fake_neo4j_service.keyword_search.return_value = []
+
+        monkeypatch.setattr(
+            search_module,
+            "HuggingFaceEmbeddings",
+            MagicMock(return_value=fake_embeddings),
+        )
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.advanced_search(
+            "Kurikulum Semester 2 Program Studi Sarjana Sistem Informasi", top_k=5
+        )
+
+        assert response.total >= 1
+        assert response.results[0].tautan == "https://example.com/si-semester-2"
+
+    def test_numeric_query_can_outrank_reserved_without_numeric_context(
+        self, monkeypatch
+    ):
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "GRAPH")
+        fake_embeddings = MagicMock()
+        fake_embeddings.embed_query.return_value = [0.1, 0.2]
+
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.vector_search.return_value = [
+            RetrievedNode(
+                title="Kurikulum Semester 2 Sistem Informasi",
+                tautan="https://example.com/si-semester-2",
+                snippet="Rincian semester 2 untuk program studi sarjana sistem informasi",
+                labels=["Akademik", "S1"],
+                score=0.89,
+                matched_by="vector",
+            )
+        ]
+        fake_neo4j_service.keyword_search.return_value = []
+
+        monkeypatch.setattr(
+            search_module,
+            "HuggingFaceEmbeddings",
+            MagicMock(return_value=fake_embeddings),
+        )
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        response = service.advanced_search(
+            "Kurikulum Semester 2 Program Studi Sarjana Sistem Informasi", top_k=3
+        )
+
+        assert response.total >= 1
+        assert response.results[0].tautan == "https://example.com/si-semester-2"
+
     def test_reserved_major_returns_three_tiers_when_topk_three(self, monkeypatch):
         fake_embeddings = MagicMock()
         fake_embeddings.embed_query.return_value = [0.1, 0.2]
@@ -849,6 +967,57 @@ class TestSearchService:
         )
         fake_neo4j_service.vector_search.assert_not_called()
         fake_neo4j_service.keyword_search.assert_not_called()
+
+    def test_execute_adaptive_retrieval_filters_numeric_mismatch_candidates(
+        self, monkeypatch
+    ):
+        monkeypatch.setenv("SEARCH_RAG_SOURCE", "GRAPH")
+        fake_embeddings = MagicMock()
+        fake_embeddings.embed_query.return_value = [0.1, 0.2]
+
+        fake_neo4j_service = MagicMock()
+        fake_neo4j_service.vector_search.return_value = [
+            RetrievedNode(
+                title="Kurikulum Semester 5",
+                tautan="https://example.com/semester-5",
+                snippet="Mata kuliah semester 5 sistem informasi",
+                labels=["Akademik", "S1"],
+                score=0.91,
+                matched_by="vector",
+            ),
+            RetrievedNode(
+                title="Kurikulum Semester 2",
+                tautan="https://example.com/semester-2",
+                snippet="Mata kuliah semester 2 sistem informasi",
+                labels=["Akademik", "S1"],
+                score=0.87,
+                matched_by="vector",
+            ),
+        ]
+        fake_neo4j_service.keyword_search.return_value = []
+
+        monkeypatch.setattr(
+            search_module,
+            "HuggingFaceEmbeddings",
+            MagicMock(return_value=fake_embeddings),
+        )
+        monkeypatch.setattr(
+            search_module, "get_neo4j_connection", MagicMock(return_value=MagicMock())
+        )
+        monkeypatch.setattr(
+            search_module, "Neo4jService", MagicMock(return_value=fake_neo4j_service)
+        )
+        _patch_intent_files(monkeypatch)
+
+        service = search_module.SearchService()
+        vector_results, keyword_results = service._execute_adaptive_retrieval(
+            "mata kuliah semester 2 sistem informasi",
+            top_k=20,
+        )
+
+        assert keyword_results == []
+        assert len(vector_results) == 1
+        assert vector_results[0].tautan == "https://example.com/semester-2"
 
     def test_regular_search_chunks_mode_normalizes_keyword_scores(self, monkeypatch):
         fake_embeddings = MagicMock()
