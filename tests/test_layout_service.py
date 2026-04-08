@@ -145,13 +145,86 @@ class TestLayoutService(unittest.TestCase):
                     components=[],
                 )
             ],
+            metadata={},
         )
         self.mock_repo.get_page_by_slug.return_value = page_response
-
         result = self.service.get_layout_page("css-test")
 
         assert result is not None
         self.assertEqual(result.sections[0].layout.css_classes, "custom-class")
+
+    def test_create_section_success(self) -> None:
+        """[POSITIVE] Berhasil memanggil metode repo untuk membuat Section dalam Page."""
+        from core.schemas.layout import GridLayout, MultiItemSection, SPLEConfig
+
+        sec_data = MultiItemSection(
+            name="Upcoming Event",
+            type="MULTI_ITEM",
+            layout=GridLayout(rowLength=3),
+            picture=SPLEConfig.OPTIONAL,
+            link=SPLEConfig.MANDATORY,
+            showMoreUrl=None,
+        )
+
+        mock_page = PageResponse(
+            id="page-123",
+            slug="schedule-page",
+            title="Schedule",
+            metadata={},
+            sections=[],
+        )
+        self.mock_repo.get_page_by_slug.return_value = mock_page
+        self.mock_repo.create_section.return_value = sec_data
+
+        result = self.service.create_section("schedule-page", sec_data)
+
+        self.assertEqual(result.title, "Upcoming Event")
+        self.mock_repo.create_section.assert_called_once_with("schedule-page", sec_data)
+
+    def test_create_section_page_not_found(self) -> None:
+        """[NEGATIVE] Gagal menambah section jika parent page tidak eksis."""
+        from core.schemas.layout import GridLayout, MultiItemSection
+
+        sec_data = MultiItemSection(
+            name="Ghost Section",
+            type="MULTI_ITEM",
+            layout=GridLayout(rowLength=1),
+            showMoreUrl=None,
+        )
+        self.mock_repo.get_page_by_slug.return_value = None
+
+        with self.assertRaises(ValueError):
+            self.service.create_section("ghost-page", sec_data)
+
+        self.mock_repo.create_section.assert_not_called()
+
+    def test_get_section(self) -> None:
+        """[POSITIVE] Mengambil detail SPLE MultiItemSection."""
+        from core.schemas.layout import GridLayout, MultiItemSection
+
+        sec_data = MultiItemSection(
+            name="Found Section",
+            type="MULTI_ITEM",
+            layout=GridLayout(rowLength=1),
+            showMoreUrl=None,
+        )
+        self.mock_repo.get_section.return_value = sec_data
+
+        result = self.service.get_section("schedule-page", "sec-1")
+        self.assertIsNotNone(result)
+        assert result is not None
+        self.assertEqual(result.title, "Found Section")
+        self.mock_repo.get_section.assert_called_once_with("schedule-page", "sec-1")
+
+    def test_delete_section(self) -> None:
+        """[POSITIVE] Memastikan service memanggil repo delete_section."""
+        self.mock_repo.delete_section.return_value = True
+
+        result = self.service.delete_section("schedule-page", "sec-123")
+        self.assertTrue(result)
+        self.mock_repo.delete_section.assert_called_once_with(
+            "schedule-page", "sec-123"
+        )
 
     def test_duplicate_sort_order_component_level(self) -> None:
         """[NEGATIVE] Gagal simpan jika sortOrder pada Component duplikat dalam Section."""

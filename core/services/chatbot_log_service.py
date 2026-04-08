@@ -3,14 +3,15 @@ import io
 import json
 from datetime import datetime, timezone
 
+from core.database.postgres_connection import PostgresConnection
 from core.schemas.admin import LogEntry, LogExportResponse, LogListResponse, LogStatus
 
 
 class ChatbotLogService:
-    """In-memory logging service untuk mencatat setiap interaksi chatbot."""
+    """Database-backed logging service untuk mencatat setiap interaksi chatbot (SCRUM-216)."""
 
-    def __init__(self) -> None:
-        self._logs: list[LogEntry] = []
+    def __init__(self, db: PostgresConnection) -> None:
+        self.db = db
 
     def record(
         self,
@@ -20,24 +21,42 @@ class ChatbotLogService:
         status: LogStatus,
         response_time_ms: float,
     ) -> None:
-        entry = LogEntry(
-            timestamp=datetime.now(timezone.utc),
-            session_id=session_id,
-            client_ip=client_ip,
-            query=query,
-            status=status,
-            response_time_ms=response_time_ms,
+        if not query.strip() or not session_id.strip():
+            raise ValueError("Query atau Session ID tidak boleh kosong")
+
+        sql = """
+        INSERT INTO chatbot_logs
+        (timestamp, session_id, client_ip, query, status, response_time_ms)
+        VALUES (%s, %s, %s, %s, %s, %s)
+        """
+        params = (
+            datetime.now(timezone.utc),
+            session_id,
+            client_ip,
+            query[:5000],  # OWASP prevention: membatasi panjang input
+            status,
+            response_time_ms,
         )
-        self._logs.append(entry)
+        self.db.execute_query(sql, params)
 
     def get_logs(self, page: int = 1, limit: int = 10) -> LogListResponse:
-        sorted_logs = sorted(self._logs, key=lambda e: e.timestamp, reverse=True)
-        start = (page - 1) * limit
-        end = start + limit
-        page_logs = sorted_logs[start:end]
+        count_sql = "SELECT COUNT(*) as count FROM chatbot_logs"
+        count_res = self.db.execute_query(count_sql)
+        total = count_res[0]["count"] if count_res else 0
+
+        offset = (page - 1) * limit
+        sql = """
+        SELECT * FROM chatbot_logs
+        ORDER BY timestamp DESC
+        LIMIT %s OFFSET %s
+        """
+        rows = self.db.execute_query(sql, (limit, offset))
+
+        logs = [LogEntry(**row) for row in rows]
+
         return LogListResponse(
-            logs=page_logs,
-            total=len(self._logs),
+            logs=logs,
+            total=total,
             page=page,
             limit=limit,
         )
@@ -48,25 +67,33 @@ class ChatbotLogService:
         end_date: datetime,
         fmt: str,
     ) -> LogExportResponse:
-        filtered = [
-            entry for entry in self._logs if start_date <= entry.timestamp <= end_date
-        ]
-
-        if fmt == "csv":
-            content = self._to_csv(filtered)
-            filename = f"chatbot_logs_{start_date:%Y%m%d}_{end_date:%Y%m%d}.csv"
-        elif fmt == "json":
-            content = self._to_json(filtered)
-            filename = f"chatbot_logs_{start_date:%Y%m%d}_{end_date:%Y%m%d}.json"
-        else:
+        if fmt not in ["csv", "json"]:
             raise ValueError(
                 f"Format '{fmt}' tidak didukung. Gunakan 'csv' atau 'json'."
             )
 
+        # Mengambil semua data terlebih dahulu,
+        # pengolahan BETWEEN SQL dan generator akan di-handle di subtask berikutnya (SCRUM-222).
+        sql = "SELECT * FROM chatbot_logs ORDER BY timestamp ASC"
+        rows = self.db.execute_query(sql)
+        all_logs = [LogEntry(**row) for row in rows]
+
+        # In-memory filter (seperti implementasi lama)
+        logs = [
+            entry for entry in all_logs if start_date <= entry.timestamp <= end_date
+        ]
+
+        if fmt == "csv":
+            content = self._to_csv(logs)
+            filename = f"chatbot_logs_{start_date:%Y%m%d}_{end_date:%Y%m%d}.csv"
+        else:
+            content = self._to_json(logs)
+            filename = f"chatbot_logs_{start_date:%Y%m%d}_{end_date:%Y%m%d}.json"
+
         return LogExportResponse(
             filename=filename,
             content=content,
-            total_records=len(filtered),
+            total_records=len(logs),
         )
 
     @staticmethod

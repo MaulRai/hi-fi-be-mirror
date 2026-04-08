@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from core.database.postgres_connection import get_pg_connection
 from core.middleware.admin_auth import verify_admin
 from core.schemas.admin import (
     LogExportRequest,
@@ -10,8 +11,10 @@ from core.schemas.admin import (
     ToggleRequest,
     ToggleStatusResponse,
 )
+from core.schemas.quick_prompt import QuickPromptResponse, QuickPromptUpdateRequest
 from core.services.chatbot_log_service import ChatbotLogService
 from core.services.chatbot_toggle_service import ChatbotToggleService
+from core.services.quick_prompt_service import QuickPromptService
 
 router = APIRouter(
     prefix="/api/v1/chat/admin",
@@ -20,16 +23,40 @@ router = APIRouter(
 )
 
 # Global instances (Singletons)
-_toggle_service = ChatbotToggleService()
-_log_service = ChatbotLogService()
+_toggle_service: ChatbotToggleService | None = None
+_quick_prompt_service: QuickPromptService | None = None
+_log_service: ChatbotLogService | None = None
+
+
+def get_quick_prompt_service() -> QuickPromptService:
+    global _quick_prompt_service
+    if _quick_prompt_service is None:
+        _quick_prompt_service = QuickPromptService(get_pg_connection())
+    return _quick_prompt_service
 
 
 def get_toggle_service() -> ChatbotToggleService:
+    global _toggle_service
+    if _toggle_service is None:
+        _toggle_service = ChatbotToggleService(get_pg_connection())
     return _toggle_service
 
 
 def get_log_service() -> ChatbotLogService:
+    global _log_service
+    if _log_service is None:
+        _log_service = ChatbotLogService(get_pg_connection())
     return _log_service
+
+
+@router.put("/quick-prompts")
+def update_quick_prompts(
+    payload: QuickPromptUpdateRequest,
+    service: Annotated[QuickPromptService, Depends(get_quick_prompt_service)],
+) -> QuickPromptResponse:
+    """Update 3 pertanyaan cepat awal."""
+    updated = service.update_prompts(payload.prompts)
+    return QuickPromptResponse(prompts=updated)
 
 
 @router.post("/toggle")

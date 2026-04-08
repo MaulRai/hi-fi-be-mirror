@@ -16,7 +16,18 @@ class PostgresConnection:
                 "Environment variable CONNSTRING wajib diisi untuk PostgreSQL"
             )
 
+        # Resolving path ke sertifikat secara dinamis (SCRUM-212)
+        # Menjamin koneksi SSL tetap jalan meskipun path di tiap laptop berbeda
         try:
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            project_root = os.path.dirname(os.path.dirname(current_dir))
+            cert_path = os.path.join(project_root, "certs", "ca.pem")
+
+            # Jika file sertifikat ada dan belum tertulis di CONNSTRING, tambahkan otomatis
+            if os.path.exists(cert_path) and "sslrootcert" not in conn_string:
+                prefix = "&" if "?" in conn_string else "?"
+                conn_string += f"{prefix}sslrootcert={cert_path}"
+
             self._connection = psycopg2.connect(
                 conn_string, cursor_factory=RealDictCursor
             )
@@ -65,6 +76,26 @@ class PostgresConnection:
             key TEXT NOT NULL,
             value TEXT NOT NULL,
             type TEXT DEFAULT 'text'
+        );
+        CREATE TABLE IF NOT EXISTS chatbot_configs (
+            id SERIAL PRIMARY KEY,
+            key TEXT UNIQUE NOT NULL,
+            value TEXT NOT NULL,
+            updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS quick_prompts (
+            id SERIAL PRIMARY KEY,
+            text TEXT NOT NULL,
+            position INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS chatbot_logs (
+            id SERIAL PRIMARY KEY,
+            timestamp TIMESTAMP WITH TIME ZONE NOT NULL,
+            session_id VARCHAR(255) NOT NULL,
+            client_ip VARCHAR(255) NOT NULL,
+            query TEXT NOT NULL,
+            status VARCHAR(50) NOT NULL,
+            response_time_ms FLOAT NOT NULL
         );
         """
         self.execute_query(tables_query)
