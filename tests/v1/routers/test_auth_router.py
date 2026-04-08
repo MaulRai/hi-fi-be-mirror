@@ -2,7 +2,12 @@ from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
-from core.schemas.auth import AuthUser, LoginSuccessResponse, LogoutResponse, VerifyResponse
+from core.schemas.auth import (
+    AuthUser,
+    LoginSuccessResponse,
+    LogoutResponse,
+    VerifyResponse,
+)
 from main import app
 from v1.routers.auth import get_auth_service
 
@@ -80,7 +85,9 @@ def test_auth_login_rate_limited(mock_search_service):
         app.dependency_overrides.clear()
 
     assert response.status_code == 429
-    assert response.json()["message"] == "Terlalu banyak percobaan login. Coba lagi nanti."
+    assert (
+        response.json()["message"] == "Terlalu banyak percobaan login. Coba lagi nanti."
+    )
     assert response.json()["retryAfterSeconds"] == 45
 
 
