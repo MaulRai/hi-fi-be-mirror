@@ -74,6 +74,7 @@ class AuthService:
     LOCK_WINDOW_SECONDS = 60
     TOKEN_TTL_HOURS = 8
     TOKEN_ALGORITHM = "HS256"  # nosec B105
+    INVALID_TOKEN_MESSAGE = "Token tidak valid atau sudah kedaluwarsa."  # nosec B105
 
     def __init__(self, db: PostgresConnection | None = None) -> None:
         self.db = db or get_pg_connection()
@@ -138,10 +139,10 @@ class AuthService:
                 algorithms=[self.TOKEN_ALGORITHM],
             )
         except jwt.PyJWTError as exc:
-            raise AuthTokenError("Token tidak valid atau sudah kedaluwarsa.") from exc
+            raise AuthTokenError(self.INVALID_TOKEN_MESSAGE) from exc
 
         if payload.get("type") != "access":
-            raise AuthTokenError("Token tidak valid atau sudah kedaluwarsa.")
+            raise AuthTokenError(self.INVALID_TOKEN_MESSAGE)
 
         return payload
 
@@ -211,7 +212,7 @@ class AuthService:
         user_id = int(payload["sub"])
         user = self.repository.get_user_by_id(user_id)
         if not user:
-            raise AuthTokenError("Token tidak valid atau sudah kedaluwarsa.")
+            raise AuthTokenError(self.INVALID_TOKEN_MESSAGE)
 
         return VerifyResponse(
             success=True,
