@@ -1,8 +1,17 @@
 from typing import Optional
 
 from core.repository.layout_repository import LayoutRepository
-from core.schemas.layout import MultiItemSection, PageCreate, PageResponse
+from core.schemas.layout import (
+    ItemCreate,
+    ItemResponse,
+    MultiItemSection,
+    PageCreate,
+    PageResponse,
+    SectionType,
+)
 from core.services.search_service import SearchService
+
+SECTION_NOT_FOUND = "Section tidak ditemukan."
 
 
 class LayoutService:
@@ -14,23 +23,8 @@ class LayoutService:
 
     def create_layout_page(self, page_data: PageCreate) -> PageResponse:
         """Saves a page using repository with sortOrder validation and Search indexing."""
-        # 1. Validate duplicated sort_order in request
-        order_list = [s.sort_order for s in page_data.sections]
-        if len(order_list) != len(set(order_list)):
-            raise ValueError(
-                "Duplikat sortOrder ditemukan pada Section dalam Page ini."
-            )
 
-        for sec in page_data.sections:
-            c_orders = [
-                c.get("sortOrder", 0) for c in sec.components
-            ]  # Components is a list of dicts now
-            if len(c_orders) != len(set(c_orders)):
-                raise ValueError(
-                    f"Duplikat sortOrder ditemukan pada Component dalam Section {sec.title}."
-                )
-
-        # 2. SearchService Integration: Generate embedding from page title
+        # SearchService Integration: Generate embedding from page title
         # In real scenario, we'll combine all section contents too.
         page_content = page_data.title
         import logging
@@ -55,13 +49,24 @@ class LayoutService:
         if not page:
             return None
 
-        # Filter active sections
-        page.sections = [s for s in page.sections if s.is_active]
+        sections = self.repository.list_sections(slug)
+
+        # Filter active sections and populate items
+        page.sections = []
+        for s in sections:
+            if s.is_active:
+                if hasattr(s, "items"):
+                    s.items = self.repository.list_items(section_id=str(s.id))
+                page.sections.append(s)
         return page
 
     def delete_layout_page(self, slug: str) -> bool:
         """Deletes a page using repository."""
         return self.repository.delete_page(slug)
+
+    def list_pages(self) -> list[PageResponse]:
+        """Returns list of all pages."""
+        return self.repository.list_pages()
 
     def create_section(
         self, page_slug: str, section_data: "MultiItemSection"
@@ -77,11 +82,66 @@ class LayoutService:
         self, page_slug: str, section_id: str
     ) -> Optional["MultiItemSection"]:
         """Gets a specific section inside a page."""
-        return self.repository.get_section(page_slug, section_id)
+        section = self.repository.get_section(page_slug, section_id)
+        if not section:
+            return None
+
+        # Fetch items from repository
+        if hasattr(section, "items"):
+            items = self.repository.list_items(section_id=section_id)
+            section.items = items
+        return section
+
+    def list_page_sections(self, page_slug: str) -> list[SectionType]:
+        """Lists all active sections for a specific page."""
+        page = self.get_layout_page(page_slug)
+        if not page:
+            raise ValueError(f"Page '{page_slug}' tidak ditemukan.")
+        return page.sections
 
     def delete_section(self, page_slug: str, section_id: str) -> bool:
         """Deletes a section from a page."""
         return self.repository.delete_section(page_slug, section_id)
+
+    def create_item(
+        self, page_slug: str, section_id: str, item_data: ItemCreate
+    ) -> ItemResponse:
+        """Adds a new item to a section with sortOrder validation."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            raise ValueError(SECTION_NOT_FOUND)
+
+        if self.repository.check_item_sort_order_exists(
+            section_id=section_id, sort_order=item_data.sort_order
+        ):
+            raise ValueError(
+                f"Duplikat sortOrder ditemukan pada Item di Section {section_id}."
+            )
+
+        return self.repository.create_item(section_id=section_id, item_data=item_data)
+
+    def get_item(
+        self, page_slug: str, section_id: str, item_id: str
+    ) -> Optional[ItemResponse]:
+        """Gets a specific item inside a section."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            return None
+        return self.repository.get_item(section_id=section_id, item_id=item_id)
+
+    def list_items(self, page_slug: str, section_id: str) -> list[ItemResponse]:
+        """Lists items inside a section sorted by sortOrder."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            raise ValueError(SECTION_NOT_FOUND)
+        return getattr(section, "items", [])
+
+    def delete_item(self, page_slug: str, section_id: str, item_id: str) -> bool:
+        """Deletes an item from a section."""
+        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        if not section:
+            raise ValueError(SECTION_NOT_FOUND)
+        return self.repository.delete_item(section_id=section_id, item_id=item_id)
 
 
 def get_layout_service() -> LayoutService:
