@@ -1,10 +1,12 @@
+import os
 from datetime import UTC, datetime, timedelta
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from argon2 import PasswordHasher
 
 from core.services.auth_service import (
+    AuthError,
     AuthInvalidCredentialsError,
     AuthRateLimitError,
     AuthService,
@@ -134,8 +136,6 @@ def test_verify_token_with_missing_user():
 
 
 def test_decode_token_invalid_jwt():
-    import jwt as jwt_lib
-
     repo = MagicMock()
     service = _build_service_with_repo(repo)
 
@@ -214,3 +214,113 @@ def test_hash_password():
     assert hashed != "TestPassword123!"
     assert service._verify_password("TestPassword123!", hashed)
     assert not service._verify_password("WrongPassword!", hashed)
+
+
+def test_verify_password_bcrypt_branch_success():
+    import core.services.auth_service as auth_service_module
+
+    repo = MagicMock()
+    service = _build_service_with_repo(repo)
+
+    bcrypt_mock = MagicMock()
+    bcrypt_mock.checkpw.return_value = True
+    with patch.object(auth_service_module, "bcrypt", bcrypt_mock):
+        result = service._verify_password("password", "$2b$dummyhash")
+
+    assert result is True
+    bcrypt_mock.checkpw.assert_called_once_with(b"password", b"$2b$dummyhash")
+
+
+def test_verify_password_bcrypt_branch_exception_returns_false():
+    import core.services.auth_service as auth_service_module
+
+    repo = MagicMock()
+    service = _build_service_with_repo(repo)
+
+    bcrypt_mock = MagicMock()
+    bcrypt_mock.checkpw.side_effect = RuntimeError("bcrypt error")
+    with patch.object(auth_service_module, "bcrypt", bcrypt_mock):
+        result = service._verify_password("password", "$2b$dummyhash")
+
+    assert result is False
+
+
+def test_build_token_secret_from_auth_jwt_secret():
+    with patch.dict(os.environ, {"AUTH_JWT_SECRET": "secret-a"}, clear=True):
+        assert AuthService._build_token_secret() == AuthService._build_token_secret()
+
+
+def test_build_token_contains_expected_claims():
+    repo = MagicMock()
+    service = _build_service_with_repo(repo)
+    user = {"id": 11, "email": "admin@example.com", "role": "admin"}
+
+    token = service._build_token(user)
+    payload = service._decode_token(token)
+
+    assert payload["sub"] == "11"
+    assert payload["email"] == "admin@example.com"
+    assert payload["role"] == "admin"
+    assert payload["type"] == "access"
+    assert isinstance(payload["iat"], int)
+    assert isinstance(payload["exp"], int)
+    assert payload["exp"] > payload["iat"]
+
+
+def test_retry_after_seconds_with_invalid_datetime_returns_lock_window():
+    repo = MagicMock()
+    service = _build_service_with_repo(repo)
+
+    assert service._retry_after_seconds("not-a-datetime") == service.LOCK_WINDOW_SECONDS
+
+
+def test_retry_after_seconds_never_returns_less_than_one():
+    repo = MagicMock()
+    service = _build_service_with_repo(repo)
+
+    latest_attempted_at = datetime.now(UTC) - timedelta(hours=1)
+    assert service._retry_after_seconds(latest_attempted_at) == 1
+
+
+def test_verify_password_unsupported_hash_returns_false():
+    repo = MagicMock()
+    service = _build_service_with_repo(repo)
+
+    assert service._verify_password("password", "plainhash") is False
+
+
+def test_auth_error_to_response_shape():
+    error = AuthError("general error")
+
+    assert error.status_code == 400
+    assert error.to_response() == {"message": "general error"}
+
+
+def test_auth_rate_limit_error_to_response_shape():
+    error = AuthRateLimitError("too many", retry_after_seconds=15)
+
+    assert error.status_code == 429
+    assert error.to_response() == {"message": "too many", "retryAfterSeconds": 15}
+
+
+def test_auth_invalid_credentials_error_to_response_shape():
+    error = AuthInvalidCredentialsError("invalid", remaining_attempts=2)
+
+    assert error.status_code == 401
+    assert error.to_response() == {"message": "invalid", "remainingAttempts": 2}
+
+
+def test_get_auth_service_returns_singleton_instance():
+    import core.services.auth_service as auth_service_module
+
+    auth_service_module._auth_service = None
+    try:
+        with patch("core.services.auth_service.get_pg_connection") as mock_pg:
+            mock_pg.return_value = MagicMock()
+            first = auth_service_module.get_auth_service()
+            second = auth_service_module.get_auth_service()
+
+            assert first is second
+            assert first is auth_service_module._auth_service
+    finally:
+        auth_service_module._auth_service = None

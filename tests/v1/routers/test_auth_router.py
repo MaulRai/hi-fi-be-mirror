@@ -145,7 +145,6 @@ def test_auth_logout_success(mock_search_service):
 def test_auth_verify_with_invalid_token(mock_search_service):
     mock_search_service.return_value = MagicMock()
     mock_service = MagicMock()
-    from core.services.auth_service import AuthTokenError
 
     mock_service.verify_token.side_effect = AuthTokenError(
         "Token tidak valid atau sudah kedaluwarsa."
@@ -169,7 +168,6 @@ def test_auth_verify_with_invalid_token(mock_search_service):
 def test_auth_logout_with_invalid_token(mock_search_service):
     mock_search_service.return_value = MagicMock()
     mock_service = MagicMock()
-    from core.services.auth_service import AuthTokenError
 
     mock_service.logout.side_effect = AuthTokenError(
         "Token tidak valid atau sudah kedaluwarsa."
