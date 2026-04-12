@@ -17,6 +17,8 @@ bandit
 types-requests
 pre-commit
 fastapi[standard]
+PyJWT
+argon2-cffi
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
 sentence-transformers

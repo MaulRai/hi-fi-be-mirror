@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from core.services.search_service import get_search_service
+from v1.routers.auth import router as auth_router
 from v1.routers.chat import router as chat_router
 from v1.routers.chat_admin import router as chat_admin_router
 from v1.routers.chatbot_context_playground import (
@@ -34,6 +35,7 @@ app.add_middleware(
 )
 
 app.include_router(search_router)
+app.include_router(auth_router)
 app.include_router(layout_router)
 app.include_router(chat_router)
 app.include_router(chat_admin_router)
