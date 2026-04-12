@@ -1,13 +1,15 @@
 import json
 from typing import Optional
 
+from pydantic import TypeAdapter
+
 from core.database.postgres_connection import PostgresConnection
 from core.schemas.layout import (
     ItemCreate,
     ItemResponse,
-    MultiItemSection,
     PageCreate,
     PageResponse,
+    SectionType,
 )
 
 
@@ -75,7 +77,7 @@ class LayoutRepository:
             return len(res) > 0
         return False
 
-    def list_sections(self, page_slug: str) -> list[MultiItemSection]:
+    def list_sections(self, page_slug: str) -> list[SectionType]:
         sec_res = self.connection.execute_query(
             "SELECT id FROM sections WHERE page_slug = %s ORDER BY sort_order ASC",
             (page_slug,),
@@ -87,9 +89,7 @@ class LayoutRepository:
                 sections.append(section)
         return sections
 
-    def create_section(
-        self, page_slug: str, section_data: MultiItemSection
-    ) -> MultiItemSection:
+    def create_section(self, page_slug: str, section_data: SectionType) -> SectionType:
         sec_query = """
             INSERT INTO sections (page_slug, name, type, sort_order, is_active, metadata)
             VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;
@@ -102,7 +102,6 @@ class LayoutRepository:
                 "layout",
                 "sort_order",
                 "is_active",
-                "components",
             }
         )
 
@@ -138,9 +137,7 @@ class LayoutRepository:
             raise RuntimeError("Gagal memuat ulang Section yang baru dibuat.")
         return created_section
 
-    def get_section(
-        self, page_slug: str, section_id: str
-    ) -> Optional[MultiItemSection]:
+    def get_section(self, page_slug: str, section_id: str) -> Optional[SectionType]:
         sec_res = self.connection.execute_query(
             "SELECT * FROM sections WHERE page_slug = %s AND id = %s",
             (page_slug, section_id),
@@ -172,7 +169,7 @@ class LayoutRepository:
         }
 
         try:
-            return MultiItemSection.model_validate(sec_payload)
+            return TypeAdapter(SectionType).validate_python(sec_payload)
         except Exception:
             return None
 

@@ -72,14 +72,13 @@ class SectionBase(BaseModel):
 
     id: Optional[str] = None
     title: str = Field(..., alias="name")  # Mapping name (DB) to title (Test/Frontend)
-    description: Optional[str] = None
+    subtitle: Optional[str] = None
     type: str
     layout: LayoutType
 
     # Fundamental Section Fields
     sort_order: int = Field(default=0, alias="sortOrder")
     is_active: bool = Field(default=True, alias="isActive")
-    components: List[dict] = []  # For legacy/component consistency
 
 
 class MultiItemSection(SectionBase):
@@ -98,7 +97,7 @@ class MultiItemSection(SectionBase):
     action_button_scd: FieldConfig = Field(
         default=FieldConfig.NONE, alias="actionButtonScd"
     )
-    list_items: FieldConfig = Field(default=FieldConfig.NONE, alias="listItems")
+    bullet_points: FieldConfig = Field(default=FieldConfig.NONE, alias="listItems")
 
     # Dynamic items/nodes
     items: List[Any] = []
@@ -110,6 +109,7 @@ class BannerSection(SectionBase):
     # Mandatory field for Banner [AC -]
     picture: str = Field(..., min_length=1, description="Banner image URL is mandatory")
     target_url: Optional[str] = Field(default=None, alias="targetUrl")
+    category: Optional[str] = None
 
 
 class ArticleSection(SectionBase):
@@ -117,7 +117,6 @@ class ArticleSection(SectionBase):
     # Mandatory field for Article [AC -]
     body: str = Field(..., min_length=1, description="Article body is mandatory")
     picture: Optional[str] = None
-    author: Optional[str] = None
     published_at: Optional[datetime] = Field(default=None, alias="publishedAt")
 
 

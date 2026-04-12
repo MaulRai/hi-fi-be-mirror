@@ -4,7 +4,6 @@ from core.repository.layout_repository import LayoutRepository
 from core.schemas.layout import (
     ItemCreate,
     ItemResponse,
-    MultiItemSection,
     PageCreate,
     PageResponse,
     SectionType,
@@ -68,9 +67,7 @@ class LayoutService:
         """Returns list of all pages."""
         return self.repository.list_pages()
 
-    def create_section(
-        self, page_slug: str, section_data: "MultiItemSection"
-    ) -> "MultiItemSection":
+    def create_section(self, page_slug: str, section_data: SectionType) -> SectionType:
         """Adds a section to an existing page."""
         page = self.get_layout_page(page_slug)
         if not page:
@@ -78,9 +75,7 @@ class LayoutService:
 
         return self.repository.create_section(page_slug, section_data)
 
-    def get_section(
-        self, page_slug: str, section_id: str
-    ) -> Optional["MultiItemSection"]:
+    def get_section(self, page_slug: str, section_id: str) -> Optional[SectionType]:
         """Gets a specific section inside a page."""
         section = self.repository.get_section(page_slug, section_id)
         if not section:
@@ -111,6 +106,11 @@ class LayoutService:
         if not section:
             raise ValueError(SECTION_NOT_FOUND)
 
+        if section.type != "MULTI_ITEM":
+            raise ValueError(
+                "Item hanya bisa ditambahkan pada section bertipe MULTI_ITEM."
+            )
+
         if self.repository.check_item_sort_order_exists(
             section_id=section_id, sort_order=item_data.sort_order
         ):
@@ -127,6 +127,8 @@ class LayoutService:
         section = self.get_section(page_slug=page_slug, section_id=section_id)
         if not section:
             return None
+        if section.type != "MULTI_ITEM":
+            raise ValueError("Item hanya ada pada section bertipe MULTI_ITEM.")
         return self.repository.get_item(section_id=section_id, item_id=item_id)
 
     def list_items(self, page_slug: str, section_id: str) -> list[ItemResponse]:
@@ -134,6 +136,8 @@ class LayoutService:
         section = self.get_section(page_slug=page_slug, section_id=section_id)
         if not section:
             raise ValueError(SECTION_NOT_FOUND)
+        if section.type != "MULTI_ITEM":
+            raise ValueError("Item hanya bisa dilihat pada section bertipe MULTI_ITEM.")
         return getattr(section, "items", [])
 
     def delete_item(self, page_slug: str, section_id: str, item_id: str) -> bool:
@@ -141,6 +145,8 @@ class LayoutService:
         section = self.get_section(page_slug=page_slug, section_id=section_id)
         if not section:
             raise ValueError(SECTION_NOT_FOUND)
+        if section.type != "MULTI_ITEM":
+            raise ValueError("Item hanya bisa dihapus pada section bertipe MULTI_ITEM.")
         return self.repository.delete_item(section_id=section_id, item_id=item_id)
 
 
