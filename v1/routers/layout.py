@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from core.middleware.admin_auth import verify_admin
 from core.schemas.layout import (
+    ArticleSection,
+    BannerSection,
     ItemCreate,
     ItemResponse,
     MultiItemSection,
@@ -71,15 +73,56 @@ def delete_layout_page(
     return {"message": "Page berhasil dihapus"}
 
 
-@router.post("/page/{slug}/section", dependencies=[Depends(verify_admin)])
-def create_page_section(
+@router.post("/page/{slug}/section/multi-item", dependencies=[Depends(verify_admin)])
+def create_multi_item_section(
     slug: str,
     payload: MultiItemSection,
     service: Annotated[LayoutService, Depends(get_layout_service)],
 ) -> MultiItemSection:
     """Menambahkan MultiItemSection baru beserta konfigurasi field ke sebuah Page."""
     try:
-        return service.create_section(page_slug=slug, section_data=payload)
+        section = service.create_section(page_slug=slug, section_data=payload)
+        if not isinstance(section, MultiItemSection):
+            raise TypeError("Expected MultiItemSection, got different type")
+        return section
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+
+
+@router.post("/page/{slug}/section/banner", dependencies=[Depends(verify_admin)])
+def create_banner_section(
+    slug: str,
+    payload: BannerSection,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> BannerSection:
+    """Menambahkan BannerSection baru ke sebuah Page."""
+    try:
+        section = service.create_section(page_slug=slug, section_data=payload)
+        if not isinstance(section, BannerSection):
+            raise TypeError("Expected BannerSection, got different type")
+        return section
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+
+
+@router.post("/page/{slug}/section/article", dependencies=[Depends(verify_admin)])
+def create_article_section(
+    slug: str,
+    payload: ArticleSection,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> ArticleSection:
+    """Menambahkan ArticleSection baru ke sebuah Page."""
+    try:
+        section = service.create_section(page_slug=slug, section_data=payload)
+        if not isinstance(section, ArticleSection):
+            raise TypeError("Expected ArticleSection, got different type")
+        return section
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -107,7 +150,7 @@ def get_page_section(
     slug: str,
     section_id: str,
     service: Annotated[LayoutService, Depends(get_layout_service)],
-) -> MultiItemSection:
+) -> SectionType:
     """Mendapatkan detail Section beserta konfigurasi field nya."""
     section = service.get_section(page_slug=slug, section_id=section_id)
     if not section:
