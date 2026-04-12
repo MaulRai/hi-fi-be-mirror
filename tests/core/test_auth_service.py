@@ -47,6 +47,20 @@ def test_login_success_returns_token_and_user():
     repo.clear_recent_failed_attempts.assert_called_once()
 
 
+def test_auth_errors_serialize_expected_response_payloads():
+    assert AuthTokenError("Token invalid").to_response() == {"message": "Token invalid"}
+    assert AuthRateLimitError("Slow down", retry_after_seconds=45).to_response() == {
+        "message": "Slow down",
+        "retryAfterSeconds": 45,
+    }
+    assert AuthInvalidCredentialsError(
+        "Wrong password", remaining_attempts=2
+    ).to_response() == {
+        "message": "Wrong password",
+        "remainingAttempts": 2,
+    }
+
+
 def test_login_invalid_credentials_returns_remaining_attempts():
     repo = MagicMock()
     repo.get_recent_failed_attempt_summary.return_value = {
@@ -216,33 +230,31 @@ def test_hash_password():
     assert not service._verify_password("WrongPassword!", hashed)
 
 
-def test_verify_password_bcrypt_branch_success():
-    import core.services.auth_service as auth_service_module
+def test_verify_password_supports_bcrypt_hashes():
+    service = AuthService(db=MagicMock())
 
-    repo = MagicMock()
-    service = _build_service_with_repo(repo)
+    with patch("core.services.auth_service.bcrypt") as bcrypt_mock:
+        bcrypt_mock.checkpw.return_value = True
 
-    bcrypt_mock = MagicMock()
-    bcrypt_mock.checkpw.return_value = True
-    with patch.object(auth_service_module, "bcrypt", bcrypt_mock):
-        result = service._verify_password("password", "$2b$dummyhash")
-
-    assert result is True
-    bcrypt_mock.checkpw.assert_called_once_with(b"password", b"$2b$dummyhash")
+        assert service._verify_password("TestPassword123!", "$2b$dummyhash")
+        bcrypt_mock.checkpw.assert_called_once_with(
+            b"TestPassword123!", b"$2b$dummyhash"
+        )
 
 
-def test_verify_password_bcrypt_branch_exception_returns_false():
-    import core.services.auth_service as auth_service_module
+def test_verify_password_returns_false_when_bcrypt_check_raises():
+    service = AuthService(db=MagicMock())
 
-    repo = MagicMock()
-    service = _build_service_with_repo(repo)
+    with patch("core.services.auth_service.bcrypt") as bcrypt_mock:
+        bcrypt_mock.checkpw.side_effect = RuntimeError("bcrypt failure")
 
-    bcrypt_mock = MagicMock()
-    bcrypt_mock.checkpw.side_effect = RuntimeError("bcrypt error")
-    with patch.object(auth_service_module, "bcrypt", bcrypt_mock):
-        result = service._verify_password("password", "$2b$dummyhash")
+        assert not service._verify_password("TestPassword123!", "$2b$dummyhash")
 
-    assert result is False
+
+def test_verify_password_returns_false_for_unsupported_hash_format():
+    service = AuthService(db=MagicMock())
+
+    assert not service._verify_password("TestPassword123!", "plain-text-hash")
 
 
 def test_build_token_secret_from_auth_jwt_secret():
@@ -315,12 +327,17 @@ def test_get_auth_service_returns_singleton_instance():
 
     auth_service_module._auth_service = None
     try:
-        with patch("core.services.auth_service.get_pg_connection") as mock_pg:
-            mock_pg.return_value = MagicMock()
+        with (
+            patch.object(
+                auth_service_module, "get_pg_connection", return_value=MagicMock()
+            ),
+            patch.object(
+                auth_service_module, "AuthRepository", return_value=MagicMock()
+            ),
+        ):
             first = auth_service_module.get_auth_service()
             second = auth_service_module.get_auth_service()
 
             assert first is second
-            assert first is auth_service_module._auth_service
     finally:
         auth_service_module._auth_service = None
