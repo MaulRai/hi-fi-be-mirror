@@ -14,7 +14,6 @@ def test_service_list_pages_returns_pages():
                         "id": "home",
                         "slug": "home",
                         "title": "Home",
-                        "metadata": {},
                         "sections": [],
                     }
                 )
@@ -39,7 +38,6 @@ def test_create_layout_page_success_syncs_search():
                     "id": page_data.slug,
                     "slug": page_data.slug,
                     "title": page_data.title,
-                    "metadata": page_data.metadata,
                     "sections": [],
                 }
             )
@@ -55,7 +53,7 @@ def test_create_layout_page_success_syncs_search():
     fake_search = FakeSearch()
     svc = LayoutService(repository=FakeRepo(), search_service=fake_search)
 
-    page_in = PageCreate.model_validate({"slug": "x", "title": "t", "metadata": {}})
+    page_in = PageCreate.model_validate({"slug": "x", "title": "t"})
     resp = svc.create_layout_page(page_in)
 
     assert resp.slug == "x"
@@ -72,7 +70,6 @@ def test_router_list_pages_endpoint_override_dependency():
                         "id": "a",
                         "slug": "a",
                         "title": "A",
-                        "metadata": {},
                         "sections": [],
                     }
                 )

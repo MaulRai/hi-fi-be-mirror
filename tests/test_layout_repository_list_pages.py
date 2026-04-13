@@ -11,7 +11,7 @@ class FakeConn:
 
 
 def test_list_pages_returns_pages():
-    data = [{"slug": "home", "title": "Home Page", "metadata": {"k": "v"}}]
+    data = [{"slug": "home", "title": "Home Page"}]
     repo = LayoutRepository(connection=FakeConn(data))
     pages = repo.list_pages()
     assert isinstance(pages, list)
@@ -20,7 +20,6 @@ def test_list_pages_returns_pages():
     assert isinstance(p, PageResponse)
     assert p.slug == "home"
     assert p.title == "Home Page"
-    assert p.metadata == {"k": "v"}
 
 
 def test_list_pages_empty_returns_empty():

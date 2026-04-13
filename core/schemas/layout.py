@@ -137,7 +137,6 @@ class PageCreate(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
     slug: str
     title: str
-    metadata: dict = {}
 
 
 class PageResponse(PageCreate):

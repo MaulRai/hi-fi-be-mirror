@@ -21,15 +21,15 @@ class LayoutRepository:
         """Saves a page and its hierarchy in PostgreSQL."""
         # 1. UPSERT Page
         page_query = """
-            INSERT INTO pages (slug, title, metadata)
-            VALUES (%s, %s, %s)
+            INSERT INTO pages (slug, title)
+            VALUES (%s, %s)
             ON CONFLICT (slug) DO UPDATE
-            SET title = EXCLUDED.title, metadata = EXCLUDED.metadata
+            SET title = EXCLUDED.title
             RETURNING slug;
         """
         self.connection.execute_query(
             page_query,
-            (page_data.slug, page_data.title, json.dumps(page_data.metadata)),
+            (page_data.slug, page_data.title),
         )
 
         # Re-fetch everything recursively to return the response
@@ -53,7 +53,6 @@ class LayoutRepository:
                 "id": p_node["slug"],
                 "slug": p_node["slug"],
                 "title": p_node["title"],
-                "metadata": p_node["metadata"],
                 "sections": [],
             }
         )
@@ -260,7 +259,7 @@ class LayoutRepository:
     def list_pages(self) -> list[PageResponse]:
         """Return all pages (slug, title, metadata)."""
         res = self.connection.execute_query(
-            "SELECT slug, title, metadata FROM pages ORDER BY slug ASC",
+            "SELECT slug, title FROM pages ORDER BY slug ASC",
             (),
         )
         pages: list[PageResponse] = []
@@ -271,7 +270,6 @@ class LayoutRepository:
                         "id": p["slug"],
                         "slug": p["slug"],
                         "title": p["title"],
-                        "metadata": p.get("metadata") or {},
                         "sections": [],
                     }
                 )
