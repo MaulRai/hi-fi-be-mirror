@@ -15,7 +15,7 @@ from core.schemas.layout import (
 )
 from core.services.layout_service import LayoutService, get_layout_service
 
-router = APIRouter(prefix="/v1/layout", tags=["Universal Layout Management"])
+router = APIRouter(prefix="/content", tags=["Universal Content Management"])
 
 
 @router.post("/page", dependencies=[Depends(verify_admin)])
