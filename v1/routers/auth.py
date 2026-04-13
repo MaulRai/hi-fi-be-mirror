@@ -17,7 +17,7 @@ from core.services.auth_service import (
     get_auth_service,
 )
 
-router = APIRouter(prefix="/api/auth", tags=["Auth"])
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 def _extract_bearer_token(authorization: str | None) -> str:

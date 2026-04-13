@@ -17,7 +17,7 @@ from core.services.chatbot_toggle_service import ChatbotToggleService
 from core.services.quick_prompt_service import QuickPromptService
 
 router = APIRouter(
-    prefix="/api/v1/chat/admin",
+    prefix="/v1/chat/admin",
     tags=["Chatbot Admin"],
     dependencies=[Depends(verify_admin)],
 )

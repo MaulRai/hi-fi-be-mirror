@@ -31,7 +31,7 @@ def test_auth_login_success(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.post(
-                "/api/auth/login",
+                "/auth/login",
                 json={"email": "admin@example.com", "password": "Admin123!ChangeMe"},
             )
     finally:
@@ -56,7 +56,7 @@ def test_auth_login_invalid_credentials(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.post(
-                "/api/auth/login",
+                "/auth/login",
                 json={"email": "admin@example.com", "password": "wrong"},
             )
     finally:
@@ -81,7 +81,7 @@ def test_auth_login_rate_limited(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.post(
-                "/api/auth/login",
+                "/auth/login",
                 json={"email": "admin@example.com", "password": "wrong"},
             )
     finally:
@@ -107,7 +107,7 @@ def test_auth_verify_success(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.get(
-                "/api/auth/verify",
+                "/auth/verify",
                 headers={"Authorization": "Bearer token-123"},
             )
     finally:
@@ -131,7 +131,7 @@ def test_auth_logout_success(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.post(
-                "/api/auth/logout",
+                "/auth/logout",
                 headers={"Authorization": "Bearer token-123"},
             )
     finally:
@@ -154,7 +154,7 @@ def test_auth_verify_with_invalid_token(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.get(
-                "/api/auth/verify",
+                "/auth/verify",
                 headers={"Authorization": "Bearer invalid-token"},
             )
     finally:
@@ -177,7 +177,7 @@ def test_auth_logout_with_invalid_token(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.post(
-                "/api/auth/logout",
+                "/auth/logout",
                 headers={"Authorization": "Bearer invalid-token"},
             )
     finally:
@@ -195,7 +195,7 @@ def test_auth_verify_without_authorization_header(mock_search_service):
     app.dependency_overrides[get_auth_service] = lambda: mock_service
     try:
         with TestClient(app) as client:
-            response = client.get("/api/auth/verify")
+            response = client.get("/auth/verify")
     finally:
         app.dependency_overrides.clear()
 
@@ -211,7 +211,7 @@ def test_auth_logout_without_authorization_header(mock_search_service):
     app.dependency_overrides[get_auth_service] = lambda: mock_service
     try:
         with TestClient(app) as client:
-            response = client.post("/api/auth/logout")
+            response = client.post("/auth/logout")
     finally:
         app.dependency_overrides.clear()
 
@@ -228,7 +228,7 @@ def test_auth_verify_with_invalid_bearer_format(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.get(
-                "/api/auth/verify",
+                "/auth/verify",
                 headers={"Authorization": "InvalidFormat token"},
             )
     finally:
@@ -247,7 +247,7 @@ def test_auth_logout_with_invalid_bearer_format(mock_search_service):
     try:
         with TestClient(app) as client:
             response = client.post(
-                "/api/auth/logout",
+                "/auth/logout",
                 headers={"Authorization": "InvalidFormat token"},
             )
     finally:
