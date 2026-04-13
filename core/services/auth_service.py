@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import math
 import os
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import uuid4
 
@@ -23,7 +23,7 @@ from core.schemas.auth import (
 try:
     import bcrypt  # type: ignore
 except Exception:  # pragma: no cover - optional dependency path
-    bcrypt = None
+    bcrypt = None  # type: ignore
 
 
 class AuthError(Exception):
@@ -118,7 +118,7 @@ class AuthService:
         return False
 
     def _build_token(self, user: dict[str, Any]) -> str:
-        issued_at = datetime.now(UTC)
+        issued_at = datetime.now(timezone.utc)
         expires_at = issued_at + timedelta(hours=self.TOKEN_TTL_HOURS)
         payload = {
             "sub": str(user["id"]),
@@ -234,7 +234,7 @@ class AuthService:
         if not isinstance(latest_attempted_at, datetime):
             return self.LOCK_WINDOW_SECONDS
 
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         retry_until = latest_attempted_at + timedelta(seconds=self.LOCK_WINDOW_SECONDS)
         remaining = math.ceil((retry_until - now).total_seconds())
         return max(1, remaining)

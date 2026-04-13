@@ -357,3 +357,30 @@ class TestLayoutService(unittest.TestCase):
         self.mock_repo.delete_item.assert_called_once_with(
             section_id="99", item_id="10"
         )
+
+    def test_list_page_sections_success(self) -> None:
+        """[POSITIVE] list_page_sections mengembalikan daftar seksi dari page."""
+        from core.schemas.layout import ArticleSection, GridLayout
+
+        real_section = ArticleSection(
+            name="S1",
+            sortOrder=1,
+            isActive=True,
+            body="B1",
+            layout=GridLayout(rowLength=1),
+            components=[],
+        )
+        mock_page = PageResponse(id="1", slug="p1", title="T1", sections=[real_section])
+        self.mock_repo.get_page_by_slug.return_value = mock_page
+        self.mock_repo.list_sections.return_value = mock_page.sections
+
+        result = self.service.list_page_sections("p1")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].title, "S1")
+
+    def test_list_page_sections_not_found(self) -> None:
+        """[NEGATIVE] list_page_sections me-raise ValueError jika page tidak ada."""
+        self.mock_repo.get_page_by_slug.return_value = None
+
+        with self.assertRaises(ValueError):
+            self.service.list_page_sections("ghost")
