@@ -73,7 +73,6 @@ class TestLayoutService(unittest.TestCase):
                 sortOrder=2,
                 isActive=False,
                 body="Test inactive",
-                layout=GridLayout(rowLength=2),
             ),
         ]
 

@@ -118,19 +118,20 @@ class LayoutRepository:
         )
         section_id = sec_res[0]["id"]
 
-        layout_query = """
-            INSERT INTO layouts (section_id, type, metadata)
-            VALUES (%s, %s, %s) RETURNING id;
-        """
-        layout_metadata = section_data.layout.model_dump(exclude={"type"})
-        self.connection.execute_query(
-            layout_query,
-            (
-                section_id,
-                section_data.layout.type,
-                json.dumps(layout_metadata),
-            ),
-        )
+        if hasattr(section_data, "layout") and section_data.layout:
+            layout_query = """
+                INSERT INTO layouts (section_id, type, metadata)
+                VALUES (%s, %s, %s) RETURNING id;
+            """
+            layout_metadata = section_data.layout.model_dump(exclude={"type"})
+            self.connection.execute_query(
+                layout_query,
+                (
+                    section_id,
+                    section_data.layout.type,
+                    json.dumps(layout_metadata),
+                ),
+            )
 
         created_section = self.get_section(page_slug, str(section_id))
         if not created_section:
@@ -164,9 +165,11 @@ class LayoutRepository:
             "type": sec.get("type", "MULTI_ITEM"),
             "sortOrder": sec["sort_order"],
             "isActive": sec["is_active"],
-            "layout": layout_dict,
             **(sec.get("metadata") or {}),
         }
+
+        if layout_dict:
+            sec_payload["layout"] = layout_dict
 
         try:
             return TypeAdapter(SectionType).validate_python(sec_payload)

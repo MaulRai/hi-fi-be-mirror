@@ -74,7 +74,6 @@ class SectionBase(BaseModel):
     title: str = Field(..., alias="name")  # Mapping name (DB) to title (Test/Frontend)
     subtitle: Optional[str] = None
     type: str
-    layout: LayoutType
 
     # Fundamental Section Fields
     sort_order: int = Field(default=0, alias="sortOrder")
@@ -83,6 +82,7 @@ class SectionBase(BaseModel):
 
 class MultiItemSection(SectionBase):
     type: Literal["MULTI_ITEM"] = "MULTI_ITEM"
+    layout: LayoutType
     picture: FieldConfig = FieldConfig.NONE
     link: FieldConfig = FieldConfig.NONE
     category: FieldConfig = FieldConfig.NONE

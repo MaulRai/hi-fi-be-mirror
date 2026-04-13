@@ -19,7 +19,6 @@ MOCK_PAGE_RESPONSE = PageResponse(
             sortOrder=1,
             isActive=True,
             body="Isi konten router",
-            layout=GridLayout(rowLength=1),
         )
     ],
 )
@@ -121,7 +120,7 @@ def test_create_page_validation_error_duplicate_sort():
 
 def test_create_page_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import FieldConfig, GridLayout, MultiItemSection
+    from core.schemas.layout import FieldConfig, MultiItemSection
 
     mock_section = MultiItemSection(
         name="New Event Section",
@@ -166,14 +165,32 @@ def test_create_page_section_not_found():
     assert "tidak ditemukan" in response.json()["detail"]
 
 
+def test_create_page_section_invalid_type():
+    mock_service = MagicMock()
+    from core.schemas.layout import ArticleSection
+
+    # Mengembalikan type yg salah
+    mock_section = ArticleSection(name="Wrong", type="ARTICLE", body="Body")
+    mock_service.create_section.return_value = mock_section
+    client = _make_client(mock_service)
+
+    payload = {
+        "name": "New Event Section",
+        "type": "MULTI_ITEM",
+        "layout": {"type": "GRID", "rowLength": 3},
+    }
+
+    with __import__("pytest").raises(TypeError, match="Expected MultiItemSection"):
+        client.post("/v1/layout/page/test-page/section/multi-item", json=payload)
+
+
 def test_create_banner_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import BannerSection, GridLayout
+    from core.schemas.layout import BannerSection
 
     mock_section = BannerSection(
         name="Event Banner",
         type="BANNER",
-        layout=GridLayout(rowLength=1),
         picture="http://example.com/banner.jpg",
         target_url="http://example.com",
     )
@@ -183,7 +200,6 @@ def test_create_banner_section_success():
     payload = {
         "name": "Event Banner",
         "type": "BANNER",
-        "layout": {"type": "GRID", "rowLength": 1},
         "picture": "http://example.com/banner.jpg",
         "targetUrl": "http://example.com",
     }
@@ -203,7 +219,6 @@ def test_create_banner_section_not_found():
     payload = {
         "name": "Event Banner",
         "type": "BANNER",
-        "layout": {"type": "GRID", "rowLength": 1},
         "picture": "http://example.com/banner.jpg",
     }
 
@@ -212,15 +227,31 @@ def test_create_banner_section_not_found():
     assert "tidak ditemukan" in response.json()["detail"]
 
 
+def test_create_banner_section_invalid_type():
+    mock_service = MagicMock()
+    from core.schemas.layout import ArticleSection
+
+    # Mengembalikan type yg salah
+    mock_section = ArticleSection(name="Wrong", type="ARTICLE", body="Body")
+    mock_service.create_section.return_value = mock_section
+    client = _make_client(mock_service)
+
+    payload = {
+        "name": "Event Banner",
+        "type": "BANNER",
+        "picture": "http://example.com/banner.jpg",
+    }
+
+    with __import__("pytest").raises(TypeError, match="Expected BannerSection"):
+        client.post("/v1/layout/page/test-page/section/banner", json=payload)
+
+
 def test_create_article_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import ArticleSection, GridLayout
+    from core.schemas.layout import ArticleSection
 
     mock_section = ArticleSection(
-        name="News Article",
-        type="ARTICLE",
-        layout=GridLayout(rowLength=1),
-        body="This is an article body.",
+        name="News Article", type="ARTICLE", body="This is an article body."
     )
     mock_service.create_section.return_value = mock_section
     client = _make_client(mock_service)
@@ -228,7 +259,6 @@ def test_create_article_section_success():
     payload = {
         "name": "News Article",
         "type": "ARTICLE",
-        "layout": {"type": "GRID", "rowLength": 1},
         "body": "This is an article body.",
     }
 
@@ -247,7 +277,6 @@ def test_create_article_section_not_found():
     payload = {
         "name": "News Article",
         "type": "ARTICLE",
-        "layout": {"type": "GRID", "rowLength": 1},
         "body": "This is an article body.",
     }
 
@@ -258,12 +287,11 @@ def test_create_article_section_not_found():
 
 def test_list_page_sections_success():
     mock_service = MagicMock()
-    from core.schemas.layout import ArticleSection, GridLayout
+    from core.schemas.layout import ArticleSection
 
     mock_section = ArticleSection(
         name="News Article",
         type="ARTICLE",
-        layout=GridLayout(rowLength=1),
         body="This is an article body.",
     )
     mock_service.list_page_sections.return_value = [mock_section]
@@ -289,7 +317,7 @@ def test_list_page_sections_not_found():
 
 def test_get_page_section_success():
     mock_service = MagicMock()
-    from core.schemas.layout import FieldConfig, GridLayout, MultiItemSection
+    from core.schemas.layout import FieldConfig, MultiItemSection
 
     mock_section = MultiItemSection(
         name="Found Section",
@@ -410,6 +438,25 @@ def test_list_section_items_section_not_found():
 
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
+
+
+def test_create_article_section_invalid_type():
+    mock_service = MagicMock()
+    from core.schemas.layout import BannerSection
+
+    # Mengembalikan type yg salah
+    mock_section = BannerSection(name="Wrong", type="BANNER", picture="pic.jpg")
+    mock_service.create_section.return_value = mock_section
+    client = _make_client(mock_service)
+
+    payload = {
+        "name": "News Article",
+        "type": "ARTICLE",
+        "body": "This is the body of the article.",
+    }
+
+    with __import__("pytest").raises(TypeError, match="Expected ArticleSection"):
+        client.post("/v1/layout/page/test-page/section/article", json=payload)
 
 
 def test_get_section_item_success():
