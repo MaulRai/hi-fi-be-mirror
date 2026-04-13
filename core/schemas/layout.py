@@ -20,6 +20,7 @@ class BaseLayout(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     type: str
+    variant: Optional[str] = None
 
 
 class GridLayout(BaseLayout):
