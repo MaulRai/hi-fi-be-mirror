@@ -1,5 +1,3 @@
-import logging
-
 from fastapi.testclient import TestClient
 
 from core.schemas.layout import PageCreate, PageResponse
@@ -32,7 +30,7 @@ def test_service_list_pages_returns_pages():
     assert pages[0].slug == "home"
 
 
-def test_create_layout_page_embedding_failure_logs(caplog):
+def test_create_layout_page_success_syncs_search():
     # repository returns a page successfully
     class FakeRepo:
         def create_page(self, page_data: PageCreate):
@@ -46,29 +44,22 @@ def test_create_layout_page_embedding_failure_logs(caplog):
                 }
             )
 
-    # search service raises when generating embedding but provides sync method
-    class BrokenEmbeddings:
-        def embed_query(self, q):
-            raise RuntimeError("embedding failed")
-
     class FakeSearch:
-        def _get_embeddings(self):
-            return BrokenEmbeddings()
+        def __init__(self):
+            self.synced = False
 
         def sync_layout_page(self, slug: str, title: str):
+            self.synced = True
             return None
 
-    svc = LayoutService(repository=FakeRepo(), search_service=FakeSearch())
+    fake_search = FakeSearch()
+    svc = LayoutService(repository=FakeRepo(), search_service=fake_search)
 
-    caplog.set_level(logging.WARNING)
     page_in = PageCreate.model_validate({"slug": "x", "title": "t", "metadata": {}})
     resp = svc.create_layout_page(page_in)
 
     assert resp.slug == "x"
-    # ensure the warning about embedding failure was logged
-    assert any(
-        "SearchService embedding failed" in r.getMessage() for r in caplog.records
-    )
+    assert fake_search.synced is True
 
 
 def test_router_list_pages_endpoint_override_dependency():
@@ -90,7 +81,7 @@ def test_router_list_pages_endpoint_override_dependency():
     app.dependency_overrides[get_layout_service] = lambda: FakeService()
 
     client = TestClient(app)
-    r = client.get("/v1/layout/page")
+    r = client.get("/content/page")
     assert r.status_code == 200
     j = r.json()
     assert isinstance(j, list)

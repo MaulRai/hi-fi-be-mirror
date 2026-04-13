@@ -42,7 +42,7 @@ def test_create_page_endpoint():
     client = _make_client(mock_service)
 
     payload = {"slug": "test-page", "title": "Test Page", "sections": []}
-    response = client.post("/v1/layout/page", json=payload)
+    response = client.post("/content/page", json=payload)
 
     assert response.status_code == 200
     assert response.json()["slug"] == "test-page"
@@ -54,7 +54,7 @@ def test_get_page_endpoint_success():
     mock_service.get_layout_page.return_value = MOCK_PAGE_RESPONSE
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page")
+    response = client.get("/content/page/test-page")
 
     assert response.status_code == 200
     assert response.json()["slug"] == "test-page"
@@ -66,7 +66,7 @@ def test_get_page_endpoint_not_found():
     mock_service.get_layout_page.return_value = None
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/none")
+    response = client.get("/content/page/none")
 
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
@@ -77,7 +77,7 @@ def test_list_layout_pages_success():
     mock_service.list_pages.return_value = [MOCK_PAGE_RESPONSE]
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page")
+    response = client.get("/content/page")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
@@ -89,7 +89,7 @@ def test_delete_page_endpoint_success():
     mock_service.delete_layout_page.return_value = True
     client = _make_client(mock_service)
 
-    response = client.delete("/v1/layout/page/test-page")
+    response = client.delete("/content/page/test-page")
 
     assert response.status_code == 200
     assert response.json()["message"] == "Page berhasil dihapus"
@@ -100,7 +100,7 @@ def test_delete_page_endpoint_fail():
     mock_service.delete_layout_page.return_value = False
     client = _make_client(mock_service)
 
-    response = client.delete("/v1/layout/page/none")
+    response = client.delete("/content/page/none")
 
     assert response.status_code == 400
     assert "Gagal menghapus" in response.json()["detail"]
@@ -112,7 +112,7 @@ def test_create_page_validation_error_duplicate_sort():
     client = _make_client(mock_service)
 
     payload = {"slug": "error", "title": "Error", "sections": []}
-    response = client.post("/v1/layout/page", json=payload)
+    response = client.post("/content/page", json=payload)
 
     assert response.status_code == 400
     assert "Duplikat sortOrder" in response.json()["detail"]
@@ -141,7 +141,7 @@ def test_create_page_section_success():
         "link": "MANDATORY",
     }
 
-    response = client.post("/v1/layout/page/test-page/section/multi-item", json=payload)
+    response = client.post("/content/page/test-page/section/multi-item", json=payload)
 
     assert response.status_code == 200
     assert response.json()["name"] == "New Event Section"
@@ -160,7 +160,7 @@ def test_create_page_section_not_found():
         "layout": {"type": "GRID", "rowLength": 3},
     }
 
-    response = client.post("/v1/layout/page/none/section/multi-item", json=payload)
+    response = client.post("/content/page/none/section/multi-item", json=payload)
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
 
@@ -181,7 +181,7 @@ def test_create_page_section_invalid_type():
     }
 
     with __import__("pytest").raises(TypeError, match="Expected MultiItemSection"):
-        client.post("/v1/layout/page/test-page/section/multi-item", json=payload)
+        client.post("/content/page/test-page/section/multi-item", json=payload)
 
 
 def test_create_banner_section_success():
@@ -204,7 +204,7 @@ def test_create_banner_section_success():
         "targetUrl": "http://example.com",
     }
 
-    response = client.post("/v1/layout/page/test-page/section/banner", json=payload)
+    response = client.post("/content/page/test-page/section/banner", json=payload)
 
     assert response.status_code == 200
     assert response.json()["name"] == "Event Banner"
@@ -222,7 +222,7 @@ def test_create_banner_section_not_found():
         "picture": "http://example.com/banner.jpg",
     }
 
-    response = client.post("/v1/layout/page/none/section/banner", json=payload)
+    response = client.post("/content/page/none/section/banner", json=payload)
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
 
@@ -243,7 +243,7 @@ def test_create_banner_section_invalid_type():
     }
 
     with __import__("pytest").raises(TypeError, match="Expected BannerSection"):
-        client.post("/v1/layout/page/test-page/section/banner", json=payload)
+        client.post("/content/page/test-page/section/banner", json=payload)
 
 
 def test_create_article_section_success():
@@ -262,7 +262,7 @@ def test_create_article_section_success():
         "body": "This is an article body.",
     }
 
-    response = client.post("/v1/layout/page/test-page/section/article", json=payload)
+    response = client.post("/content/page/test-page/section/article", json=payload)
 
     assert response.status_code == 200
     assert response.json()["name"] == "News Article"
@@ -280,7 +280,7 @@ def test_create_article_section_not_found():
         "body": "This is an article body.",
     }
 
-    response = client.post("/v1/layout/page/none/section/article", json=payload)
+    response = client.post("/content/page/none/section/article", json=payload)
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
 
@@ -297,7 +297,7 @@ def test_list_page_sections_success():
     mock_service.list_page_sections.return_value = [mock_section]
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page/section")
+    response = client.get("/content/page/test-page/section")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
@@ -309,7 +309,7 @@ def test_list_page_sections_not_found():
     mock_service.list_page_sections.side_effect = ValueError("Page tidak ditemukan.")
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/none/section")
+    response = client.get("/content/page/none/section")
 
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
@@ -329,7 +329,7 @@ def test_get_page_section_success():
     mock_service.get_section.return_value = mock_section
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page/section/sec-1")
+    response = client.get("/content/page/test-page/section/sec-1")
 
     assert response.status_code == 200
     assert response.json()["name"] == "Found Section"
@@ -341,7 +341,7 @@ def test_get_page_section_not_found():
     mock_service.get_section.return_value = None
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page/section/sec-999")
+    response = client.get("/content/page/test-page/section/sec-999")
 
     assert response.status_code == 404
     assert "Section tidak ditemukan" in response.json()["detail"]
@@ -352,7 +352,7 @@ def test_delete_page_section_success():
     mock_service.delete_section.return_value = True
     client = _make_client(mock_service)
 
-    response = client.delete("/v1/layout/page/test-page/section/sec-1")
+    response = client.delete("/content/page/test-page/section/sec-1")
 
     assert response.status_code == 200
     assert response.json()["message"] == "Section berhasil dihapus"
@@ -363,7 +363,7 @@ def test_delete_page_section_fail():
     mock_service.delete_section.return_value = False
     client = _make_client(mock_service)
 
-    response = client.delete("/v1/layout/page/test-page/section/none")
+    response = client.delete("/content/page/test-page/section/none")
 
     assert response.status_code == 400
     assert "Gagal menghapus section" in response.json()["detail"]
@@ -386,7 +386,7 @@ def test_create_section_item_success():
         "attribute": {"label": "New"},
         "sectionId": 10,
     }
-    response = client.post("/v1/layout/page/test-page/section/10/item", json=payload)
+    response = client.post("/content/page/test-page/section/10/item", json=payload)
 
     assert response.status_code == 200
     assert response.json()["name"] == "Item One"
@@ -403,7 +403,7 @@ def test_create_section_item_validation_error():
         "attribute": {},
         "sectionId": 12,
     }
-    response = client.post("/v1/layout/page/test-page/section/10/item", json=payload)
+    response = client.post("/content/page/test-page/section/10/item", json=payload)
 
     assert response.status_code == 400
     assert "mismatch" in response.json()["detail"]
@@ -422,7 +422,7 @@ def test_list_section_items_success():
     ]
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page/section/10/item")
+    response = client.get("/content/page/test-page/section/10/item")
 
     assert response.status_code == 200
     assert len(response.json()) == 1
@@ -434,7 +434,7 @@ def test_list_section_items_section_not_found():
     mock_service.list_items.side_effect = ValueError("Section tidak ditemukan.")
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page/section/404/item")
+    response = client.get("/content/page/test-page/section/404/item")
 
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
@@ -456,7 +456,7 @@ def test_create_article_section_invalid_type():
     }
 
     with __import__("pytest").raises(TypeError, match="Expected ArticleSection"):
-        client.post("/v1/layout/page/test-page/section/article", json=payload)
+        client.post("/content/page/test-page/section/article", json=payload)
 
 
 def test_get_section_item_success():
@@ -470,7 +470,7 @@ def test_get_section_item_success():
     }
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page/section/10/item/2")
+    response = client.get("/content/page/test-page/section/10/item/2")
 
     assert response.status_code == 200
     assert response.json()["id"] == 2
@@ -481,7 +481,7 @@ def test_get_section_item_not_found():
     mock_service.get_item.return_value = None
     client = _make_client(mock_service)
 
-    response = client.get("/v1/layout/page/test-page/section/10/item/999")
+    response = client.get("/content/page/test-page/section/10/item/999")
 
     assert response.status_code == 404
     assert "Item tidak ditemukan" in response.json()["detail"]
@@ -492,7 +492,7 @@ def test_delete_section_item_success():
     mock_service.delete_item.return_value = True
     client = _make_client(mock_service)
 
-    response = client.delete("/v1/layout/page/test-page/section/10/item/1")
+    response = client.delete("/content/page/test-page/section/10/item/1")
 
     assert response.status_code == 200
     assert response.json()["message"] == "Item berhasil dihapus"
@@ -503,7 +503,7 @@ def test_delete_section_item_section_not_found():
     mock_service.delete_item.side_effect = ValueError("Section tidak ditemukan.")
     client = _make_client(mock_service)
 
-    response = client.delete("/v1/layout/page/test-page/section/404/item/1")
+    response = client.delete("/content/page/test-page/section/404/item/1")
 
     assert response.status_code == 404
     assert "tidak ditemukan" in response.json()["detail"]
@@ -514,7 +514,7 @@ def test_delete_section_item_fail_not_deleted():
     mock_service.delete_item.return_value = False
     client = _make_client(mock_service)
 
-    response = client.delete("/v1/layout/page/test-page/section/10/item/999")
+    response = client.delete("/content/page/test-page/section/10/item/999")
 
     assert response.status_code == 400
     assert "Gagal menghapus item" in response.json()["detail"]

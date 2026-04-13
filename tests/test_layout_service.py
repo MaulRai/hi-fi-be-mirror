@@ -164,28 +164,6 @@ class TestLayoutService(unittest.TestCase):
         self.mock_repo.get_section.assert_called_once_with("schedule-page", "sec-1")
         self.mock_repo.list_items.assert_called_once_with(section_id="sec-1")
 
-    def test_list_page_sections_success(self) -> None:
-        """[POSITIVE] Mengembalikan list aktif section."""
-        from core.schemas.layout import GridLayout, MultiItemSection
-
-        sec = MultiItemSection(
-            name="Sec",
-            type="MULTI_ITEM",
-            layout=GridLayout(rowLength=1),
-            showMoreUrl=None,
-        )
-        mock_page = PageResponse(id="p1", slug="page-1", title="Title", sections=[sec])
-        self.mock_repo.get_page_by_slug.return_value = mock_page
-        self.mock_repo.list_sections.return_value = [sec]
-        result = self.service.list_page_sections("page-1")
-        self.assertEqual(len(result), 1)
-
-    def test_list_page_sections_not_found(self) -> None:
-        """[NEGATIVE] Error jika page tidak ditemukan."""
-        self.mock_repo.get_page_by_slug.return_value = None
-        with self.assertRaises(ValueError):
-            self.service.list_page_sections("none")
-
     def test_delete_section(self) -> None:
         """[POSITIVE] Memastikan service memanggil repo delete_section."""
         self.mock_repo.delete_section.return_value = True
@@ -195,12 +173,6 @@ class TestLayoutService(unittest.TestCase):
         self.mock_repo.delete_section.assert_called_once_with(
             "schedule-page", "sec-123"
         )
-
-    def test_get_layout_page_not_found(self) -> None:
-        """[NEGATIVE] Mengembalikan None jika Page tidak ditemukan."""
-        self.mock_repo.get_page_by_slug.return_value = None
-        result = self.service.get_layout_page("non-existent")
-        self.assertIsNone(result)
 
     def test_create_page_search_exception(self) -> None:
         """[EDGE] Tetap menyimpan Page meskipun SearchService (embedding) error."""
@@ -438,15 +410,13 @@ class TestLayoutService(unittest.TestCase):
 
     def test_list_page_sections_success(self) -> None:
         """[POSITIVE] list_page_sections mengembalikan daftar seksi dari page."""
-        from core.schemas.layout import ArticleSection, GridLayout
+        from core.schemas.layout import ArticleSection
 
         real_section = ArticleSection(
             name="S1",
             sortOrder=1,
             isActive=True,
             body="B1",
-            layout=GridLayout(rowLength=1),
-            components=[],
         )
         mock_page = PageResponse(id="1", slug="p1", title="T1", sections=[real_section])
         self.mock_repo.get_page_by_slug.return_value = mock_page
