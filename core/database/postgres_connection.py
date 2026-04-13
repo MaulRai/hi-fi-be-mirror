@@ -10,31 +10,33 @@ load_dotenv()
 
 class PostgresConnection:
     def __init__(self) -> None:
-        conn_string = os.getenv("CONNSTRING")
-        if not conn_string:
+        self._conn_string = os.getenv("CONNSTRING")
+        if not self._conn_string:
             raise ValueError(
                 "Environment variable CONNSTRING wajib diisi untuk PostgreSQL"
             )
 
         # Resolving path ke sertifikat secara dinamis (SCRUM-212)
-        # Menjamin koneksi SSL tetap jalan meskipun path di tiap laptop berbeda
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        project_root = os.path.dirname(os.path.dirname(current_dir))
+        cert_path = os.path.join(project_root, "certs", "ca.pem")
+
+        if os.path.exists(cert_path) and "sslrootcert" not in self._conn_string:
+            prefix = "&" if "?" in self._conn_string else "?"
+            self._conn_string += f"{prefix}sslrootcert={cert_path}"
+
+        self._connection = None
+        self._connect()
+        self._create_tables_if_not_exists()
+
+    def _connect(self) -> None:
+        """Establishes or re-establishes the database connection."""
         try:
-            current_dir = os.path.dirname(os.path.abspath(__file__))
-            project_root = os.path.dirname(os.path.dirname(current_dir))
-            cert_path = os.path.join(project_root, "certs", "ca.pem")
-
-            # Jika file sertifikat ada dan belum tertulis di CONNSTRING, tambahkan otomatis
-            if os.path.exists(cert_path) and "sslrootcert" not in conn_string:
-                prefix = "&" if "?" in conn_string else "?"
-                conn_string += f"{prefix}sslrootcert={cert_path}"
-
             self._connection = psycopg2.connect(
-                conn_string, cursor_factory=RealDictCursor
+                self._conn_string, cursor_factory=RealDictCursor
             )
         except Exception as e:
             raise ConnectionError(f"Gagal connect ke PostgreSQL: {str(e)}") from e
-
-        self._create_tables_if_not_exists()
 
     def _create_tables_if_not_exists(self) -> None:
         """Initialize tables for SCRUM-208 Universal Layout Management."""
@@ -173,15 +175,31 @@ class PostgresConnection:
     def execute_query(
         self, query: str, params: Optional[tuple] = None, commit: bool = True
     ) -> List[Dict[str, Any]]:
-        with self._connection.cursor() as cursor:
-            cursor.execute(query, params)
-            if commit:
-                self._connection.commit()
+        # Auto-reconnect jika koneksi terputus (SCRUM-216)
+        if self._connection is None or self._connection.closed > 0:
+            self._connect()
 
-            # If the query was fetching something, return it
-            if cursor.description:
-                return [dict(row) for row in cursor.fetchall()]
-            return []
+        assert self._connection is not None  # nosec B101
+        try:
+            with self._connection.cursor() as cursor:
+                cursor.execute(query, params)
+                if commit:
+                    self._connection.commit()
+
+                if cursor.description:
+                    return [dict(row) for row in cursor.fetchall()]
+                return []
+        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+            # Jika gagal karena koneksi tiba-tiba mati, coba connect sekali lagi
+            self._connect()
+            assert self._connection is not None  # nosec B101
+            with self._connection.cursor() as cursor:
+                cursor.execute(query, params)
+                if commit:
+                    self._connection.commit()
+                if cursor.description:
+                    return [dict(row) for row in cursor.fetchall()]
+                return []
 
     def close(self) -> None:
         if self._connection:
