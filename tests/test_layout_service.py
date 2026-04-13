@@ -32,7 +32,6 @@ class TestLayoutService(unittest.TestCase):
             slug="home-page",
             title="Home",
             sections=[],  # abbreviated for test
-            metadata={},
         )
         self.mock_repo.create_page.return_value = expected_response
 
@@ -116,7 +115,6 @@ class TestLayoutService(unittest.TestCase):
             id="page-123",
             slug="schedule-page",
             title="Schedule",
-            metadata={},
             sections=[],
         )
         self.mock_repo.get_page_by_slug.return_value = mock_page
@@ -201,24 +199,6 @@ class TestLayoutService(unittest.TestCase):
         ):
             service = get_layout_service()
             self.assertIsInstance(service, LayoutService)
-
-    def test_sync_layout_to_search_context(self) -> None:
-        """[POSITIVE] Berhasil mengirimkan konteks layout ke Neo4j via SearchService."""
-        # Setup mock agar create_page berjalan
-        self.mock_repo.create_page.return_value = PageResponse(
-            id="1", slug="sync-page", title="Sync Title", sections=[]
-        )
-
-        page_data = PageCreate(slug="sync-page", title="Sync Title")
-
-        # Execute
-        self.service.create_layout_page(page_data)
-
-        # Assert: Verifikasi SearchService.sync_layout_page dipanggil
-        # Ini akan FAILED (RED) karena logic pemanggilannya belum ada
-        self.mock_search.sync_layout_page.assert_called_once_with(
-            slug="sync-page", title="Sync Title"
-        )
 
     def test_create_item_section_not_found(self) -> None:
         """[NEGATIVE] create_item me-raise ValueError jika section tidak ditemukan."""

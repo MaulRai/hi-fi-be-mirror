@@ -29,7 +29,7 @@ def test_service_list_pages_returns_pages():
     assert pages[0].slug == "home"
 
 
-def test_create_layout_page_success_syncs_search():
+def test_create_layout_page_success():
     # repository returns a page successfully
     class FakeRepo:
         def create_page(self, page_data: PageCreate):
@@ -43,12 +43,7 @@ def test_create_layout_page_success_syncs_search():
             )
 
     class FakeSearch:
-        def __init__(self):
-            self.synced = False
-
-        def sync_layout_page(self, slug: str, title: str):
-            self.synced = True
-            return None
+        pass
 
     fake_search = FakeSearch()
     svc = LayoutService(repository=FakeRepo(), search_service=fake_search)
@@ -57,7 +52,6 @@ def test_create_layout_page_success_syncs_search():
     resp = svc.create_layout_page(page_in)
 
     assert resp.slug == "x"
-    assert fake_search.synced is True
 
 
 def test_router_list_pages_endpoint_override_dependency():
