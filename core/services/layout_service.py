@@ -23,18 +23,6 @@ class LayoutService:
     def create_layout_page(self, page_data: PageCreate) -> PageResponse:
         """Saves a page using repository with sortOrder validation and Search indexing."""
 
-        # SearchService Integration: Generate embedding from page title
-        # In real scenario, we'll combine all section contents too.
-        page_content = page_data.title
-        import logging
-
-        try:
-            embedding = self.search_service._get_embeddings().embed_query(page_content)
-            page_data.metadata["embedding"] = embedding
-        except Exception as e:
-            # Fallback if AI service is down
-            logging.warning(f"SearchService embedding failed: {e}")
-
         response = self.repository.create_page(page_data)
 
         # 3. Synchronize to Neo4j Search Context
