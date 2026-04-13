@@ -56,23 +56,6 @@ def list_layout_pages(
     return service.list_pages()
 
 
-@router.delete(
-    "/page/{slug}", status_code=status.HTTP_200_OK, dependencies=[Depends(verify_admin)]
-)
-def delete_layout_page(
-    slug: str,
-    service: Annotated[LayoutService, Depends(get_layout_service)],
-):
-    """Deletes a layout page and its children."""
-    success = service.delete_layout_page(slug)
-    if not success:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Gagal menghapus page '{slug}' atau page tidak ditemukan.",
-        )
-    return {"message": "Page berhasil dihapus"}
-
-
 @router.post("/page/{slug}/section/multi-item", dependencies=[Depends(verify_admin)])
 def create_multi_item_section(
     slug: str,
@@ -263,3 +246,22 @@ def delete_section_item(
             detail="Gagal menghapus item atau item tidak ditemukan.",
         )
     return {"message": "Item berhasil dihapus"}
+
+
+@router.delete(
+    "/page/{slug:path}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(verify_admin)],
+)
+def delete_layout_page(
+    slug: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+):
+    """Deletes a layout page and its children."""
+    success = service.delete_layout_page(slug)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Gagal menghapus page '{slug}' atau page tidak ditemukan.",
+        )
+    return {"message": "Page berhasil dihapus"}
