@@ -11,7 +11,6 @@ MOCK_PAGE_RESPONSE = PageResponse(
     id="node-123",
     slug="test-page",
     title="Test Page",
-    metadata={"author": "Unit Test"},
     sections=[
         ArticleSection(
             id="sec-1",
