@@ -23,3 +23,4 @@ argon2-cffi
 torch
 sentence-transformers
 psycopg2-binary
+cloudinary

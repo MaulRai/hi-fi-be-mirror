@@ -1,13 +1,15 @@
 import json
 from typing import Optional
 
+from pydantic import TypeAdapter
+
 from core.database.postgres_connection import PostgresConnection
 from core.schemas.layout import (
     ItemCreate,
     ItemResponse,
-    MultiItemSection,
     PageCreate,
     PageResponse,
+    SectionType,
 )
 
 
@@ -19,15 +21,15 @@ class LayoutRepository:
         """Saves a page and its hierarchy in PostgreSQL."""
         # 1. UPSERT Page
         page_query = """
-            INSERT INTO pages (slug, title, metadata)
-            VALUES (%s, %s, %s)
+            INSERT INTO pages (slug, title)
+            VALUES (%s, %s)
             ON CONFLICT (slug) DO UPDATE
-            SET title = EXCLUDED.title, metadata = EXCLUDED.metadata
+            SET title = EXCLUDED.title
             RETURNING slug;
         """
         self.connection.execute_query(
             page_query,
-            (page_data.slug, page_data.title, json.dumps(page_data.metadata)),
+            (page_data.slug, page_data.title),
         )
 
         # Re-fetch everything recursively to return the response
@@ -51,7 +53,6 @@ class LayoutRepository:
                 "id": p_node["slug"],
                 "slug": p_node["slug"],
                 "title": p_node["title"],
-                "metadata": p_node["metadata"],
                 "sections": [],
             }
         )
@@ -75,7 +76,7 @@ class LayoutRepository:
             return len(res) > 0
         return False
 
-    def list_sections(self, page_slug: str) -> list[MultiItemSection]:
+    def list_sections(self, page_slug: str) -> list[SectionType]:
         sec_res = self.connection.execute_query(
             "SELECT id FROM sections WHERE page_slug = %s ORDER BY sort_order ASC",
             (page_slug,),
@@ -87,9 +88,7 @@ class LayoutRepository:
                 sections.append(section)
         return sections
 
-    def create_section(
-        self, page_slug: str, section_data: MultiItemSection
-    ) -> MultiItemSection:
+    def create_section(self, page_slug: str, section_data: SectionType) -> SectionType:
         sec_query = """
             INSERT INTO sections (page_slug, name, type, sort_order, is_active, metadata)
             VALUES (%s, %s, %s, %s, %s, %s) RETURNING id;
@@ -102,7 +101,6 @@ class LayoutRepository:
                 "layout",
                 "sort_order",
                 "is_active",
-                "components",
             }
         )
 
@@ -119,28 +117,27 @@ class LayoutRepository:
         )
         section_id = sec_res[0]["id"]
 
-        layout_query = """
-            INSERT INTO layouts (section_id, type, metadata)
-            VALUES (%s, %s, %s) RETURNING id;
-        """
-        layout_metadata = section_data.layout.model_dump(exclude={"type"})
-        self.connection.execute_query(
-            layout_query,
-            (
-                section_id,
-                section_data.layout.type,
-                json.dumps(layout_metadata),
-            ),
-        )
+        if hasattr(section_data, "layout") and section_data.layout:
+            layout_query = """
+                INSERT INTO layouts (section_id, type, metadata)
+                VALUES (%s, %s, %s) RETURNING id;
+            """
+            layout_metadata = section_data.layout.model_dump(exclude={"type"})
+            self.connection.execute_query(
+                layout_query,
+                (
+                    section_id,
+                    section_data.layout.type,
+                    json.dumps(layout_metadata),
+                ),
+            )
 
         created_section = self.get_section(page_slug, str(section_id))
         if not created_section:
             raise RuntimeError("Gagal memuat ulang Section yang baru dibuat.")
         return created_section
 
-    def get_section(
-        self, page_slug: str, section_id: str
-    ) -> Optional[MultiItemSection]:
+    def get_section(self, page_slug: str, section_id: str) -> Optional[SectionType]:
         sec_res = self.connection.execute_query(
             "SELECT * FROM sections WHERE page_slug = %s AND id = %s",
             (page_slug, section_id),
@@ -167,12 +164,14 @@ class LayoutRepository:
             "type": sec.get("type", "MULTI_ITEM"),
             "sortOrder": sec["sort_order"],
             "isActive": sec["is_active"],
-            "layout": layout_dict,
             **(sec.get("metadata") or {}),
         }
 
+        if layout_dict:
+            sec_payload["layout"] = layout_dict
+
         try:
-            return MultiItemSection.model_validate(sec_payload)
+            return TypeAdapter(SectionType).validate_python(sec_payload)
         except Exception:
             return None
 
@@ -260,7 +259,7 @@ class LayoutRepository:
     def list_pages(self) -> list[PageResponse]:
         """Return all pages (slug, title, metadata)."""
         res = self.connection.execute_query(
-            "SELECT slug, title, metadata FROM pages ORDER BY slug ASC",
+            "SELECT slug, title FROM pages ORDER BY slug ASC",
             (),
         )
         pages: list[PageResponse] = []
@@ -271,7 +270,6 @@ class LayoutRepository:
                         "id": p["slug"],
                         "slug": p["slug"],
                         "title": p["title"],
-                        "metadata": p.get("metadata") or {},
                         "sections": [],
                     }
                 )

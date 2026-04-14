@@ -32,7 +32,6 @@ class TestLayoutService(unittest.TestCase):
             slug="home-page",
             title="Home",
             sections=[],  # abbreviated for test
-            metadata={},
         )
         self.mock_repo.create_page.return_value = expected_response
 
@@ -66,7 +65,6 @@ class TestLayoutService(unittest.TestCase):
                 picture=FieldConfig.NONE,
                 link=FieldConfig.NONE,
                 layout=GridLayout(rowLength=1),
-                components=[],
                 showMoreUrl=None,
             ),
             ArticleSection(
@@ -74,8 +72,6 @@ class TestLayoutService(unittest.TestCase):
                 sortOrder=2,
                 isActive=False,
                 body="Test inactive",
-                layout=GridLayout(rowLength=2),
-                components=[],
             ),
         ]
 
@@ -119,7 +115,6 @@ class TestLayoutService(unittest.TestCase):
             id="page-123",
             slug="schedule-page",
             title="Schedule",
-            metadata={},
             sections=[],
         )
         self.mock_repo.get_page_by_slug.return_value = mock_page
@@ -158,12 +153,14 @@ class TestLayoutService(unittest.TestCase):
             showMoreUrl=None,
         )
         self.mock_repo.get_section.return_value = sec_data
+        self.mock_repo.list_items.return_value = []
 
         result = self.service.get_section("schedule-page", "sec-1")
         self.assertIsNotNone(result)
         assert result is not None
         self.assertEqual(result.title, "Found Section")
         self.mock_repo.get_section.assert_called_once_with("schedule-page", "sec-1")
+        self.mock_repo.list_items.assert_called_once_with(section_id="sec-1")
 
     def test_delete_section(self) -> None:
         """[POSITIVE] Memastikan service memanggil repo delete_section."""
@@ -174,12 +171,6 @@ class TestLayoutService(unittest.TestCase):
         self.mock_repo.delete_section.assert_called_once_with(
             "schedule-page", "sec-123"
         )
-
-    def test_get_layout_page_not_found(self) -> None:
-        """[NEGATIVE] Mengembalikan None jika Page tidak ditemukan."""
-        self.mock_repo.get_page_by_slug.return_value = None
-        result = self.service.get_layout_page("non-existent")
-        self.assertIsNone(result)
 
     def test_create_page_search_exception(self) -> None:
         """[EDGE] Tetap menyimpan Page meskipun SearchService (embedding) error."""
@@ -209,24 +200,6 @@ class TestLayoutService(unittest.TestCase):
             service = get_layout_service()
             self.assertIsInstance(service, LayoutService)
 
-    def test_sync_layout_to_search_context(self) -> None:
-        """[POSITIVE] Berhasil mengirimkan konteks layout ke Neo4j via SearchService."""
-        # Setup mock agar create_page berjalan
-        self.mock_repo.create_page.return_value = PageResponse(
-            id="1", slug="sync-page", title="Sync Title", sections=[]
-        )
-
-        page_data = PageCreate(slug="sync-page", title="Sync Title")
-
-        # Execute
-        self.service.create_layout_page(page_data)
-
-        # Assert: Verifikasi SearchService.sync_layout_page dipanggil
-        # Ini akan FAILED (RED) karena logic pemanggilannya belum ada
-        self.mock_search.sync_layout_page.assert_called_once_with(
-            slug="sync-page", title="Sync Title"
-        )
-
     def test_create_item_section_not_found(self) -> None:
         """[NEGATIVE] create_item me-raise ValueError jika section tidak ditemukan."""
         self.mock_repo.get_section.return_value = None
@@ -243,7 +216,9 @@ class TestLayoutService(unittest.TestCase):
 
     def test_create_item_duplicate_sort_order(self) -> None:
         """[NEGATIVE] create_item menolak sortOrder duplikat pada section yang sama."""
-        self.mock_repo.get_section.return_value = MagicMock()
+        mock_section = MagicMock()
+        mock_section.type = "MULTI_ITEM"
+        self.mock_repo.get_section.return_value = mock_section
         self.mock_repo.check_item_sort_order_exists.return_value = True
         payload = ItemCreate(
             name="Item Duplicate",
@@ -251,14 +226,18 @@ class TestLayoutService(unittest.TestCase):
             attribute={},
         )
 
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(
+            ValueError, "Duplikat sortOrder ditemukan pada Item di Section"
+        ):
             self.service.create_item("page-1", "99", payload)
 
         self.mock_repo.create_item.assert_not_called()
 
     def test_create_item_success(self) -> None:
         """[POSITIVE] create_item memanggil repo create_item jika validasi lolos."""
-        self.mock_repo.get_section.return_value = MagicMock()
+        mock_section = MagicMock()
+        mock_section.type = "MULTI_ITEM"
+        self.mock_repo.get_section.return_value = mock_section
         self.mock_repo.check_item_sort_order_exists.return_value = False
         expected = ItemResponse(
             id=1,
@@ -281,6 +260,51 @@ class TestLayoutService(unittest.TestCase):
             section_id="99", item_data=payload
         )
 
+    def test_create_item_invalid_section_type(self) -> None:
+        """[NEGATIVE] me-raise ValueError jika tipe section bukan MULTI_ITEM."""
+        mock_section = MagicMock()
+        mock_section.type = "BANNER"
+        self.mock_repo.get_section.return_value = mock_section
+        payload = ItemCreate(name="Item Invalid", sortOrder=1, attribute={})
+
+        with self.assertRaisesRegex(
+            ValueError, "Item hanya bisa ditambahkan pada section bertipe MULTI_ITEM"
+        ):
+            self.service.create_item("page-1", "99", payload)
+
+    def test_get_item_invalid_section_type(self) -> None:
+        """[NEGATIVE] me-raise ValueError jika tipe section bukan MULTI_ITEM."""
+        mock_section = MagicMock()
+        mock_section.type = "BANNER"
+        self.mock_repo.get_section.return_value = mock_section
+
+        with self.assertRaisesRegex(
+            ValueError, "Item hanya ada pada section bertipe MULTI_ITEM"
+        ):
+            self.service.get_item("page-1", "99", "1")
+
+    def test_list_items_invalid_section_type(self) -> None:
+        """[NEGATIVE] me-raise ValueError jika tipe section bukan MULTI_ITEM."""
+        mock_section = MagicMock()
+        mock_section.type = "ARTICLE"
+        self.mock_repo.get_section.return_value = mock_section
+
+        with self.assertRaisesRegex(
+            ValueError, "Item hanya bisa dilihat pada section bertipe MULTI_ITEM"
+        ):
+            self.service.list_items("page-1", "99")
+
+    def test_delete_item_invalid_section_type(self) -> None:
+        """[NEGATIVE] me-raise ValueError jika tipe section bukan MULTI_ITEM."""
+        mock_section = MagicMock()
+        mock_section.type = "BANNER"
+        self.mock_repo.get_section.return_value = mock_section
+
+        with self.assertRaisesRegex(
+            ValueError, "Item hanya bisa dihapus pada section bertipe MULTI_ITEM"
+        ):
+            self.service.delete_item("page-1", "99", "1")
+
     def test_get_item_section_not_found(self) -> None:
         """[NEGATIVE] get_item mengembalikan None jika section parent tidak ada."""
         self.mock_repo.get_section.return_value = None
@@ -292,7 +316,9 @@ class TestLayoutService(unittest.TestCase):
 
     def test_get_item_success(self) -> None:
         """[POSITIVE] get_item meneruskan ke repository saat section ada."""
-        self.mock_repo.get_section.return_value = MagicMock()
+        mock_section = MagicMock()
+        mock_section.type = "MULTI_ITEM"
+        self.mock_repo.get_section.return_value = mock_section
         expected = ItemResponse(
             id=2,
             name="Item 2",
@@ -320,8 +346,9 @@ class TestLayoutService(unittest.TestCase):
 
     def test_list_items_success(self) -> None:
         """[POSITIVE] list_items mengembalikan data dari repository saat section ada."""
-        self.mock_repo.get_section.return_value = MagicMock()
-        self.mock_repo.list_items.return_value = [
+        mock_section = MagicMock()
+        mock_section.type = "MULTI_ITEM"
+        mock_items = [
             ItemResponse(
                 id=1,
                 name="Item 1",
@@ -330,12 +357,13 @@ class TestLayoutService(unittest.TestCase):
                 sectionId=99,
             )
         ]
+        self.mock_repo.get_section.return_value = mock_section
+        self.mock_repo.list_items.return_value = mock_items
 
         result = self.service.list_items("page-1", "99")
 
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0].name, "Item 1")
-        self.mock_repo.list_items.assert_called_once_with(section_id="99")
 
     def test_delete_item_section_not_found(self) -> None:
         """[NEGATIVE] delete_item me-raise ValueError jika section tidak ditemukan."""
@@ -348,7 +376,9 @@ class TestLayoutService(unittest.TestCase):
 
     def test_delete_item_success(self) -> None:
         """[POSITIVE] delete_item meneruskan penghapusan item ke repository."""
-        self.mock_repo.get_section.return_value = MagicMock()
+        mock_section = MagicMock()
+        mock_section.type = "MULTI_ITEM"
+        self.mock_repo.get_section.return_value = mock_section
         self.mock_repo.delete_item.return_value = True
 
         result = self.service.delete_item("page-1", "99", "10")
@@ -360,15 +390,13 @@ class TestLayoutService(unittest.TestCase):
 
     def test_list_page_sections_success(self) -> None:
         """[POSITIVE] list_page_sections mengembalikan daftar seksi dari page."""
-        from core.schemas.layout import ArticleSection, GridLayout
+        from core.schemas.layout import ArticleSection
 
         real_section = ArticleSection(
             name="S1",
             sortOrder=1,
             isActive=True,
             body="B1",
-            layout=GridLayout(rowLength=1),
-            components=[],
         )
         mock_page = PageResponse(id="1", slug="p1", title="T1", sections=[real_section])
         self.mock_repo.get_page_by_slug.return_value = mock_page

@@ -29,7 +29,7 @@ def test_list_page_sections_success():
     client = TestClient(app)
 
     # test success
-    r = client.get("/v1/layout/page/home/section")
+    r = client.get("/content/page/home/section")
     assert r.status_code == 200
     j = r.json()
     assert isinstance(j, list)
@@ -37,7 +37,7 @@ def test_list_page_sections_success():
     assert j[0]["name"] == "Featured"
 
     # test failure
-    r_err = client.get("/v1/layout/page/not-home/section")
+    r_err = client.get("/content/page/not-home/section")
     assert r_err.status_code == 404
     assert r_err.json()["detail"] == "Page 'not-home' tidak ditemukan."
 

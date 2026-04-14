@@ -16,7 +16,7 @@ class TestLayoutRepository(unittest.TestCase):
 
     def test_create_page(self) -> None:
         """[POSITIVE] Repository menyimpan Page ke Postgres."""
-        page_data = PageCreate(slug="repo-test", title="Repo Title", metadata={})
+        page_data = PageCreate(slug="repo-test", title="Repo Title")
 
         self.mock_conn.execute_query.side_effect = [
             [{"slug": "repo-test"}],  # Insert page
@@ -38,7 +38,7 @@ class TestLayoutRepository(unittest.TestCase):
 
         def mock_execute_query(query, params=None, **kwargs):
             if "FROM pages" in query:
-                return [{"slug": "s1", "title": "T1", "metadata": {}}]
+                return [{"slug": "s1", "title": "T1"}]
             return []
 
         # Hit the fallback line for coverage
@@ -128,7 +128,6 @@ class TestLayoutRepository(unittest.TestCase):
             layout=GridLayout(rowLength=3),
             picture=FieldConfig.OPTIONAL,
             link=FieldConfig.MANDATORY,
-            components=[{"name": "Comp1", "sortOrder": 1}],
             showMoreUrl=None,
         )
 
@@ -252,6 +251,11 @@ class TestLayoutRepository(unittest.TestCase):
         section = self.repo.get_section("page-a", "99")
         self.assertIsNotNone(section)
         assert section is not None
+
+        from core.schemas.layout import MultiItemSection
+
+        assert isinstance(section, MultiItemSection)
+
         self.assertEqual(len(section.items), 0)
 
     def test_create_item_success(self) -> None:

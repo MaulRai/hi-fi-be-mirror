@@ -15,6 +15,7 @@ from v1.routers.chatbot_context_playground import (
 from v1.routers.layout import router as layout_router
 from v1.routers.search import router as search_router
 from v1.routers.search_context_playground import router as context_playground_router
+from v1.routers.upload import router as upload_router
 
 
 @asynccontextmanager
@@ -41,6 +42,7 @@ app.include_router(chat_router)
 app.include_router(chat_admin_router)
 app.include_router(context_playground_router)
 app.include_router(chatbot_context_playground_router)
+app.include_router(upload_router)
 
 
 @app.middleware("http")
