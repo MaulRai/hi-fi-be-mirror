@@ -30,3 +30,21 @@ def test_get_upload_service_requires_env(monkeypatch):
     monkeypatch.delenv("CLOUDINARY_API_SECRET", raising=False)
     with pytest.raises(RuntimeError):
         get_upload_service()
+
+
+def test_get_upload_service_success(monkeypatch):
+    # set env vars and ensure cloudinary.config is called
+    monkeypatch.setenv("CLOUDINARY_CLOUD_NAME", "demo")
+    monkeypatch.setenv("CLOUDINARY_API_KEY", "key")
+    monkeypatch.setenv("CLOUDINARY_API_SECRET", "secret")
+
+    called = {}
+
+    def fake_config(**kwargs):
+        called.update(kwargs)
+
+    monkeypatch.setattr("cloudinary.config", fake_config)
+
+    svc = get_upload_service()
+    assert isinstance(svc, UploadService)
+    assert called.get("cloud_name") == "demo"
