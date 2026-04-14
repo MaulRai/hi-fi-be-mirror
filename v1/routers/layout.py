@@ -33,21 +33,6 @@ def create_layout_page(
         ) from e
 
 
-@router.get("/page/{slug}")
-def get_layout_page(
-    slug: str,
-    service: Annotated[LayoutService, Depends(get_layout_service)],
-) -> PageResponse:
-    """Fetches a layout page by slug, only including active sections."""
-    page = service.get_layout_page(slug)
-    if not page:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Page dengan slug '{slug}' tidak ditemukan.",
-        )
-    return page
-
-
 @router.get("/page")
 def list_layout_pages(
     service: Annotated[LayoutService, Depends(get_layout_service)],
@@ -56,7 +41,9 @@ def list_layout_pages(
     return service.list_pages()
 
 
-@router.post("/page/{slug}/section/multi-item", dependencies=[Depends(verify_admin)])
+@router.post(
+    "/page/{slug:path}/section/multi-item", dependencies=[Depends(verify_admin)]
+)
 def create_multi_item_section(
     slug: str,
     payload: MultiItemSection,
@@ -75,7 +62,7 @@ def create_multi_item_section(
         ) from e
 
 
-@router.post("/page/{slug}/section/banner", dependencies=[Depends(verify_admin)])
+@router.post("/page/{slug:path}/section/banner", dependencies=[Depends(verify_admin)])
 def create_banner_section(
     slug: str,
     payload: BannerSection,
@@ -94,7 +81,7 @@ def create_banner_section(
         ) from e
 
 
-@router.post("/page/{slug}/section/article", dependencies=[Depends(verify_admin)])
+@router.post("/page/{slug:path}/section/article", dependencies=[Depends(verify_admin)])
 def create_article_section(
     slug: str,
     payload: ArticleSection,
@@ -113,7 +100,7 @@ def create_article_section(
         ) from e
 
 
-@router.get("/page/{slug}/section")
+@router.get("/page/{slug:path}/section")
 def list_page_sections(
     slug: str,
     service: Annotated[LayoutService, Depends(get_layout_service)],
@@ -128,7 +115,7 @@ def list_page_sections(
         ) from e
 
 
-@router.get("/page/{slug}/section/{section_id}")
+@router.get("/page/{slug:path}/section/{section_id}")
 def get_page_section(
     slug: str,
     section_id: str,
@@ -145,7 +132,7 @@ def get_page_section(
 
 
 @router.delete(
-    "/page/{slug}/section/{section_id}",
+    "/page/{slug:path}/section/{section_id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_admin)],
 )
@@ -165,7 +152,7 @@ def delete_page_section(
 
 
 @router.post(
-    "/page/{slug}/section/{section_id}/item", dependencies=[Depends(verify_admin)]
+    "/page/{slug:path}/section/{section_id}/item", dependencies=[Depends(verify_admin)]
 )
 def create_section_item(
     slug: str,
@@ -185,7 +172,7 @@ def create_section_item(
         ) from e
 
 
-@router.get("/page/{slug}/section/{section_id}/item")
+@router.get("/page/{slug:path}/section/{section_id}/item")
 def list_section_items(
     slug: str,
     section_id: str,
@@ -201,7 +188,7 @@ def list_section_items(
         ) from e
 
 
-@router.get("/page/{slug}/section/{section_id}/item/{item_id}")
+@router.get("/page/{slug:path}/section/{section_id}/item/{item_id}")
 def get_section_item(
     slug: str,
     section_id: str,
@@ -219,7 +206,7 @@ def get_section_item(
 
 
 @router.delete(
-    "/page/{slug}/section/{section_id}/item/{item_id}",
+    "/page/{slug:path}/section/{section_id}/item/{item_id}",
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(verify_admin)],
 )
@@ -246,6 +233,21 @@ def delete_section_item(
             detail="Gagal menghapus item atau item tidak ditemukan.",
         )
     return {"message": "Item berhasil dihapus"}
+
+
+@router.get("/page/{slug:path}")
+def get_layout_page(
+    slug: str,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> PageResponse:
+    """Fetches a layout page by slug, only including active sections."""
+    page = service.get_layout_page(slug)
+    if not page:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Page dengan slug '{slug}' tidak ditemukan.",
+        )
+    return page
 
 
 @router.delete(
