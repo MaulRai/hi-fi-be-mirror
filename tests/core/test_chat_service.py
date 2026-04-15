@@ -418,7 +418,9 @@ def test_chat_records_log_on_error():
 def test_chat_records_api_error_details():
     async def _run_test():
         mock_rag_adapter = MagicMock()
-        mock_rag_adapter.prepare_rag_context.side_effect = Exception("Quota Limit Reached Timeout")
+        mock_rag_adapter.prepare_rag_context.side_effect = Exception(
+            "Quota Limit Reached Timeout"
+        )
 
         mock_toggle_service = MagicMock()
         mock_toggle_service.is_enabled.return_value = True
@@ -437,7 +439,9 @@ def test_chat_records_api_error_details():
                 log_service=mock_log_service,
             )
 
-            request = ChatRequest(message="Gagal API", history=[], session_id="sess-err-api")
+            request = ChatRequest(
+                message="Gagal API", history=[], session_id="sess-err-api"
+            )
 
             response = await service.get_chat_response(request, client_ip="192.168.1.1")
 

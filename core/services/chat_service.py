@@ -82,10 +82,11 @@ class ChatService:
 
             return ChatResponse(response=response.text, sources=rag_context.sources)
 
-        except Exception:  # NOSONAR
+        except Exception as e:  # NOSONAR
             logger.exception("Error in ChatService")
+            error_status = f"error: {str(e)}"[:50]
             self._record_log(
-                session_id, client_ip, request.message, "error", start_time
+                session_id, client_ip, request.message, error_status, start_time
             )
             return ChatResponse(
                 response="Maaf, saya sedang mengalami kendala teknis. Silakan coba lagi nanti atau hubungi Humas Fasilkom UI.",
