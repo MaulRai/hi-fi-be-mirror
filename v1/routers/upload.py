@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from core.middleware.admin_auth import verify_admin
@@ -8,7 +10,8 @@ router = APIRouter(prefix="/media", tags=["Media"])
 
 @router.post("/upload", dependencies=[Depends(verify_admin)])
 def upload_file(
-    file: UploadFile = File(...), service: UploadService = Depends(get_upload_service)
+    file: Annotated[UploadFile, File(...)],
+    service: Annotated[UploadService, Depends(get_upload_service)],
 ):
     """Upload a file to Cloudinary and return the public URL and id. (Admin only)"""
     if not file:
