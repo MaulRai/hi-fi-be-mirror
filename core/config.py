@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL_NAME", "gemini-3.1-flash-lite-preview")
+GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL_NAME", "gemini-3-flash-preview")
 RAG_CHAT_MIN_SCORE = float(os.getenv("RAG_CHAT_MIN_SCORE", "0.7"))
 RAG_CHAT_MAX_CONTEXT_CHARS = int(os.getenv("RAG_CHAT_MAX_CONTEXT_CHARS", "4000"))
 
