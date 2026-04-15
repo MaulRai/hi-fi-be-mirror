@@ -18,8 +18,8 @@ def test_upload_route_success(monkeypatch):
     # replace dependency used by the router via FastAPI dependency_overrides
     import v1.routers.upload as upload_router
 
-    app.dependency_overrides[upload_router.get_upload_service] = (
-        lambda: FakeUploadService()
+    app.dependency_overrides[upload_router.get_upload_service] = lambda: (
+        FakeUploadService()
     )
 
     # Ensure cloudinary uploader is mocked in CI environments
@@ -51,8 +51,8 @@ def test_upload_route_unauthorized(monkeypatch):
     admin_auth.ADMIN_API_KEY = "adminkey"
     import v1.routers.upload as upload_router
 
-    app.dependency_overrides[upload_router.get_upload_service] = (
-        lambda: FakeUploadService()
+    app.dependency_overrides[upload_router.get_upload_service] = lambda: (
+        FakeUploadService()
     )
 
     client = TestClient(app)
@@ -67,8 +67,8 @@ def test_upload_route_no_file(monkeypatch):
     import v1.routers.upload as upload_router
 
     admin_auth.ADMIN_API_KEY = "adminkey"
-    app.dependency_overrides[upload_router.get_upload_service] = (
-        lambda: FakeUploadService()
+    app.dependency_overrides[upload_router.get_upload_service] = lambda: (
+        FakeUploadService()
     )
 
     client = TestClient(app)

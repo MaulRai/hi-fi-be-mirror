@@ -27,7 +27,7 @@ class TestChatbotLogServiceExportGenerator:
         """Positive Case: Memastikan kueri SQL menggunakan BETWEEN dan rentang tanggal yang benar."""
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         end = datetime(2026, 1, 31, tzinfo=timezone.utc)
-        
+
         # Moking return value for execute_query (empty list for now)
         mock_db.execute_query.return_value = []
 
@@ -48,7 +48,7 @@ class TestChatbotLogServiceExportGenerator:
         """Positive Case: Memastikan generator menghasilkan baris-baris CSV yang valid."""
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         end = datetime(2026, 1, 31, tzinfo=timezone.utc)
-        
+
         mock_db.execute_query.return_value = [
             {
                 "timestamp": datetime(2026, 1, 15, tzinfo=timezone.utc),
@@ -60,10 +60,14 @@ class TestChatbotLogServiceExportGenerator:
             }
         ]
 
-        chunks = list(service.export_generator(start_date=start, end_date=end, fmt="csv"))
+        chunks = list(
+            service.export_generator(start_date=start, end_date=end, fmt="csv")
+        )
 
         # First chunk should be header
-        assert "timestamp,session_id,client_ip,query,status,response_time_ms" in chunks[0]
+        assert (
+            "timestamp,session_id,client_ip,query,status,response_time_ms" in chunks[0]
+        )
         # Second chunk should be data
         assert "s-123" in chunks[1]
         assert "halo" in chunks[1]
@@ -72,12 +76,29 @@ class TestChatbotLogServiceExportGenerator:
         """Positive Case: Memastikan generator menghasilkan array JSON yang valid."""
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         end = datetime(2026, 1, 31, tzinfo=timezone.utc)
-        
+
         mock_db.execute_query.return_value = [
-            {"timestamp": datetime(2026, 1, 15, tzinfo=timezone.utc), "session_id": "s1", "client_ip": "ip", "query": "q", "status": "success", "response_time_ms": 1.0}
+            {
+                "timestamp": datetime(2026, 1, 15, tzinfo=timezone.utc),
+                "session_id": "s1",
+                "client_ip": "ip",
+                "query": "q",
+                "status": "success",
+                "response_time_ms": 1.0,
+            },
+            {
+                "timestamp": datetime(2026, 1, 16, tzinfo=timezone.utc),
+                "session_id": "s2",
+                "client_ip": "ip",
+                "query": "q2",
+                "status": "success",
+                "response_time_ms": 2.0,
+            },
         ]
 
-        chunks = list(service.export_generator(start_date=start, end_date=end, fmt="json"))
+        chunks = list(
+            service.export_generator(start_date=start, end_date=end, fmt="json")
+        )
 
         # JSON generator should start with '[', follow with objects, and end with ']'
         assert chunks[0] == "["
@@ -99,10 +120,21 @@ class TestChatbotLogServiceExportGenerator:
         mock_db.execute_query.return_value = []
 
         # CSV case
-        csv_chunks = list(service.export_generator(start_date=start, end_date=end, fmt="csv"))
-        assert len(csv_chunks) == 1 # Just header
+        csv_chunks = list(
+            service.export_generator(start_date=start, end_date=end, fmt="csv")
+        )
+        assert len(csv_chunks) == 1  # Just header
         assert "timestamp" in csv_chunks[0]
 
         # JSON case
-        json_chunks = list(service.export_generator(start_date=start, end_date=end, fmt="json"))
+        json_chunks = list(
+            service.export_generator(start_date=start, end_date=end, fmt="json")
+        )
         assert json_chunks == ["[", "]"]
+
+    def test_export_generator_invalid_format(self, service):
+        """Negative Case: Sistem melempar error jika format bukan csv atau json."""
+        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        end = datetime(2026, 1, 31, tzinfo=timezone.utc)
+        with pytest.raises(ValueError, match="tidak didukung"):
+            list(service.export_generator(start_date=start, end_date=end, fmt="xml"))
