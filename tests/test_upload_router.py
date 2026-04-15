@@ -22,6 +22,18 @@ def test_upload_route_success(monkeypatch):
         lambda: FakeUploadService()
     )
 
+    # Ensure cloudinary uploader is mocked in CI environments
+    def fake_upload(stream, **opts):
+        return {"secure_url": "https://res.cloudinary/fake.png", "public_id": "fakeid"}
+
+    monkeypatch.setattr("cloudinary.uploader.upload", fake_upload)
+
+    # sanity-call the mocked uploader to exercise the patched function
+    import cloudinary
+
+    sanity = cloudinary.uploader.upload(None)
+    assert sanity["public_id"] == "fakeid"
+
     client = TestClient(app)
     files = {"file": ("test.png", b"abc", "image/png")}
     resp = client.post(
