@@ -410,7 +410,43 @@ def test_chat_records_log_on_error():
 
             mock_log_service.record.assert_called_once()
             call_kwargs = mock_log_service.record.call_args[1]
-            assert call_kwargs["status"] == "error"
+            assert "error:" in call_kwargs["status"]
+
+    asyncio.run(_run_test())
+
+
+def test_chat_records_api_error_details():
+    async def _run_test():
+        mock_rag_adapter = MagicMock()
+        mock_rag_adapter.prepare_rag_context.side_effect = Exception("Quota Limit Reached Timeout")
+
+        mock_toggle_service = MagicMock()
+        mock_toggle_service.is_enabled.return_value = True
+
+        mock_log_service = MagicMock()
+
+        with (
+            patch(
+                "core.services.chat_service.RagChatAdapterService",
+                return_value=mock_rag_adapter,
+            ),
+            patch("core.services.chat_service.genai.GenerativeModel"),
+        ):
+            service = ChatService(
+                toggle_service=mock_toggle_service,
+                log_service=mock_log_service,
+            )
+
+            request = ChatRequest(message="Gagal API", history=[], session_id="sess-err-api")
+
+            response = await service.get_chat_response(request, client_ip="192.168.1.1")
+
+            assert "kendala teknis" in response.response
+
+            mock_log_service.record.assert_called_once()
+            call_kwargs = mock_log_service.record.call_args[1]
+            assert "error" in call_kwargs["status"].lower()
+            assert "quota limit reached timeout" in call_kwargs["status"].lower()
 
     asyncio.run(_run_test())
 

@@ -13,7 +13,7 @@ class ToggleStatusResponse(BaseModel):
     toggled_at: datetime
 
 
-LogStatus = Literal["success", "error", "disabled"]
+LogStatus = str
 
 
 class LogEntry(BaseModel):
