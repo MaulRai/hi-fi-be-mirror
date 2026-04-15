@@ -33,7 +33,7 @@ class ApiKeyManager:
                 self.keys.append(val)
 
         self.cooldown_period = 60.0  # seconds
-        self.key_status = {key: 0.0 for key in self.keys}
+        self.key_status = dict.fromkeys(self.keys, 0.0)
         self.current_idx = 0
         self.active_key = None
 

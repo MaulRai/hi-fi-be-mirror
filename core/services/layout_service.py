@@ -8,6 +8,7 @@ from core.schemas.layout import (
     PageResponse,
     SectionType,
 )
+from core.services.input_validator import InputValidator
 from core.services.search_service import SearchService
 
 SECTION_NOT_FOUND = "Section tidak ditemukan."
@@ -22,13 +23,17 @@ class LayoutService:
 
     def create_layout_page(self, page_data: PageCreate) -> PageResponse:
         """Saves a page using repository with sortOrder validation and Search indexing."""
+        # Validate incoming page data to prevent injection via fields like slug/title
+        InputValidator.sanitize_page_create(page_data)
 
         response = self.repository.create_page(page_data)
         return response
 
     def get_layout_page(self, slug: str) -> Optional[PageResponse]:
         """Fetches a page and filters for active sections only."""
-        page = self.repository.get_page_by_slug(slug)
+        # Validate slug before passing to repository
+        safe_slug = InputValidator.validate_slug(slug)
+        page = self.repository.get_page_by_slug(safe_slug)
         if not page:
             return None
 
@@ -53,7 +58,8 @@ class LayoutService:
 
     def create_section(self, page_slug: str, section_data: SectionType) -> SectionType:
         """Adds a section to an existing page."""
-        page = self.get_layout_page(page_slug)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        page = self.get_layout_page(safe_slug)
         if not page:
             raise ValueError(f"Page '{page_slug}' tidak ditemukan.")
 
@@ -61,7 +67,9 @@ class LayoutService:
 
     def get_section(self, page_slug: str, section_id: str) -> Optional[SectionType]:
         """Gets a specific section inside a page."""
-        section = self.repository.get_section(page_slug, section_id)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        safe_section_id = InputValidator.validate_id(section_id)
+        section = self.repository.get_section(safe_slug, safe_section_id)
         if not section:
             return None
 
@@ -73,20 +81,25 @@ class LayoutService:
 
     def list_page_sections(self, page_slug: str) -> list[SectionType]:
         """Lists all active sections for a specific page."""
-        page = self.get_layout_page(page_slug)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        page = self.get_layout_page(safe_slug)
         if not page:
             raise ValueError(f"Page '{page_slug}' tidak ditemukan.")
         return page.sections
 
     def delete_section(self, page_slug: str, section_id: str) -> bool:
         """Deletes a section from a page."""
-        return self.repository.delete_section(page_slug, section_id)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        safe_section_id = InputValidator.validate_id(section_id)
+        return self.repository.delete_section(safe_slug, safe_section_id)
 
     def create_item(
         self, page_slug: str, section_id: str, item_data: ItemCreate
     ) -> ItemResponse:
         """Adds a new item to a section with sortOrder validation."""
-        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        safe_section_id = InputValidator.validate_id(section_id)
+        section = self.get_section(page_slug=safe_slug, section_id=safe_section_id)
         if not section:
             raise ValueError(SECTION_NOT_FOUND)
 
@@ -95,29 +108,44 @@ class LayoutService:
                 "Item hanya bisa ditambahkan pada section bertipe MULTI_ITEM."
             )
 
+        # Validate sort order to ensure it's an integer and non-negative
+        validated_sort = InputValidator.validate_sort_order(item_data.sort_order)
         if self.repository.check_item_sort_order_exists(
-            section_id=section_id, sort_order=item_data.sort_order
+            section_id=safe_section_id, sort_order=validated_sort
         ):
             raise ValueError(
                 f"Duplikat sortOrder ditemukan pada Item di Section {section_id}."
             )
 
-        return self.repository.create_item(section_id=section_id, item_data=item_data)
+        # sanitize any text fields in item_data if present
+        if hasattr(item_data, "title"):
+            item_data.title = InputValidator.validate_text_field(item_data.title)
+
+        return self.repository.create_item(
+            section_id=safe_section_id, item_data=item_data
+        )
 
     def get_item(
         self, page_slug: str, section_id: str, item_id: str
     ) -> Optional[ItemResponse]:
         """Gets a specific item inside a section."""
-        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        safe_section_id = InputValidator.validate_id(section_id)
+        safe_item_id = InputValidator.validate_id(item_id)
+        section = self.get_section(page_slug=safe_slug, section_id=safe_section_id)
         if not section:
             return None
         if section.type != "MULTI_ITEM":
             raise ValueError("Item hanya ada pada section bertipe MULTI_ITEM.")
-        return self.repository.get_item(section_id=section_id, item_id=item_id)
+        return self.repository.get_item(
+            section_id=safe_section_id, item_id=safe_item_id
+        )
 
     def list_items(self, page_slug: str, section_id: str) -> list[ItemResponse]:
         """Lists items inside a section sorted by sortOrder."""
-        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        safe_section_id = InputValidator.validate_id(section_id)
+        section = self.get_section(page_slug=safe_slug, section_id=safe_section_id)
         if not section:
             raise ValueError(SECTION_NOT_FOUND)
         if section.type != "MULTI_ITEM":
@@ -126,12 +154,17 @@ class LayoutService:
 
     def delete_item(self, page_slug: str, section_id: str, item_id: str) -> bool:
         """Deletes an item from a section."""
-        section = self.get_section(page_slug=page_slug, section_id=section_id)
+        safe_slug = InputValidator.validate_slug(page_slug)
+        safe_section_id = InputValidator.validate_id(section_id)
+        safe_item_id = InputValidator.validate_id(item_id)
+        section = self.get_section(page_slug=safe_slug, section_id=safe_section_id)
         if not section:
             raise ValueError(SECTION_NOT_FOUND)
         if section.type != "MULTI_ITEM":
             raise ValueError("Item hanya bisa dihapus pada section bertipe MULTI_ITEM.")
-        return self.repository.delete_item(section_id=section_id, item_id=item_id)
+        return self.repository.delete_item(
+            section_id=safe_section_id, item_id=safe_item_id
+        )
 
 
 def get_layout_service() -> LayoutService:
