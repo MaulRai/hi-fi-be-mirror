@@ -5,8 +5,7 @@ from typing import Annotated, Any, List, Literal, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field
 
 
-# --- Enums for SPLE Configurations ---
-class SPLEConfig(str, Enum):
+class FieldConfig(str, Enum):
     MANDATORY = "MANDATORY"
     OPTIONAL = "OPTIONAL"
     NONE = "NONE"
@@ -21,7 +20,7 @@ class BaseLayout(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     type: str
-    css_classes: Optional[str] = Field(default=None, alias="cssClasses")
+    variant: Optional[str] = None
 
 
 class GridLayout(BaseLayout):
@@ -74,34 +73,32 @@ class SectionBase(BaseModel):
 
     id: Optional[str] = None
     title: str = Field(..., alias="name")  # Mapping name (DB) to title (Test/Frontend)
-    description: Optional[str] = None
+    subtitle: Optional[str] = None
     type: str
-    layout: LayoutType
 
     # Fundamental Section Fields
     sort_order: int = Field(default=0, alias="sortOrder")
     is_active: bool = Field(default=True, alias="isActive")
-    components: List[dict] = []  # For legacy/component consistency
 
 
 class MultiItemSection(SectionBase):
     type: Literal["MULTI_ITEM"] = "MULTI_ITEM"
-    # SPLE Config Items
-    picture: SPLEConfig = SPLEConfig.NONE
-    link: SPLEConfig = SPLEConfig.NONE
-    category: SPLEConfig = SPLEConfig.NONE
-    desc: SPLEConfig = SPLEConfig.NONE
-    date: SPLEConfig = SPLEConfig.NONE
-    event_range: SPLEConfig = Field(default=SPLEConfig.NONE, alias="eventRange")
-    location: SPLEConfig = SPLEConfig.NONE
-    subtitle: SPLEConfig = SPLEConfig.NONE
-    action_button_prim: SPLEConfig = Field(
-        default=SPLEConfig.NONE, alias="actionButtonPrim"
+    layout: LayoutType
+    picture: FieldConfig = FieldConfig.NONE
+    link: FieldConfig = FieldConfig.NONE
+    category: FieldConfig = FieldConfig.NONE
+    desc: FieldConfig = FieldConfig.NONE
+    date: FieldConfig = FieldConfig.NONE
+    event_range: FieldConfig = Field(default=FieldConfig.NONE, alias="eventRange")
+    location: FieldConfig = FieldConfig.NONE
+    subtitle: FieldConfig = FieldConfig.NONE
+    action_button_prim: FieldConfig = Field(
+        default=FieldConfig.NONE, alias="actionButtonPrim"
     )
-    action_button_scd: SPLEConfig = Field(
-        default=SPLEConfig.NONE, alias="actionButtonScd"
+    action_button_scd: FieldConfig = Field(
+        default=FieldConfig.NONE, alias="actionButtonScd"
     )
-    list_items: SPLEConfig = Field(default=SPLEConfig.NONE, alias="listItems")
+    bullet_points: FieldConfig = Field(default=FieldConfig.NONE, alias="listItems")
 
     # Dynamic items/nodes
     items: List[Any] = []
@@ -113,6 +110,7 @@ class BannerSection(SectionBase):
     # Mandatory field for Banner [AC -]
     picture: str = Field(..., min_length=1, description="Banner image URL is mandatory")
     target_url: Optional[str] = Field(default=None, alias="targetUrl")
+    category: Optional[str] = None
 
 
 class ArticleSection(SectionBase):
@@ -120,7 +118,6 @@ class ArticleSection(SectionBase):
     # Mandatory field for Article [AC -]
     body: str = Field(..., min_length=1, description="Article body is mandatory")
     picture: Optional[str] = None
-    author: Optional[str] = None
     published_at: Optional[datetime] = Field(default=None, alias="publishedAt")
 
 
@@ -140,12 +137,28 @@ class PageCreate(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
     slug: str
     title: str
-    metadata: dict = {}
-    sections: List[SectionType]
 
 
 class PageResponse(PageCreate):
     id: Optional[str] = None
+    sections: List[SectionType] = []
+
+
+class ItemBase(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str = Field(..., min_length=1)
+    sort_order: int = Field(default=0, alias="sortOrder")
+    attribute: dict[str, Any] = Field(default_factory=dict)
+
+
+class ItemCreate(ItemBase):
+    pass
+
+
+class ItemResponse(ItemBase):
+    id: int
+    section_id: int = Field(..., alias="sectionId")
 
 
 # Backward Compatibility Aliases
@@ -155,3 +168,5 @@ LayoutCreate = LayoutType
 LayoutResponse = LayoutType
 ComponentCreate = dict
 ComponentResponse = dict
+ItemCreateSchema = ItemCreate
+ItemResponseSchema = ItemResponse

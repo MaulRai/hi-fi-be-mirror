@@ -30,7 +30,7 @@ def test_config_warns_when_api_key_missing(monkeypatch):
     module = _import_fresh_config(monkeypatch, api_key=None, model_name=None)
 
     assert module.GEMINI_API_KEY is None
-    assert module.GEMINI_MODEL_NAME == "gemini-3.1-flash-lite-preview"
+    assert module.GEMINI_MODEL_NAME == "gemini-3-flash-preview"
     mock_load_dotenv.assert_called_once()
     mock_configure.assert_not_called()
     mock_print.assert_called_once_with(

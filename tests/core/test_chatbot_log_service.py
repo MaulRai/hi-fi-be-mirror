@@ -1,4 +1,3 @@
-import json
 from datetime import datetime, timezone
 from unittest.mock import MagicMock
 
@@ -114,56 +113,3 @@ class TestChatbotLogServiceGetLogs:
         result = service.get_logs(page=1, limit=10)
         assert result.total == 0
         assert len(result.logs) == 0
-
-
-class TestChatbotLogServiceExport:
-    def test_export_csv_valid_range(self, service, mock_db):
-        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
-        end = datetime(2026, 12, 31, tzinfo=timezone.utc)
-
-        mock_db.execute_query.return_value = [
-            {
-                "id": 1,
-                "timestamp": datetime(2026, 6, 1, tzinfo=timezone.utc),
-                "session_id": "s1",
-                "client_ip": "ip",
-                "query": "q",
-                "status": "success",
-                "response_time_ms": 1.0,
-            }
-        ]
-
-        result = service.export(start_date=start, end_date=end, fmt="csv")
-        assert result.total_records == 1
-        assert "csv" in result.filename
-        assert "timestamp" in result.content
-        assert "s1" in result.content
-
-    def test_export_json_valid_range(self, service, mock_db):
-        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
-        end = datetime(2026, 12, 31, tzinfo=timezone.utc)
-
-        mock_db.execute_query.return_value = [
-            {
-                "id": 1,
-                "timestamp": datetime(2026, 6, 1, tzinfo=timezone.utc),
-                "session_id": "s1",
-                "client_ip": "ip",
-                "query": "q",
-                "status": "success",
-                "response_time_ms": 1.0,
-            }
-        ]
-
-        result = service.export(start_date=start, end_date=end, fmt="json")
-        parsed = json.loads(result.content)
-        assert len(parsed) == 1
-        assert parsed[0]["session_id"] == "s1"
-
-    def test_export_invalid_format_raises(self, service):
-        with pytest.raises(ValueError, match="Format"):
-            service.export(
-                start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
-                end_date=datetime(2026, 12, 31, tzinfo=timezone.utc),
-                fmt="xml",
-            )

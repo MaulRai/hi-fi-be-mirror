@@ -13,6 +13,7 @@ class TestPostgresConnection(unittest.TestCase):
     def test_init_success(self, mock_connect):
         """Test success initialization and table creation."""
         mock_conn_instance = MagicMock()
+        mock_conn_instance.closed = 0
         mock_connect.return_value = mock_conn_instance
 
         pg = PostgresConnection()
@@ -41,6 +42,7 @@ class TestPostgresConnection(unittest.TestCase):
     def test_execute_query_with_results(self, mock_connect):
         """Test query execution returning results."""
         mock_conn_instance = MagicMock()
+        mock_conn_instance.closed = 0
         mock_cursor = MagicMock()
         mock_conn_instance.cursor.return_value.__enter__.return_value = mock_cursor
         mock_cursor.description = True
@@ -58,6 +60,7 @@ class TestPostgresConnection(unittest.TestCase):
     def test_execute_query_no_results(self, mock_connect):
         """Test query execution with no returned results."""
         mock_conn_instance = MagicMock()
+        mock_conn_instance.closed = 0
         mock_cursor = MagicMock()
         mock_conn_instance.cursor.return_value.__enter__.return_value = mock_cursor
         mock_cursor.description = False
@@ -76,6 +79,7 @@ class TestPostgresConnection(unittest.TestCase):
     def test_close_connection(self, mock_connect):
         """Test closing connection."""
         mock_conn_instance = MagicMock()
+        mock_conn_instance.closed = 0
         mock_connect.return_value = mock_conn_instance
         pg = PostgresConnection()
         pg.close()
@@ -95,3 +99,74 @@ class TestPostgresConnection(unittest.TestCase):
 
         self.assertIs(conn1, conn2)
         mock_pg.assert_called_once()
+
+    @patch("core.database.postgres_connection.psycopg2.connect")
+    @patch.dict(os.environ, {"CONNSTRING": "fake"})
+    def test_execute_query_reconnect_on_closed(self, mock_connect):
+        """Test auto-reconnect when connection is closed."""
+        mock_conn_instance = MagicMock()
+        mock_conn_instance.closed = 1  # Simulated closed
+
+        # Second connect returns a live one
+        mock_live_conn = MagicMock()
+        mock_live_conn.closed = 0
+        mock_connect.side_effect = [mock_conn_instance, mock_live_conn]
+
+        pg = PostgresConnection()
+        pg.execute_query("SELECT 1")
+
+        # Should be called twice: once in __init__, once in execute_query
+        self.assertEqual(mock_connect.call_count, 2)
+
+    @patch("core.database.postgres_connection.psycopg2.connect")
+    @patch.dict(os.environ, {"CONNSTRING": "fake"})
+    def test_execute_query_retry_on_error(self, mock_connect):
+        """Test retry logic when OperationalError occurs."""
+        mock_conn_instance = MagicMock()
+        mock_conn_instance.closed = 0
+
+        # Simulate success for __init__'s 3 calls, then error, then success for retry
+        mock_cursor = MagicMock()
+        mock_cursor.execute.side_effect = [
+            MagicMock(),
+            MagicMock(),
+            MagicMock(),  # For __init__
+            psycopg2.OperationalError("lost"),  # For pg.execute_query (fail)
+            MagicMock(),  # For pg.execute_query (retry success)
+        ]
+        mock_conn_instance.cursor.return_value.__enter__.return_value = mock_cursor
+
+        mock_connect.return_value = mock_conn_instance
+
+        pg = PostgresConnection()
+        pg.execute_query("SELECT 1")
+
+        # Should attempt to connect again after OperationalError
+        self.assertEqual(mock_connect.call_count, 2)
+
+    @patch("core.database.postgres_connection.psycopg2.connect")
+    @patch.dict(os.environ, {"CONNSTRING": "fake"})
+    def test_execute_query_retry_no_results(self, mock_connect):
+        """Test retry logic when OperationalError occurs and result is empty."""
+        mock_conn_instance = MagicMock()
+        mock_conn_instance.closed = 0
+
+        mock_cursor = MagicMock()
+        # 3 successes for __init__, 1 fail for test call, 1 success for retry (no results)
+        mock_cursor.execute.side_effect = [
+            MagicMock(),
+            MagicMock(),
+            MagicMock(),
+            psycopg2.OperationalError("lost"),
+            MagicMock(),
+        ]
+        mock_cursor.description = None  # No results
+        mock_conn_instance.cursor.return_value.__enter__.return_value = mock_cursor
+
+        mock_connect.return_value = mock_conn_instance
+
+        pg = PostgresConnection()
+        res = pg.execute_query("UPDATE x SET y=1")
+
+        self.assertEqual(res, [])
+        self.assertEqual(mock_connect.call_count, 2)

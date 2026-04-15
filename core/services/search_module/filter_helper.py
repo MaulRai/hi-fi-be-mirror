@@ -1,8 +1,11 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from core.schemas.search import RelatedPage
+from core.services.neo4j_service import RetrievedNode
 from core.services.search_module.normalize_helper import SearchNormalizeHelper
+from core.services.search_module.numeric_helper import SearchNumericHelper
 
 
 @dataclass(frozen=True)
@@ -16,6 +19,68 @@ class SearchFilters:
 
 
 class SearchFilterHelper:
+    @staticmethod
+    def is_numeric_candidate_compatible(
+        *,
+        text_norm: str,
+        query_numbers: set[str],
+        query_numeric_phrases: set[str],
+        numeric_context_terms: set[str],
+    ) -> bool:
+        if not query_numbers:
+            return True
+
+        candidate_numbers = SearchNumericHelper.extract_numeric_tokens(text_norm)
+        has_context_term = any(
+            term in text_norm.split() for term in numeric_context_terms
+        )
+
+        if candidate_numbers and query_numbers.isdisjoint(candidate_numbers):
+            if not (query_numeric_phrases and not has_context_term):
+                return False
+
+        if (
+            query_numeric_phrases
+            and has_context_term
+            and not any(phrase in text_norm for phrase in query_numeric_phrases)
+        ):
+            return False
+
+        return True
+
+    @classmethod
+    def filter_numeric_incompatible_candidates(
+        cls,
+        *,
+        candidates: list[RetrievedNode],
+        query: str,
+        normalize_text: Callable[[str], str],
+        numeric_context_terms: set[str],
+    ) -> list[RetrievedNode]:
+        query_norm = normalize_text(query)
+        query_numbers = SearchNumericHelper.extract_numeric_tokens(query_norm)
+        if not query_numbers:
+            return candidates
+
+        query_numeric_phrases = SearchNumericHelper.extract_numeric_phrases(
+            query_norm, numeric_context_terms
+        )
+        filtered: list[RetrievedNode] = []
+
+        for item in candidates:
+            text_norm = normalize_text(
+                " ".join([item.title, item.snippet, " ".join(item.labels)])
+            )
+            if cls.is_numeric_candidate_compatible(
+                text_norm=text_norm,
+                query_numbers=query_numbers,
+                query_numeric_phrases=query_numeric_phrases,
+                numeric_context_terms=numeric_context_terms,
+            ):
+                filtered.append(item)
+
+        return filtered
+
     @classmethod
     def parse_filters(
         cls,

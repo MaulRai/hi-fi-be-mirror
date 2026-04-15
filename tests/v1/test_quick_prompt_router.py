@@ -40,7 +40,7 @@ def test_put_quick_prompts_unauthorized():
 
     try:
         response = client.put(
-            "/api/v1/chat/admin/quick-prompts",
+            "/v1/chat/admin/quick-prompts",
             json={"prompts": ["New 1", "New 2", "New 3"]},
         )
         # The existing middleware returns 401 Unauthorized for missing API key
@@ -55,7 +55,7 @@ def test_put_quick_prompts_invalid_data():
     app.dependency_overrides[verify_admin] = lambda: True
 
     response = client.put(
-        "/api/v1/chat/admin/quick-prompts",
+        "/v1/chat/admin/quick-prompts",
         json={"prompts": ["", "   ", "valid"]},  # Empty strings
     )
     assert response.status_code == 422
@@ -67,7 +67,7 @@ def test_put_quick_prompts_invalid_count():
     app.dependency_overrides[verify_admin] = lambda: True
 
     response = client.put(
-        "/api/v1/chat/admin/quick-prompts",
+        "/v1/chat/admin/quick-prompts",
         json={"prompts": ["1", "2"]},  # Less than 3
     )
     assert response.status_code == 422
@@ -86,7 +86,7 @@ def test_put_quick_prompts_success():
     app.dependency_overrides[admin_get_qps] = lambda: mock_service
 
     response = client.put(
-        "/api/v1/chat/admin/quick-prompts",
+        "/v1/chat/admin/quick-prompts",
         json={"prompts": ["A", "B", "C"]},
     )
     assert response.status_code == 200

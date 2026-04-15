@@ -11,7 +11,7 @@ from core.schemas.layout import (
     ListLayout,
     MasonryLayout,
     MultiItemSection,
-    PageCreate,
+    PageResponse,
 )
 
 
@@ -79,25 +79,27 @@ class TestLayoutInheritance(unittest.TestCase):
 
     def test_multi_item_section_complex_fields(self):
         """[POSITIVE] MultiItemSection harus bisa menyimpan field kompleks (Location, Date)."""
-        from core.schemas.layout import SPLEConfig
+        from core.schemas.layout import FieldConfig
 
         section = MultiItemSection(
             title="Agenda Event",
-            location=SPLEConfig.MANDATORY,
-            date=SPLEConfig.OPTIONAL,
-            event_range=SPLEConfig.NONE,
+            location=FieldConfig.MANDATORY,
+            date=FieldConfig.OPTIONAL,
+            event_range=FieldConfig.NONE,
             layout=GridLayout(rowLength=2),
         )
-        self.assertEqual(section.location, SPLEConfig.MANDATORY)
-        self.assertEqual(section.date, SPLEConfig.OPTIONAL)
+        self.assertEqual(section.location, FieldConfig.MANDATORY)
+        self.assertEqual(section.date, FieldConfig.OPTIONAL)
 
     # --- TEST POLYMORPHISM (DISCRIMINATOR) ---
 
-    def test_page_create_polymorphism(self):
-        """[POSITIVE] PageCreate harus bisa mendeteksi tipe section otomatis dari payload."""
+    def test_page_response_polymorphism(self):
+        """[POSITIVE] PageResponse harus bisa mendeteksi tipe section otomatis dari payload."""
         payload = {
+            "id": "123",
             "slug": "test-page",
             "title": "Halaman Tes",
+            "metadata": {},
             "sections": [
                 {
                     "type": "BANNER",
@@ -119,7 +121,7 @@ class TestLayoutInheritance(unittest.TestCase):
                 },
             ],
         }
-        page = PageCreate(**payload)
+        page = PageResponse(**payload)
         self.assertIsInstance(page.sections[0], BannerSection)
         self.assertIsInstance(page.sections[1], ArticleSection)
         self.assertIsInstance(page.sections[2], MultiItemSection)

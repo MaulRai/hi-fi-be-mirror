@@ -1,12 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import StreamingResponse
 
 from core.database.postgres_connection import get_pg_connection
 from core.middleware.admin_auth import verify_admin
 from core.schemas.admin import (
     LogExportRequest,
-    LogExportResponse,
     LogListResponse,
     ToggleRequest,
     ToggleStatusResponse,
@@ -17,7 +17,7 @@ from core.services.chatbot_toggle_service import ChatbotToggleService
 from core.services.quick_prompt_service import QuickPromptService
 
 router = APIRouter(
-    prefix="/api/v1/chat/admin",
+    prefix="/v1/chat/admin",
     tags=["Chatbot Admin"],
     dependencies=[Depends(verify_admin)],
 )
@@ -90,10 +90,18 @@ def get_logs(
 def export_logs(
     params: Annotated[LogExportRequest, Depends()],
     service: Annotated[ChatbotLogService, Depends(get_log_service)],
-) -> LogExportResponse:
-    """Ekspor log penggunaan chatbot berdasarkan rentang tanggal dan format."""
-    return service.export(
+) -> StreamingResponse:
+    """Ekspor log penggunaan chatbot berdasarkan rentang tanggal menggunakan tipe StreamingResponse."""
+    generator = service.export_generator(
         start_date=params.start_date,
         end_date=params.end_date,
         fmt=params.format,
+    )
+    media_type = "text/csv" if params.format == "csv" else "application/json"
+    filename = f"chatbot_logs_{params.start_date:%Y%m%d}_{params.end_date:%Y%m%d}.{params.format}"
+
+    return StreamingResponse(
+        generator,
+        media_type=media_type,
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
