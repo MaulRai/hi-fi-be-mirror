@@ -83,16 +83,16 @@ class TestLogEntry:
         )
         assert entry.status == "disabled"
 
-    def test_invalid_status_value(self):
-        with pytest.raises(ValidationError):
-            LogEntry(
-                timestamp=datetime.now(timezone.utc),
-                session_id="sess-err",
-                client_ip="127.0.0.1",
-                query="test",
-                status="unknown_status",
-                response_time_ms=100.0,
-            )
+    def test_status_can_be_arbitrary_string(self):
+        entry = LogEntry(
+            timestamp=datetime.now(timezone.utc),
+            session_id="sess-err",
+            client_ip="127.0.0.1",
+            query="test",
+            status="error: Quota Exceeded API",
+            response_time_ms=100.0,
+        )
+        assert entry.status == "error: Quota Exceeded API"
 
     def test_negative_response_time_rejected(self):
         with pytest.raises(ValidationError):
