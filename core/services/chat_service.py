@@ -1,10 +1,12 @@
 import logging
 import time
 
+import google.api_core.exceptions
 import google.generativeai as genai
 
 from core.config import GEMINI_MODEL_NAME
 from core.schemas.chat import ChatRequest, ChatResponse
+from core.services.api_key_manager import ApiKeyManager
 from core.services.chatbot_log_service import ChatbotLogService
 from core.services.chatbot_toggle_service import ChatbotToggleService
 from core.services.rag_chat_adapter_service import RagChatAdapterService
@@ -45,6 +47,7 @@ class ChatService:
         self.translation_service = TranslationService()
         self.toggle_service = toggle_service
         self.log_service = log_service
+        self.api_key_manager = ApiKeyManager()
 
     async def get_chat_response(
         self,
@@ -73,19 +76,40 @@ class ChatService:
 
             contents.append({"role": "user", "parts": [rag_context.enriched_message]})
 
-            chat_session = self.model.start_chat(history=contents[:-1])  # type: ignore[arg-type]
-            response = await chat_session.send_message_async(contents[-1]["parts"][0])
+            max_retries = len(self.api_key_manager.keys) or 1
+            for attempt in range(max_retries):
+                try:
+                    # Pastikan API key terupdate sebelum start chat
+                    current_key = await self.api_key_manager.get_active_key()
 
-            self._record_log(
-                session_id, client_ip, request.message, "success", start_time
-            )
+                    chat_session = self.model.start_chat(history=contents[:-1])  # type: ignore[arg-type]
+                    response = await chat_session.send_message_async(
+                        contents[-1]["parts"][0]
+                    )
 
-            return ChatResponse(response=response.text, sources=rag_context.sources)
+                    self._record_log(
+                        session_id, client_ip, request.message, "success", start_time
+                    )
 
-        except Exception:  # NOSONAR
+                    return ChatResponse(
+                        response=response.text, sources=rag_context.sources
+                    )
+                except google.api_core.exceptions.ResourceExhausted:
+                    if attempt < max_retries - 1:
+                        logger.warning(
+                            f"Rate limit hit! Retrying... (Attempt {attempt + 1}/{max_retries})"
+                        )
+                        await self.api_key_manager.mark_exhausted(current_key)
+                    else:
+                        raise
+
+            raise RuntimeError("Exhausted retries without returning or raising")
+
+        except Exception as e:  # NOSONAR
             logger.exception("Error in ChatService")
+            error_status = f"error: {str(e)}"[:50]
             self._record_log(
-                session_id, client_ip, request.message, "error", start_time
+                session_id, client_ip, request.message, error_status, start_time
             )
             return ChatResponse(
                 response="Maaf, saya sedang mengalami kendala teknis. Silakan coba lagi nanti atau hubungi Humas Fasilkom UI.",

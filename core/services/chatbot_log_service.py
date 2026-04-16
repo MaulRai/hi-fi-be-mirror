@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timezone
 
 from core.database.postgres_connection import PostgresConnection
-from core.schemas.admin import LogEntry, LogExportResponse, LogListResponse, LogStatus
+from core.schemas.admin import LogEntry, LogListResponse, LogStatus
 
 
 class ChatbotLogService:
@@ -61,71 +61,51 @@ class ChatbotLogService:
             limit=limit,
         )
 
-    def export(
+    def export_generator(
         self,
         start_date: datetime,
         end_date: datetime,
         fmt: str,
-    ) -> LogExportResponse:
+    ):
+        if start_date > end_date:
+            raise ValueError("Tanggal start_date dan end_date tertukar.")
+
         if fmt not in ["csv", "json"]:
             raise ValueError(
                 f"Format '{fmt}' tidak didukung. Gunakan 'csv' atau 'json'."
             )
 
-        # Mengambil semua data terlebih dahulu,
-        # pengolahan BETWEEN SQL dan generator akan di-handle di subtask berikutnya (SCRUM-222).
-        sql = "SELECT * FROM chatbot_logs ORDER BY timestamp ASC"
-        rows = self.db.execute_query(sql)
-        all_logs = [LogEntry(**row) for row in rows]
-
-        # In-memory filter (seperti implementasi lama)
-        logs = [
-            entry for entry in all_logs if start_date <= entry.timestamp <= end_date
-        ]
+        sql = """
+        SELECT * FROM chatbot_logs
+        WHERE timestamp BETWEEN %s AND %s
+        ORDER BY timestamp ASC
+        """
+        rows = self.db.execute_query(sql, (start_date, end_date))
 
         if fmt == "csv":
-            content = self._to_csv(logs)
-            filename = f"chatbot_logs_{start_date:%Y%m%d}_{end_date:%Y%m%d}.csv"
-        else:
-            content = self._to_json(logs)
-            filename = f"chatbot_logs_{start_date:%Y%m%d}_{end_date:%Y%m%d}.json"
-
-        return LogExportResponse(
-            filename=filename,
-            content=content,
-            total_records=len(logs),
-        )
-
-    @staticmethod
-    def _to_csv(entries: list[LogEntry]) -> str:
-        output = io.StringIO()
-        fields = [
-            "timestamp",
-            "session_id",
-            "client_ip",
-            "query",
-            "status",
-            "response_time_ms",
-        ]
-        writer = csv.writer(output)
-        writer.writerow(fields)
-        for entry in entries:
-            writer.writerow(
-                [
-                    entry.timestamp.isoformat(),
-                    entry.session_id,
-                    entry.client_ip,
-                    entry.query,
-                    entry.status,
-                    entry.response_time_ms,
-                ]
-            )
-        return output.getvalue()
-
-    @staticmethod
-    def _to_json(entries: list[LogEntry]) -> str:
-        return json.dumps(
-            [entry.model_dump(mode="json") for entry in entries],
-            ensure_ascii=False,
-            indent=2,
-        )
+            yield "timestamp,session_id,client_ip,query,status,response_time_ms\n"
+            for row in rows:
+                entry = LogEntry(**row)
+                output = io.StringIO()
+                writer = csv.writer(output)
+                writer.writerow(
+                    [
+                        entry.timestamp.isoformat(),
+                        entry.session_id,
+                        entry.client_ip,
+                        entry.query,
+                        entry.status,
+                        entry.response_time_ms,
+                    ]
+                )
+                yield output.getvalue()
+        elif fmt == "json":
+            yield "["
+            first = True
+            for row in rows:
+                entry = LogEntry(**row)
+                if not first:
+                    yield ","
+                yield json.dumps(entry.model_dump(mode="json"), ensure_ascii=False)
+                first = False
+            yield "]"
