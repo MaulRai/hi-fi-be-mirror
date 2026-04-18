@@ -272,6 +272,34 @@ class TestLayoutService(unittest.TestCase):
         ):
             self.service.create_item("page-1", "99", payload)
 
+    def test_create_item_with_dynamic_title(self) -> None:
+        """[POSITIVE] ensure item_data.title is validated when present."""
+        mock_section = MagicMock()
+        mock_section.type = "MULTI_ITEM"
+        self.mock_repo.get_section.return_value = mock_section
+        self.mock_repo.check_item_sort_order_exists.return_value = False
+
+        expected = ItemResponse(
+            id=1,
+            name="Item Ok",
+            sortOrder=3,
+            attribute={"x": 1},
+            sectionId=99,
+        )
+        self.mock_repo.create_item.return_value = expected
+
+        payload = MagicMock(spec=ItemCreate)
+        payload.name = "Item Ok"
+        payload.sort_order = 3
+        payload.attribute = {}
+        # inject title dynamic field
+        payload.title = "   A Random Title   "
+
+        self.service.create_item("page-1", "99", payload)
+
+        # Verify the dynamic attribute `title` has been sanitized
+        self.assertEqual(payload.title, "A Random Title")
+
     def test_get_item_invalid_section_type(self) -> None:
         """[NEGATIVE] me-raise ValueError jika tipe section bukan MULTI_ITEM."""
         mock_section = MagicMock()
