@@ -63,6 +63,9 @@ class LayoutService:
         if not page:
             raise ValueError(f"Page '{page_slug}' tidak ditemukan.")
 
+        if section_data.type == "SNIPPET":
+            InputValidator.sanitize_snippet_section(section_data)
+
         return self.repository.create_section(page_slug, section_data)
 
     def get_section(self, page_slug: str, section_id: str) -> Optional[SectionType]:

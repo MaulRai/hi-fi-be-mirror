@@ -121,12 +121,26 @@ class ArticleSection(SectionBase):
     published_at: Optional[datetime] = Field(default=None, alias="publishedAt")
 
 
+class SnippetButton(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    href: str
+    icon: Optional[str] = None
+    bg_color: Optional[str] = Field(None, alias="bgColor")
+
+
+class SnippetSection(SectionBase):
+    type: Literal["SNIPPET"] = "SNIPPET"
+    desc: str = Field(..., min_length=1, description="Description is required")
+    buttons: dict[str, SnippetButton] = Field(default_factory=dict)
+
+
 # Polymorphic Union for Sections
 SectionType = Annotated[
     Union[
         MultiItemSection,
         BannerSection,
         ArticleSection,
+        SnippetSection,
     ],
     Field(discriminator="type"),
 ]

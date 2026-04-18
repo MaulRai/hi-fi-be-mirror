@@ -103,8 +103,6 @@ class ChatService:
                     else:
                         raise
 
-            raise RuntimeError("Exhausted retries without returning or raising")
-
         except Exception as e:  # NOSONAR
             logger.exception("Error in ChatService")
             error_status = f"error: {str(e)}"[:50]

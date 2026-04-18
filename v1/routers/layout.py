@@ -12,6 +12,7 @@ from core.schemas.layout import (
     PageCreate,
     PageResponse,
     SectionType,
+    SnippetSection,
 )
 from core.services.layout_service import LayoutService, get_layout_service
 
@@ -92,6 +93,25 @@ def create_article_section(
         section = service.create_section(page_slug=slug, section_data=payload)
         if not isinstance(section, ArticleSection):
             raise TypeError("Expected ArticleSection, got different type")
+        return section
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+
+
+@router.post("/page/{slug:path}/section/snippet", dependencies=[Depends(verify_admin)])
+def create_snippet_section(
+    slug: str,
+    payload: SnippetSection,
+    service: Annotated[LayoutService, Depends(get_layout_service)],
+) -> SnippetSection:
+    """Menambahkan SnippetSection baru ke sebuah Page."""
+    try:
+        section = service.create_section(page_slug=slug, section_data=payload)
+        if not isinstance(section, SnippetSection):
+            raise TypeError("Expected SnippetSection, got different type")
         return section
     except ValueError as e:
         raise HTTPException(
