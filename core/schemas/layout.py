@@ -91,7 +91,7 @@ class MultiItemSection(SectionBase):
     date: FieldConfig = FieldConfig.NONE
     event_range: FieldConfig = Field(default=FieldConfig.NONE, alias="eventRange")
     location: FieldConfig = FieldConfig.NONE
-    subtitle: FieldConfig = FieldConfig.NONE
+    item_subtitle: FieldConfig = Field(default=FieldConfig.NONE, alias="itemSubtitle")
     action_button_prim: FieldConfig = Field(
         default=FieldConfig.NONE, alias="actionButtonPrim"
     )
