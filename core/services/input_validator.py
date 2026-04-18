@@ -72,3 +72,28 @@ class InputValidator:
         title = getattr(page_data, "title", None)
         if title is not None:
             cls.validate_text_field(title)
+
+    @classmethod
+    def sanitize_snippet_section(cls, section_data: Any) -> None:
+        title = getattr(section_data, "title", None)
+        if title is not None:
+            cls.validate_text_field(title)
+
+        subtitle = getattr(section_data, "subtitle", None)
+        if subtitle is not None:
+            cls.validate_text_field(subtitle)
+
+        desc = getattr(section_data, "desc", None)
+        if desc is not None:
+            cls.validate_text_field(desc, max_len=5000)
+
+        buttons = getattr(section_data, "buttons", None)
+        if isinstance(buttons, dict):
+            for key, btn in buttons.items():
+                cls.validate_text_field(key, max_len=100)
+                href = getattr(btn, "href", None)
+                if href is not None:
+                    cls.validate_text_field(href, max_len=1000)
+                bg_color = getattr(btn, "bg_color", None)
+                if bg_color is not None:
+                    cls.validate_text_field(bg_color, max_len=50)
