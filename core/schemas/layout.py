@@ -102,7 +102,6 @@ class MultiItemSection(SectionBase):
 
     # Dynamic items/nodes
     items: List[Any] = []
-    show_more_url: Optional[str] = Field(None, alias="showMoreUrl")
 
 
 class BannerSection(SectionBase):
